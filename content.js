@@ -368,7 +368,7 @@ let MIXOPT={reag:[],stone:null,sn:0,scale:false};
 window.mixInfo=function(){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(!A||!Bd)return null;const ta=byId[A.sid].t,tb=byId[Bd.sid].t;
  if(A.uid===Bd.uid)return {err:'서로 다른 두 마리를 골라 주세요'};const lo=(ta in SCODE)&&(tb in SCODE),hi=(ta in S56)&&(tb in S56);
  if(!lo&&!hi)return {err:'1~4성끼리, 5~6성끼리만 섞을 수 있어요<br>7성 태초는 믹스 결과로만 나와요'};
- if(mixLeft(A)<=0)return {err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>${mixNext(A)} 뒤에 1회 회복 · 두 번째 부모로는 계속 쓸 수 있어요`};
+ {const z=mixLeft(A)<=0?A:mixLeft(Bd)<=0?Bd:null;if(z)return {err:`${esc(byId[z.sid].n)}${josa(byId[z.sid].n)} 부모 횟수를 다 썼어요<br>이 드래곤은 더 이상 믹스 부모로 쓸 수 없어요`}}
  const ra=STARS.indexOf(ta),rb=STARS.indexOf(tb);const [l,h]=ra<=rb?[ta,tb]:[tb,ta];let row,key,stars,p7=0;
  if(lo){key=SCODE[l]+'x'+SCODE[h];row=MIX[key].slice();stars=MIXSTAR}else{key=S56[l]+'x'+S56[h];const r=MIX56[key];p7=r[4];row=r.slice(0,4);if(MIXOPT.scale&&p7){if(key.includes('5'))row[0]=Math.max(0,row[0]-p7);else row[3]-=p7;row.push(p7)}else row.push(0);stars=STAR56}
  const hs=STARS[Math.max(ra,rb)];const nest=lo?NEST[hs]:SNUM(hs)===5?5:8;const aa=byId[A.sid].a,ab=byId[Bd.sid].a;
@@ -842,7 +842,7 @@ function mixGauge(eggs,info,multi){const pls=eggs.map(e=>gPlan(e,info));const m=
   const e=eggs[0];m.querySelector('.gbtns').innerHTML=multi?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
  m.querySelector('.gskip').onclick=fin;T.push(setTimeout(fin,end+250))}
 window.doMix=function(quiet){if(quiet)return _dm0(true);const info=mixInfo();const e=_dm0(true);if(!e)return;save(true);questCheck();mixGauge([e],info,false)};
-window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
+window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0&&mixLeft(byUid(MIXP.b))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
 
 // ================= 원화 2탄 (49~114) =================
 // 배경 스프라이트: bg2a = 49~56, bg2b = 57~64 (4×2)
@@ -920,3 +920,73 @@ gHtml=function(pl,small){return `<div class="gbox ${small?'sm':''}"><div class="
 `;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)})();
 // '닫기' 머리 버튼은 둥근 X로 (텍스트는 그대로 두고 그림으로)
 new MutationObserver(()=>{document.querySelectorAll('#game button.btn.gray:not(.xchk)').forEach(b=>{b.classList.add('xchk');if(b.textContent.trim()==='닫기'&&b.style.marginLeft==='auto'){b.classList.add('xbtn');b.setAttribute('aria-label','닫기')}})}).observe(document.getElementById('game')||document.body,{childList:true,subtree:true});
+
+// ================= 유전자 주입 믹스 · 새 확률 (2026-11-29) =================
+// 별 등급 확률 (1~4성 믹스) · 4성과 5성을 훨씬 귀하게
+Object.assign(MIX,{'1x1':[10,80,10,0,0,0],'1x2':[0,65,35,0,0,0],'1x3':[0,45,55,0,0,0],'1x4':[0,30,65,5,0,0],'1x4+':[0,25,67,7,1,0],
+'2x2':[0,10,89,1,0,0],'2x3':[0,0,98,2,0,0],'2x4':[0,0,85,14,1,0],'2x4+':[0,0,80,18,2,0],
+'3x3':[0,0,96.495,3,0.5,0.005],'3x4':[0,0,76.99,20,3,0.01],'3x4+':[0,0,72.98,22,5,0.02],
+'4x4':[0,0,0,94.95,5,0.05],'4x4+':[0,0,0,89.92,10,0.08],'4+x4+':[0,0,0,84.89,15,0.11]});
+// 자질 확률 · 1~3성은 A가 최고, 4성 이상은 S가 사실상 최고 (평균 D 근처)
+TW[1]=[15,20,25,22,13,5,0,0,0,0,0];
+TW[4]=[12,18,23,22,14,7,3,.7,.25,.04,.01];TW[5]=TW[4].slice();TW[6]=TW[4].slice();
+rollStat=function(minIdx=0,maxIdx=10,center=1,w){let cap=maxIdx;if(w){let c=0;w.forEach((x,i)=>{if(x>0)c=i});cap=Math.min(cap,c)}
+ const arr=PER_BAND.map((b,i)=>[i,i<=cap?(w?w[i]:b[2]):0]);const i=Math.min(cap,Math.max(minIdx,wpick(arr)));const b=PER_BAND[i];
+ let v=(b[0]+rnd()*(b[1]-b[0]))*center;if(cap<10)v=Math.min(v,PER_BAND[cap][1]-1e-4);return Math.min(1.3,v)};
+// 칸마다 성공 확률 (최종 비율이 위 표와 같아지게 계산해 둔 값)
+const GP={"1x1":[0.95,0.94672,0.87979,0.7978,0.15841],"1x2":[0.95,0.95,0.95,0.76366,0.53456],"1x3":[0.95,0.95,0.95,0.95,0.67526],"1x4":[0.90357,0.85016,0.76019,0.65444,0.13083],"1x4+":[0.95,0.66735,0.4669,0.09584,0.35249],"2x2":[0.92537,0.90877,0.87964,0.84304,0.01604],"2x3":[0.67888,0.60345,0.4903,0.37715,0.26401],"2x4":[0.60396,0.53878,0.44013,0.34041,0.20511],"2x4+":[0.66793,0.5915,0.47793,0.36562,0.2897],"3x3":[0.15625,0.15957,0.18325,0.26065,0.04198],"3x4":[0.38888,0.3557,0.30262,0.19116,0.0125],"3x4+":[0.41812,0.38184,0.32391,0.26913,0.01437],"4x4":[0.42872,0.3886,0.32558,0.25873,0.03563],"4x4+":[0.5087,0.46627,0.39801,0.32318,0.02622],"4+x4+":[0.5626,0.51971,0.44964,0.37111,0.02255],"5x5":[0.3741,0.50417,0.69666,0.90656,0.41975],"5x5+":[0.47883,0.54512,0.66143,0.80913,0.53689],"5+x5+":[0.58224,0.6036,0.64795,0.7173,0.61223],"5x6":[0.66128,0.66975,0.68981,0.72652,0.45053],"5x6|s":[0.48569,0.49556,0.5205,0.24672,0.01618],"5+x6":[0.6818,0.70384,0.74813,0.81459,0.51291],"5+x6|s":[0.51966,0.54606,0.60133,0.28983,0.01011],"5x6+":[0.69437,0.71251,0.74987,0.8078,0.53389],"5x6+|s":[0.53174,0.55249,0.5975,0.30327,0.00939],"5+x6+":[0.71791,0.74669,0.80144,0.87783,0.53032],"5+x6+|s":[0.56899,0.60232,0.66832,0.30762,0.01419],"6x6":[0.95,0.95,0.85951,0.64735,0.49786],"6x6|s":[0.73745,0.68809,0.60779,0.30449,0.10649],"6x6+":[0.95,0.95,0.93989,0.70472,0.53532],"6x6+|s":[0.80164,0.74394,0.65207,0.33328,0.1929],"6+x6+":[0.95,0.95,0.95,0.80869,0.57691],"6+x6+|s":[0.86954,0.80523,0.7056,0.35799,0.28271]};
+window.gzRoll=function(info){const key=info.key+(info.hi&&MIXOPT.scale&&info.p7?'|s':'');const p=GP[key];if(!p)return null;
+ const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});const n=nz.length-1;let k=0;const steps=[];
+ for(let i=0;i<5;i++){if(k>=5){steps.push(null);continue}const ok=rnd()<p[k];steps.push({lv:k,ok});if(ok)k++}
+ const idx=n<=0?nz[0]:(k<=5-n?nz[0]:nz[k-(5-n)]);return {p,k,steps,star:stars[idx]}};
+// 주입 게이지: 직접 5번 눌러요 · 실패해도 남은 기회로 계속
+function gzCell(i,lb){return `<div class="gg"><div class="gf k${i<3?1:i===3?2:3}"></div>${lb[i]?`<small class="gzlb">${lb[i]}</small>`:''}</div>`}
+function gzLabels(info){const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});const n=nz.length-1;return [0,1,2,3,4].map(c=>{const L=c+1;return n>0&&L>5-n?SN[stars[nz[L-(5-n)]]]:''})}
+mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.className='modal gzm';m.style.background='rgba(3,4,12,.9)';
+ const sm=multi&&eggs.length>1;const LB=info&&info.row?gzLabels(info):['','','','',''];
+ m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''}"><div class="gztitle">💉 유전자 주입</div><div class="gzsub">5번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
+ <div class="grow">${eggs.map(()=>`<div class="gbox ${sm?'sm':''}"><div class="gegg"><img class="gstand" src="${UIP.g_stand||''}"><img class="geimg" src="${UIP.egg0||''}"><div class="ghint"></div><div class="gzpop"></div></div><div class="ggs gfr">${[0,1,2,3,4].map(i=>gzCell(i,LB)).join('')}</div><div class="gzp"></div><div class="gres"></div></div>`).join('')}</div>
+ <div class="gztries">${[0,1,2,3,4].map(()=>'<i></i>').join('')}</div>
+ <div class="gbtns"><button class="btn gold gzgo">💉 주입하기</button><button class="btn gray gzauto">자동 ▶▶</button></div></div>`;
+ $('#game').appendChild(m);
+ const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,auto=null;
+ const pc=(e,l)=>Math.round(e.gz.p[l]*1000)/10;
+ const label=()=>boxes.forEach((b,j)=>{const e=eggs[j];const z=b.querySelector('.gzp');if(lv[j]>=5){z.innerHTML='<b class="gzfull">가득 찼어요!</b>';return}z.innerHTML=t>=5?'':`다음 칸 성공 확률 <b>${pc(e,lv[j])}%</b>`});
+ const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
+ label();tries();
+ const press=()=>{if(busy||t>=5)return;busy=true;const i=t;t++;tries();
+  boxes.forEach((b,j)=>{const st=eggs[j].gz.steps[i];if(!st)return;const g=b.querySelectorAll('.gg')[st.lv];const f=g.querySelector('.gf');const pop=b.querySelector('.gzpop');
+   if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;pop.textContent='성공!';pop.className='gzpop ok';if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5)b.classList.add('burst')}
+   else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
+    setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
+   b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')});
+  setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=5||allFull)finish()},620)};
+ const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
+  boxes.forEach((b,j)=>{const e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('glow');const h=b.querySelector('.ghint');h.className='ghint '+(sp.a==='빛'?'hl':sp.a==='어둠'?'hd':'hb');h.style.setProperty('--c',AC[sp.a]);
+   setTimeout(()=>{b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b style="color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)} 알</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz},650)});
+  setTimeout(()=>{save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`},800)};
+ if(eggs.some(e=>!e.gz)){eggs.forEach(e=>{if(!e.gz)e.gz={p:[1,1,1,1,1],k:0,steps:[null,null,null,null,null]}})}
+ m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},700)}};
+(function(){const st=document.createElement('style');st.textContent=`
+.gztitle{color:#ffe28a;font-weight:900;font-size:26px;-webkit-text-stroke:1px #0008}
+.gzsub{color:#cfd6ff;font-size:15px;margin:2px 0 12px}
+.gzm .gbox{width:420px}.gzm .gbox.sm{width:200px}
+.gzm .gegg{height:220px}.gzm .gbox.sm .gegg{height:120px}
+.gzm .geimg{width:150px;height:150px}.gzm .gbox.sm .geimg{width:80px;height:80px}
+.gzm .gg{height:26px}.gzm .gbox.sm .gg{height:14px}
+.gzp{min-height:26px;margin-top:8px;font-size:18px;color:#fff;font-weight:800;text-shadow:0 0 3px #000,0 0 3px #000}
+.gzp b{color:#ffe066;font-size:24px}.gbox.sm .gzp{font-size:13px}.gbox.sm .gzp b{font-size:16px}
+.gzfull{color:#ffd43b !important}
+.gzpop{position:absolute;left:50%;top:20%;transform:translate(-50%,0);font-size:30px;font-weight:900;opacity:0;pointer-events:none;z-index:5;text-shadow:0 0 4px #000,0 0 4px #000}
+.gbox.sm .gzpop{font-size:18px}
+.gzpop.ok{color:#8ce99a;animation:gzpop .6s ease-out}.gzpop.no{color:#ff8787;animation:gzpop .6s ease-out}
+@keyframes gzpop{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}25%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-24px) scale(1)}}
+.gbox.hit .geimg{animation:gzhit .35s}
+@keyframes gzhit{0%,100%{transform:none}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(.96) rotate(3deg)}}
+.gztries{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.gztries i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d0f4ff,#4dabf7 60%,#1864ab);box-shadow:0 0 8px #4dabf7aa}
+.gztries i.used{background:#343a40;box-shadow:none;opacity:.5}
+.gzm .gzgo{font-size:24px;padding:14px 46px}
+.gzm .gg small.gzlb{top:auto;bottom:-22px;font-size:14px;color:#ffe066;text-shadow:0 0 3px #000,0 0 3px #000}.gzm .gbox.sm .gg small.gzlb{font-size:11px;bottom:-16px}
+.gzm .ggs{margin-bottom:18px}
+`;document.head.appendChild(st)})();
