@@ -1089,6 +1089,7 @@ QUESTS.length=0;QUESTS.push(
  ['1장 5스테이지 클리어',s=>!!s.prog['1-5'],{nest:3,lab:40},'메인 던전을 조금 더 나아가요.'],
  ['드래곤 1마리 Lv.5 만들기',s=>s.dragons.some(d=>d.lv>=5),{gold:3000,lab:40},'전투를 하거나 상세 화면의 경험치 주기로 키워요. 레벨이 오를 때 능력치 창을 확인해 봐요.'],
  ['1장 보스 새순마루 잡기',s=>!!s.prog['1-10'],{coin:10,gnest:1,lab:80,egg3:1},'1장의 마지막 보스예요. 이기면 튜토리얼 완료!']);
+var TUTTITLE=["첫 드래곤을 깨워요", "첫 파티 꾸리기", "첫 전투 나가기", "유전자 주입 해 보기", "새로 만든 알 깨우기", "도감에 기록하기", "던전 더 깊이", "드래곤 키우기", "1장 보스 토벌"];
 var TUTMAP=[['hatch'],['hatch'],['map'],['mix'],['hatch'],['list'],['map'],['list'],['map']];
 questGo=function(){if(S.qready)return tutClaim();const t=(TUTMAP[S.quest]||['main'])[0];go(t)};
 questCheck=function(){const q=QUESTS[S.quest];if(!q||S.qready)return;if(q[1](S)){S.qready=1;save();toast('튜토리얼 완료! 왼쪽 아래에서 보상을 받아요');if(SCENE==='main')go('main')}};
@@ -1096,16 +1097,16 @@ function tutEgg(){const a=wpick([...BASE6.map(x=>[x,16.5]),['빛',.5],['어둠',
 const TUTIC={egg3:'egg0',lab:'lab',gold:'gold',hour:'hour',nest:'nestc',gnest:'gnest',coin:'coin'};
 function rwCell(ic,label,num){return `<div class="tutrw"><img src="${UI(ic)}"><span>${label}</span>${num!==''?`<em>×${num}</em>`:''}</div>`}
 function rwBig(r){return Object.entries(r).map(([k,v])=>rwCell(TUTIC[k]||'gift',RN[k],k==='egg3'?v:fmt(v))).join('')}
-function tutWin(title,sub,body,btn,on){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin"><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>연구소 조수 도담</small><b>${title}</b></div></div><div class="tutsub">${sub}</div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
+const tutSec=(ic,label,html)=>`<div class="tutsec"><div class="tutsl">${ic} ${label}</div>${html}</div>`;
+function tutWin(kick,title,body,btn,on){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin"><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>${kick}</small><b>${title}</b></div></div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
 function tutClaim(){const q=QUESTS[S.quest];if(!q)return;let egg=null;for(const [k,v] of Object.entries(q[2])){if(k==='lab')labExp(v);else if(k==='egg3')egg=tutEgg();else S[k]+=v}S.quest++;S.qready=0;save(true);
- const next=QUESTS[S.quest];const eg=egg?`<div class="tutegg">${eggSvg(byId[egg.sid],'pop',.95)}<div><b style="color:${SC[byId[egg.sid].t]}">${SN[byId[egg.sid].t]} ${byId[egg.sid].a} 알</b><div style="color:#cfd6ff;font-size:14px">부화소에서 깰 수 있어요</div></div></div>`:'';
- tutWin(next?'임무 완료!':'튜토리얼 완료!',next?`「${q[0]}」을 해냈어요.`:'1장을 모두 마쳤어요. 이제부터는 매일 일일 퀘스트가 열려요.',`<div class="tutrws">${rwBig(q[2])}</div>${eg}`,next?'다음 임무 보기':'좋아요!',()=>{if(next)tutOffer();else go('main')})}
-function tutOffer(){const q=QUESTS[S.quest];if(!q)return;tutWin(`임무 ${S.quest+1}/${QUESTS.length} · ${q[0]}`,q[3]||'',`<div class="tutrwh">보상</div><div class="tutrws">${rwBig(q[2])}</div>`,'수락하기',()=>{go((TUTMAP[S.quest]||['main'])[0])})}
+ const next=QUESTS[S.quest];const rw0={...q[2]};if(egg)delete rw0.egg3;const eg=egg?`<div class="tutrw"><div style="height:76px;display:flex;align-items:center">${eggSvg(byId[egg.sid],'pop',.85)}</div><span style="color:${SC[byId[egg.sid].t]}">${SN[byId[egg.sid].t]} ${byId[egg.sid].a} 알</span><em>×1</em></div>`:'';
+ tutWin(next?`임무 ${S.quest}/${QUESTS.length} 완료!`:'튜토리얼 완료!',TUTTITLE[S.quest-1]||q[0],tutSec('✅','해낸 일',`<div class="tutgoal">${q[0]}</div>${next?'':'<div class="tutdesc">1장을 모두 마쳤어요. 이제부터는 매일 일일 퀘스트가 열려요.</div>'}`)+tutSec('🎁','받은 보상',`<div class="tutrws">${rwBig(rw0)}${eg}</div>`),next?'다음 임무 보기':'좋아요!',()=>{if(next)tutOffer();else go('main')})}
+function tutOffer(){const q=QUESTS[S.quest];if(!q)return;tutWin(`연구소 조수 도담 · 임무 ${S.quest+1}/${QUESTS.length}`,TUTTITLE[S.quest]||q[0],tutSec('📋','할 일',`<div class="tutgoal">${q[0]}</div><div class="tutdesc">${q[3]||''}</div>`)+tutSec('🎁','보상',`<div class="tutrws">${rwBig(q[2])}</div>`),'수락하기',()=>{go((TUTMAP[S.quest]||['main'])[0])})}
 // 시작 화면: 환영 퀘스트
 startHtml=function(){return `<div style="position:absolute;inset:0;background:url(img/mainbg.webp) center/cover"></div><div style="position:absolute;inset:0;background:linear-gradient(#0003,#0008)"></div>
 <div class="glass pop tutwin" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>연구소 조수 도담</small><b>드래곤 믹스 연구소에 오신 걸 환영해요!</b></div></div>
-<div class="tutsub">새 연구소장님이 오신다고 협회에서 첫 알을 보내 왔어요.<br>알을 깨워서 우리 연구소의 첫 드래곤을 만나 봐요!</div>
-<div class="tutrwh">보상</div><div class="tutrws">${rwCell('egg0','2성 랜덤 알',1)}${rwCell('egg0','1성 랜덤 알',3)}</div>
+${tutSec('📋','할 일','<div class="tutgoal">협회에서 보낸 첫 알 받기</div><div class="tutdesc">새 연구소장님이 오신다고 협회에서 첫 알을 보내 왔어요. 알을 깨워서 우리 연구소의 첫 드래곤을 만나 봐요!</div>')}${tutSec('🎁','보상',`<div class="tutrws">${rwCell('egg0','2성 랜덤 알',1)}${rwCell('egg0','1성 랜덤 알',3)}</div>`)}
 <button class="btn gold tutbtn" onclick="startGame(pick(BASE6))">수락하기</button></div>`};
 {const _sg=startGame;startGame=function(a){_sg(a);setTimeout(()=>{if(QUESTS[S.quest])tutOffer()},500)}}
 // 튜토리얼 상자 흔들기 · 완료 표시
@@ -1117,6 +1118,11 @@ startHtml=function(){return `<div style="position:absolute;inset:0;background:ur
 .tuthd{display:flex;align-items:center;gap:18px;text-align:left}.tutava{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#d3f9d8,#38d9a9);box-shadow:0 0 0 4px #ffd43b,0 4px 12px #0008;flex:none;overflow:hidden}.tutava img{width:78px;height:78px;object-fit:contain}
 .tuthd small{color:#7df5d6;font-weight:900;font-size:18px}.tuthd b{display:block;font-size:32px;line-height:1.25}
 .tutsub{color:#fff;font-size:23px;line-height:1.55;margin:18px 0 8px;text-align:left}
+.tutsec{margin-top:16px;padding:12px 16px 14px;border-radius:18px;background:#0b1230b3;box-shadow:inset 0 0 0 2px #ffffff1a;text-align:left}
+.tutsl{display:inline-block;padding:3px 14px;border-radius:12px;background:linear-gradient(90deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:18px;margin-bottom:8px}
+.tutgoal{font-size:27px;font-weight:900;color:#fff}
+.tutdesc{font-size:20px;color:#cfd6ff;line-height:1.5;margin-top:4px}
+.tutsec .tutrws{margin-top:2px}
 .tutrwh{color:#ffe28a;font-weight:900;font-size:22px;margin-top:12px;text-align:left}
 .tutrws{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .tutrw{display:flex;flex-direction:column;align-items:center;min-width:140px;padding:12px 10px;border-radius:18px;background:linear-gradient(160deg,#2a3670,#141b3d);box-shadow:inset 0 0 0 3px #ffd43b77}
