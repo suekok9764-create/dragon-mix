@@ -1,7 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function me() { return request.auth != null; }
+    function signed() { return request.auth != null; }
+    // 초대 코드로 들어온 사람만 (members/내 uid 가 있어야 함)
+    function me() { return signed() && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+
+    // 초대 코드 확인 · 코드를 바꾸려면 아래 'dragon7942'만 바꾸면 돼요
+    match /members/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['code', 't'])
+                    && request.resource.data.code == 'dragon7942';
+    }
 
     // 이름
     match /names/{uid} {
