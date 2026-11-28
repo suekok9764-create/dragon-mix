@@ -1046,7 +1046,7 @@ let DETX=false;
 // --- 레벨업 표시 ---
 let LVQ={},LVT=null;
 {const _lu=levelUp;levelUp=function(d){let pre=null;if(d&&d.uid){try{pre={lv:d.lv,b:baseStats(d),g:gradesNow(d)}}catch(e){}}_lu(d);if(!pre)return;d.pg=pre.g;if(!LVQ[d.uid])LVQ[d.uid]=pre;clearTimeout(LVT);LVT=setTimeout(lvShow,250)}}
-function lvShow(){const ids=Object.keys(LVQ);const q=LVQ;LVQ={};document.querySelectorAll('.lvpan').forEach(x=>x.remove());
+function lvShow(){if(document.querySelector('#game .modal')){clearTimeout(LVT);LVT=setTimeout(lvShow,700);return}const ids=Object.keys(LVQ);const q=LVQ;LVQ={};document.querySelectorAll('.lvpan').forEach(x=>x.remove());
  ids.slice(-2).forEach((uid,k)=>{const d=byUid(uid);if(!d)return;const pre=q[uid];const sp=byId[d.sid],thr=topThr(sp),b=baseStats(d),g=gradesNow(d);
   const el=document.createElement('div');el.className='lvpan';el.style.top=(80+k*300)+'px';el.onclick=()=>el.remove();
   el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:18px">${esc(sp.n)}</b><span style="color:#ffe066;font-weight:900;font-size:18px">Lv.${pre.lv} → ${d.lv}</span></div>
@@ -1081,7 +1081,7 @@ function liveTot(d){const sp=byId[d.sid],b=baseStats(d),std=ST.map((_,i)=>stdAt(
 RN.lab='연구소장 경험치';RN.egg3='3성 랜덤 알';
 QUESTS.length=0;QUESTS.push(
  ['알 하나 부화하기',s=>s.cnt.hatch>=1,{hour:5,lab:20},'부화소에 알을 넣고 기다려요. 모래시계를 쓰면 빨리 깰 수 있어요.'],
- ['남은 알 모두 부화하기',s=>s.cnt.hatch>=4,{nest:2,lab:20},'받은 알 4개를 모두 부화시켜 첫 파티를 꾸려요.'],
+ ['남은 알 모두 부화하기',s=>s.cnt.hatch>=4||(s.cnt.hatch>=1&&!s.eggs.length),{nest:2,lab:20},'받은 알 4개를 모두 부화시켜 첫 파티를 꾸려요.'],
  ['1장 1스테이지 클리어',s=>!!s.prog['1-1'],{nest:2,lab:30},'던전 → 메인 던전에서 첫 전투를 해 봐요. 이기면 믹스 연구소가 열려요.'],
  ['첫 믹스 하기 (유전자 주입)',s=>s.cnt.mix>=1,{hour:5,lab:30},'믹스 연구소에서 두 드래곤을 고르고, 유전자 주입 버튼을 5번 눌러 알을 만들어요.'],
  ['믹스한 알 부화하기',s=>s.cnt.hatch>=5,{gnest:1,lab:30},'방금 만든 알을 부화시켜 어떤 드래곤이 나왔는지 확인해요.'],
@@ -1098,11 +1098,11 @@ const TUTIC={egg3:'egg0',lab:'lab',gold:'gold',hour:'hour',nest:'nestc',gnest:'g
 function rwCell(ic,label,num){return `<div class="tutrw"><img src="${UI(ic)}"><span>${label}</span>${num!==''?`<em>×${num}</em>`:''}</div>`}
 function rwBig(r){return Object.entries(r).map(([k,v])=>rwCell(TUTIC[k]||'gift',RN[k],k==='egg3'?v:fmt(v))).join('')}
 const tutSec=(ic,label,html)=>`<div class="tutsec"><div class="tutsl">${ic} ${label}</div>${html}</div>`;
-function tutWin(kick,title,body,btn,on){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin"><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>${kick}</small><b>${title}</b></div></div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
+function tutWin(kick,title,body,btn,on){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin" style="position:relative"><button class="btn xbtn tutx" aria-label="닫기" onclick="this.closest('.modal').remove()">닫기</button><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>${kick}</small><b>${title}</b></div></div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
 function tutClaim(){const q=QUESTS[S.quest];if(!q)return;let egg=null;for(const [k,v] of Object.entries(q[2])){if(k==='lab')labExp(v);else if(k==='egg3')egg=tutEgg();else S[k]+=v}S.quest++;S.qready=0;save(true);
  const next=QUESTS[S.quest];const rw0={...q[2]};if(egg)delete rw0.egg3;const eg=egg?`<div class="tutrw"><div style="height:76px;display:flex;align-items:center">${eggSvg(byId[egg.sid],'pop',.85)}</div><span style="color:${SC[byId[egg.sid].t]}">${SN[byId[egg.sid].t]} ${byId[egg.sid].a} 알</span><em>×1</em></div>`:'';
  tutWin(next?`임무 ${S.quest}/${QUESTS.length} 완료!`:'튜토리얼 완료!',TUTTITLE[S.quest-1]||q[0],tutSec('✅','해낸 일',`<div class="tutgoal">${q[0]}</div>${next?'':'<div class="tutdesc">1장을 모두 마쳤어요. 이제부터는 매일 일일 퀘스트가 열려요.</div>'}`)+tutSec('🎁','받은 보상',`<div class="tutrws">${rwBig(rw0)}${eg}</div>`),next?'다음 임무 보기':'좋아요!',()=>{if(next)tutOffer();else go('main')})}
-function tutOffer(){const q=QUESTS[S.quest];if(!q)return;tutWin(`연구소 조수 도담 · 임무 ${S.quest+1}/${QUESTS.length}`,TUTTITLE[S.quest]||q[0],tutSec('📋','할 일',`<div class="tutgoal">${q[0]}</div><div class="tutdesc">${q[3]||''}</div>`)+tutSec('🎁','보상',`<div class="tutrws">${rwBig(q[2])}</div>`),'수락하기',()=>{go((TUTMAP[S.quest]||['main'])[0])})}
+function tutOffer(){const q=QUESTS[S.quest];if(!q)return;if(q[1](S)){S.qready=1;save();return tutClaim()}tutWin(`연구소 조수 도담 · 임무 ${S.quest+1}/${QUESTS.length}`,TUTTITLE[S.quest]||q[0],tutSec('📋','할 일',`<div class="tutgoal">${q[0]}</div><div class="tutdesc">${q[3]||''}</div>`)+tutSec('🎁','보상',`<div class="tutrws">${rwBig(q[2])}</div>`),'수락하기',()=>{go((TUTMAP[S.quest]||['main'])[0])})}
 // 시작 화면: 환영 퀘스트
 startHtml=function(){return `<div style="position:absolute;inset:0;background:url(img/mainbg.webp) center/cover"></div><div style="position:absolute;inset:0;background:linear-gradient(#0003,#0008)"></div>
 <div class="glass pop tutwin" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><div class="tuthd"><span class="tutava"><img src="${UI('egg0')}"></span><div><small>연구소 조수 도담</small><b>드래곤 믹스 연구소에 오신 걸 환영해요!</b></div></div>
@@ -1135,3 +1135,60 @@ ${tutSec('📋','할 일','<div class="tutgoal">협회에서 보낸 첫 알 받�
 @keyframes tutglow{0%{box-shadow:0 0 0 2px #4dabf7,0 0 14px #4dabf7}33%{box-shadow:0 0 0 2px #b983ff,0 0 14px #b983ff}66%{box-shadow:0 0 0 2px #63e6be,0 0 14px #63e6be}100%{box-shadow:0 0 0 2px #4dabf7,0 0 14px #4dabf7}}
 @keyframes tutgold{from{box-shadow:0 0 0 3px #ffd43b,0 0 10px #ffb020}to{box-shadow:0 0 0 4px #fff3bf,0 0 26px #ffd43b}}
 `;document.head.appendChild(st)})();
+
+// ================= 부화소 배치 · 버튼은 아래 가운데, 보관함은 한 줄 가로 스크롤 =================
+{const _hh2=SCENES.hatch.html;SCENES.hatch.html=function(){let h=_hh2.apply(this,arguments);
+ h=h.replace('<div style="position:absolute;right:16px;top:14px;display:flex;gap:8px;align-items:center">','<div class="hbar">');
+ h=h.replace(/top:310px;bottom:20px;padding:14px 16px/,'top:310px;bottom:86px;padding:12px 16px');
+ h=h.replace('<div class="scroll" style="display:flex;flex-wrap:wrap;gap:10px;max-height:310px">','<div class="hstore">');
+ return h}}
+{const _ha=SCENES.hatch.after;SCENES.hatch.after=function(){const r=_ha&&_ha.apply(this,arguments);const el=document.querySelector('.hstore');if(el){el.scrollLeft=window._hsl||0;el.onscroll=()=>{window._hsl=el.scrollLeft}}return r}}
+{const _go3=window.go;window.go=function(n,a,q){const el=document.querySelector('.hstore');if(el)window._hsl=el.scrollLeft;const r=_go3.apply(this,arguments);if(n==='hatch'){const e2=document.querySelector('.hstore');if(e2){e2.scrollLeft=window._hsl||0;e2.onscroll=()=>{window._hsl=e2.scrollLeft}}}return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+.hbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:5;white-space:nowrap}
+.hbar .btn{font-size:19px !important;padding:10px 22px !important}
+.hstore{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.hstore::-webkit-scrollbar{display:none}
+.hstore>button{flex:none}
+.tutx{position:absolute;top:14px;right:14px}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.hstore>button{width:156px !important;height:188px !important}.hstore>button>div:first-child{transform:scale(1.15);transform-origin:bottom center;margin-bottom:6px}`;document.head.appendChild(st)})();
+
+// ================= 레이드 종류: 협동 레이드 · 흑월 토벌전 =================
+let RAIDTAB='coop';
+const MOONATTR=['불','물','풀','바람','바위','전기','빛','어둠'];
+function moonAttr(){return MOONATTR[WEEK()%8]}
+function moonBody(){const a=moonAttr();return DR.find(d=>d.t==='7성 태초'&&d.a===a)||DR.find(d=>d.t==='7성 태초')}
+// 돌파 단계 (60초 동안 준 피해 · 이번 주 최고 기록)
+const MOONT=[[300,'동',{blood:3,gold:20000}],[1000,'은',{blood:6,ess:2,gold:40000}],[2500,'금',{gnest:1,ess:4,blood:10}],[5000,'백금',{gnest:2,reag:5,blood:15,ess:6}],[10000,'흑월',{scale:1,blood:25,ess:8,gnest:3}]];
+const MOONRWN={blood:'용혈 결정',gold:'골드',ess:'각성의 정수',gnest:'황금 둥지',reag:'안정 시약',scale:'태고의 비늘'};
+function moonSync(){if(!S.moon||S.moon.wk!==WEEK())S.moon={wk:WEEK(),best:0,n:0,got:[]};return S.moon}
+function moonGive(rw){const out=[];for(const [k,v] of Object.entries(rw)){if(k==='blood')itAdd('용혈 결정',v);else if(k==='ess')itAdd('각성의 정수',v);else if(k==='reag')itAdd('안정 시약',v);else if(k==='scale')itAdd('태고의 비늘',v);else S[k]+=v;out.push(`${MOONRWN[k]} ${fmt(v)}`)}return out}
+function moonRun(){if(S.lab.lv<30){lockMsg('레이드는 연구소장 Lv.30에 열려요');return}initContent();if((S.daily.moon||0)>=3){lockMsg('흑월 토벌전은 하루 3번이에요');return}const bs=moonBody(),a=moonAttr();
+ startCustom({mode:'raid',k:'moon',moon:1,title:'흑월 토벌전 · 흑월거신',sub:`이번 주 ${a} 속성 · 60초 동안 최대한 많이`,back:'raid',waves:[[{sid:bs.id,lv:150,boss:true}]],emul:1,limit:60,always:true,raidHp:400,bg:'linear-gradient(180deg,#05030f,#1a1040 52%,#120a26 54%,#05030a)',
+  onWin(){const u=B.enemies[0];const dmg=Math.round(u.max-u.hp);S.daily.moon=(S.daily.moon||0)+1;const M=moonSync();M.n++;const nb=dmg>M.best;if(nb)M.best=dmg;labExp(300);const got=[`피해 ${fmt(dmg)}`,nb?'이번 주 최고 기록!':`이번 주 최고 ${fmt(M.best)}`];
+   MOONT.forEach((t,i)=>{if(M.best>=t[0]&&!M.got.includes(i)){M.got.push(i);got.push(`${t[1]} 돌파! `+moonGive(t[2]).join(' · '))}});save(true);return got},again(){return moonRun()}},false)}
+{const _uh=unitHtml;unitHtml=function(u,p){let h=_uh(u,p);if(B&&B.def&&B.def.moon&&u.side!=='a'){h=h.replace('<img ','<img class="moonimg" ').split(esc(u.sp.n)).join('흑월거신')}return h}}
+function moonHtml(){const M=moonSync(),bs=moonBody(),a=moonAttr();const nx=MOONT.find(t=>M.best<t[0]);
+ return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 45%,#3b1d6e,#0b0618 65%,#03020a)"></div><div class="moonsky"></div>
+ <div class="moonbob" style="position:absolute;left:40px;top:96px;filter:drop-shadow(0 0 18px #9b5cff) drop-shadow(0 0 46px #4c1d95)"><img src="${img(bs.id)}" style="${isz(bs,360,540,470)};filter:brightness(0.25) contrast(1.2)"></div>
+ <div class="out" style="position:absolute;left:60px;bottom:24px;font-size:15px;color:#d0bfff">별을 삼키는 재앙의 용 · 쓰러뜨릴 수 없어요<br>60초 동안 준 피해가 점수예요</div>
+ <div class="glass" style="position:absolute;right:24px;top:84px;width:600px;bottom:20px;padding:16px 18px;display:flex;flex-direction:column">
+ <b class="out" style="font-size:30px;color:#e5dbff">🌑 흑월거신 <span style="font-size:17px;color:#fff">이번 주 ${ai(a,22)} ${a} 속성</span></b>
+ <div style="font-size:14px;color:#cfd6ff;margin-top:4px">매주 월요일에 속성이 바뀌어요 · ${a} 속성에 강한 드래곤으로 도전해 보세요</div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:18px"><span>이번 주 최고</span><b style="font-size:28px;color:#ffe066">${fmt(M.best)}</b>${nx?`<span style="color:#aab3d6;font-size:15px">다음 ${nx[1]} 돌파까지 ${fmt(nx[0]-M.best)}</span>`:'<span style="color:#d0bfff">모든 돌파 완료!</span>'}</div>
+ <button class="btn gold" style="font-size:22px;margin-top:10px" onclick="moonRun()">⚔ 도전 (${3-(S.daily.moon||0)}/3)</button>
+ <b style="margin-top:12px">돌파 보상 <span style="font-size:13px;color:#aab3d6;font-weight:600">· 주마다 새로 받아요</span></b>
+ <div class="scroll" style="flex:1;margin-top:6px;display:flex;flex-direction:column;gap:6px">${MOONT.map((t,i)=>{const ok=M.got.includes(i);return `<div class="moonrow ${ok?'ok':''}"><b>${['🥉','🥈','🥇','💠','🌑'][i]} ${t[1]}</b><span>${fmt(t[0])} 이상</span><em>${Object.entries(t[2]).map(([k,v])=>`${MOONRWN[k]} ${fmt(v)}`).join(' · ')}</em>${ok?'<i>받음</i>':''}</div>`}).join('')}</div></div>`}
+{const _rh=SCENES.raid.html;SCENES.raid.html=function(){const tabs=`<div class="rtabs"><button class="tab ${RAIDTAB==='coop'?'on':''}" onclick="RAIDTAB='coop';go('raid',undefined,true)">🤝 협동 레이드</button><button class="tab ${RAIDTAB==='moon'?'on':''}" onclick="RAIDTAB='moon';go('raid',undefined,true)">🌑 흑월 토벌전</button></div>`;
+ if(RAIDTAB==='moon')return moonHtml()+`<button class="btn gray back" onclick="go('dungeon')">←</button><div class="title out">레이드</div>`+tabs;
+ return _rh().replace('<div class="title out">주간 레이드</div>','<div class="title out">레이드</div>').replace(/<div class="out" style="position:absolute;left:220px;top:28px;[^"]*">[^<]*<\/div>/,'')+tabs}}
+{const _dh2=SCENES.dungeon.html;SCENES.dungeon.html=function(){return _dh2().replace(' 주간 레이드',' 레이드')}}
+(function(){const st=document.createElement('style');st.textContent=`
+.moonbob{animation:moonbob 4s ease-in-out infinite}@keyframes moonbob{50%{transform:translateY(-8px) scale(1.02)}}
+.moonimg{filter:brightness(.28) saturate(1.6) drop-shadow(0 0 18px #9b5cff) drop-shadow(0 0 46px #4c1d95) !important}
+.moonsky{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#d0bfff 1px,transparent 1.5px);background-size:90px 70px,130px 110px;background-position:10px 20px,50px 40px;opacity:.35}
+.rtabs{position:absolute;left:230px;top:18px;display:flex;gap:8px;z-index:5}.rtabs .tab{font-size:17px;padding:8px 18px}
+.moonrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#0b1230aa;position:relative}.moonrow b{width:84px;font-size:17px}.moonrow span{width:120px;color:#cfd6ff;font-size:14px}.moonrow em{flex:1;font-style:normal;font-size:14px;color:#ffe066}.moonrow.ok{opacity:.55}.moonrow i{font-style:normal;color:#8ce99a;font-weight:900}
+`;document.head.appendChild(st)})();
+{const _sa=stApply;stApply=function(u,t,k){if(B&&B.def&&B.def.moon&&t&&t.side!=='a'&&(k==='burn'||k==='poison'))return;return _sa.apply(this,arguments)}}
