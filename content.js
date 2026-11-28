@@ -170,7 +170,7 @@ window.endBattle=function(win){if(B.over)return;if(B.def)return customEnd(win);B
   if(S.lab.lv>=15&&B.c>=4&&rnd()<.03*D.cat){const c=newCat(Math.min(6,Math.max(1,Math.ceil((B.c+B.d*3)/2.5))),wpick([[0,55],[1,32],[2,12],[3,1]]),wpick(pick(Object.values(CDUN)).sets));got.push(`촉매 ${catName(c)}`)}
   if(!S.prog[key]||B.t<S.prog[key])S.prog[key]=B.t;S.cnt.clear++;
   const maru=B.k===10&&byName[CH[B.c-1].boss].mr;let capP=B.k===10?(maru?.001:.01):(B.d>=2?.05:.03);if(LURE>0){capP*=2;LURE--}if(B.c===1&&B.k===1&&!B.d&&first)capP=1;
-  const cap=S.capMode!=='none'&&rnd()<capP;
+  const cap=false;
   html=`<div style="color:#ffe14d;font-size:34px;font-weight:900" class="pop">승리!</div><div style="margin:6px 0;color:#cfd6ff">${tclock(B.t)}</div><div class="rwlist">${rwChips(got)}</div>
 <div style="display:flex;gap:10px;justify-content:center;margin:10px 0 4px">${B.res.map((x,i)=>resRow(x,i)).join('')}</div>`;
   if(cap){const ens=B.enemies;if(S.capMode==='all'||S.capMode==='cond'){const best=ens.slice().sort((a,b)=>STARS.indexOf(b.sp.t)-STARS.indexOf(a.sp.t))[0];if(S.capMode==='all'||SNUM(best.sp.t)>=4||LD2.includes(best.sp.a)){setTimeout(()=>tryCapture(best.sid,true),400);html+=`<div style="margin-top:6px;font-weight:900;color:#8ce99a">포획 기회! ${esc(best.sp.n)} 자동 포획 시도</div>`}}
@@ -751,7 +751,7 @@ function partyFx(d){const sp=byId[d.sid];const c=AC[sp.a],sc=SC[sp.t],n=SNUM(sp.
  return `<div class="pfx-pill" style="--c:${c}"></div><div class="pfx-circ" style="--c:${c}"><i></i></div>${Array.from({length:n},(_,i)=>`<b class="pfx-pt" style="--c:${sc};left:${15+((i*37)%70)}%;animation-delay:${(i*.37)%2.2}s;animation-duration:${1.8+(i%3)*.5}s"></b>`).join('')}`}
 {const _m2=SCENES.main.html;SCENES.main.html=function(){let h=_m2();if(!S.started)return h;
  h=h.replace(/<button class="pdr" onclick="go\('detail','([^']+)'\)"([^>]*)>/g,(m,uid)=>{const d=byUid(uid);return d?m+partyFx(d):m});
- const q=QUESTS[S.quest];if(q){const map=[['hatch'],['hatch'],['list'],['map'],['mix'],['hatch'],['map'],['list'],['map'],['map'],['mix'],['mix'],['map'],['mix'],['map']];const t=(map[S.quest]||['main'])[0];const p=QPOS[t];
+ const q=QUESTS[S.quest];if(q){const t=(TUTMAP[S.quest]||['main'])[0];const p=QPOS[t];
   if(p)h=h.replace('background:url(img/mainbg.webp) 0 0/2160px 720px">',m=>m+`<div class="gfinger" style="left:${p[0]}px;top:${p[1]}px">👆</div>`)}
  else{const r=dqReady(),dn=dqDone();h+=`<button onclick="dqOpen()" class="mguide"><span style="font-size:40px;width:58px;text-align:center">📅</span><div><div style="font-size:13px;color:#ffe28a;font-weight:800">일일 퀘스트 ${dn}/5</div><div style="font-weight:900;font-size:15px">${r?`받을 보상 ${r}개!`:dn>=5?'오늘 다 했어요':DQ.find(([k,,n])=>dqProg(k)<n)[1]}</div><div style="font-size:13px;color:#8ce99a">보상 · 연구 코인 (하루 5)</div></div>${r?'<i class="dqdot"></i>':''}</button>`}
  return h}}
@@ -1029,12 +1029,14 @@ function enhDo(uid){const d=byUid(uid);const sp=byId[d.sid];const cost=ENHC[SNUM
 
 // --- 상세 화면: 4칸 표 ---
 let DETX=false;
-{const _dt4=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt4(uid);const d=byUid(uid);if(!d||DTAB!=='stat')return h;
+{const _dt4=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt4(uid);const d=byUid(uid);if(!d)return h;
+ h=h.replace(/종합 자질[\s\S]*?<span style="margin-left:14px">전투력<\/span>/,()=>{const lt=liveTot(d);return `<div class="dhb"><small>종합<br>자질</small>${gr(lt,44)}${d.lv>1&&lt!==d.comp?`<em>부화 때 ${d.comp}</em>`:''}</div><div class="dhb"><small>성장<br>등급</small>${gr(d.g,44)}</div><span style="margin-left:14px">전투력</span>`});
+ if(DTAB!=='stat')return h;
  const sp=byId[d.sid],LG=topLG(sp),thr=topThr(sp),b=baseStats(d),st=stats(d);const std=ST.map((_,i)=>stdAt(sp,i,d.lv)),sv=std.map(v=>v*thr);
  const row=(nm,col,now,extra,svv,g,ar,df,big)=>`<tr style="height:${big?46:40}px;border-top:${big?'2px solid #ffd43b66':'1px solid #ffffff18'};${big?'background:#ffd43b10':''}"><td style="text-align:left;color:${col};font-weight:900;font-size:19px">${nm}</td><td style="font-weight:900;font-size:22px">${now}${extra}</td><td style="font-size:19px">${svv}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:6px">${gr(g,big?32:28)}${ar}<span style="font-size:17px;font-weight:900">${df}</span></div></td></tr>`;
- const rows=ST.map((nm,i)=>{const g=statGrade(b[i]/std[i]);const ex=Math.round(st[i]-b[i]);return row(nm+(persBonus(d.pers)[nm]?' <small style="color:#ffd43b">▲성격</small>':''),STC[nm],fmt(st[i]),ex?` <small style="color:#8ce99a">+${fmt(ex)}</small>`:'',fmt(sv[i]),g,arrowOf(g,d.pg&&d.pg[i]),sgn(Math.round(b[i]-sv[i])),false)}).join('');
- const x=power(b)/power(std);let ck=0;while(ck<COMP.length&&x>=COMP[ck])ck++;const ct=power(std)*(LOWT(sp.t)?COMP[4]:COMP[5]);const tot=row('종합','#ffe28a',fmt(power(st)),'',fmt(ct),G[ck],'',sgn(Math.round(power(b)-ct)),true);
- const nt=`<div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn gray" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="DETX=!DETX;go('detail','${uid}',true)">${DETX?'자세히 접기 ▲':'자세히 보기 ▼'}</button>${SNUM(sp.t)>=4?`<button class="btn gold" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="enhOpen('${uid}')">🔨 용혈 강화 ${(d.enc||[]).reduce((a,x)=>a+x,0)}/12</button>`:''}</div><table class="det4" style="width:100%;border-collapse:collapse;text-align:center;${OL}"><tr style="color:#ffe28a;font-size:15px;font-weight:800;height:30px;text-shadow:none"><td style="text-align:left">능력치</td><td>지금</td><td>${LG}급 기준</td><td>등급 · ${LG}급과 차이</td></tr>${rows}${tot}</table>
+ const rows=ST.map((nm,i)=>{const g=statGrade(b[i]/std[i]);const ex=Math.round(st[i]-b[i]);return row(nm+(persBonus(d.pers)[nm]?' <small style="color:#ffd43b">▲성격</small>':''),STC[nm],fmt(b[i]),ex?` <span style="color:#8ce99a;font-size:18px">+${fmt(ex)}</span>`:'',fmt(sv[i]),g,arrowOf(g,d.pg&&d.pg[i]),sgn(Math.round(b[i]-sv[i])),false)}).join('');
+ const x=power(b)/power(std);let ck=0;while(ck<COMP.length&&x>=COMP[ck])ck++;const ct=power(std)*(LOWT(sp.t)?COMP[4]:COMP[5]);const tex=Math.round(power(st)-power(b));const tot=row('종합','#ffe28a',fmt(power(b)),tex?` <span style="color:#8ce99a;font-size:18px">+${fmt(tex)}</span>`:'',fmt(ct),G[ck],'',sgn(Math.round(power(b)-ct)),true);
+ const nt=`<div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn gray" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="DETX=!DETX;go('detail','${uid}',true)">${DETX?'자세히 접기 ▲':'자세히 보기 ▼'}</button>${SNUM(sp.t)>=4?`<button class="btn gold" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="enhOpen('${uid}')">🔨 용혈 강화 ${(d.enc||[]).reduce((a,x)=>a+x,0)}/12</button>`:''}</div><table class="det4" style="width:100%;border-collapse:collapse;text-align:center;${OL}"><tr style="color:#ffe28a;font-size:15px;font-weight:800;height:30px;text-shadow:none"><td style="text-align:left">능력치</td><td>기본 <span style="color:#8ce99a">+보너스</span></td><td>${LG}급 기준</td><td>자질 · ${LG}급과 차이</td></tr>${rows}${tot}</table>
  
  <div style="font-size:13px;color:#aab3d6;margin-top:6px">${LG}급 기준 = 이 레벨에서 ${LG}급 드래곤이 가질 값 · 초록 +숫자는 촉매·각성·강화로 더해진 값 · ▲▼는 지난 레벨보다 등급이 오르거나 내린 것</div>${DETX?'<div style="height:10px"></div>':'<style>.dxtra{display:none}</style>'}`;
  h=h.replace(/<table style="width:100%;border-collapse:collapse;text-align:center"><tr style="color:#ffe28a;font-size:14px;font-weight:800;height:30px">[\s\S]*?<\/table>/,m=>nt+(DETX?m:''));
@@ -1068,4 +1070,60 @@ setTimeout(()=>{try{if(S){(S.eggs||[]).forEach(e=>preImg(e.sid));(S.dragons||[])
 .enhdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 2px;background:#0008;box-shadow:inset 0 0 0 2px #ffffff40}.enhdot.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f59f00);box-shadow:0 0 6px #ffd43b}
 .lvpan{position:absolute;right:12px;width:360px;padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#1b2552f2,#0b1230f2);box-shadow:0 0 0 2px #ffd43b88,0 10px 30px #000a;z-index:60;animation:slidein .3s;transition:opacity .5s,transform .5s;font-size:15px}
 .lvpan.out{opacity:0;transform:translateX(30px)}
+`;document.head.appendChild(st)})();
+
+// ================= 업데이트 3: 환영 퀘스트 · 튜토리얼 · 시작 배경 · 부화 자질 최고 S =================
+// 부화 자질: 4성 이상도 최고 S (SS·SSS는 키우면서만)
+TW[4]=[12,18,23,22,14,7,4,0,0,0,0];TW[5]=TW[4].slice();TW[6]=TW[4].slice();
+function liveTot(d){const sp=byId[d.sid],b=baseStats(d),std=ST.map((_,i)=>stdAt(sp,i,d.lv));const x=power(b)/power(std);let k=0;while(k<COMP.length&&x>=COMP[k])k++;return G[k]}
+
+// 튜토리얼 (1장 보스까지)
+RN.lab='연구소장 경험치';RN.egg3='3성 랜덤 알';
+QUESTS.length=0;QUESTS.push(
+ ['알 하나 부화하기',s=>s.cnt.hatch>=1,{hour:5,lab:20},'부화소에 알을 넣고 기다려요. 모래시계를 쓰면 빨리 깰 수 있어요.'],
+ ['남은 알 모두 부화하기',s=>s.cnt.hatch>=4,{nest:2,lab:20},'받은 알 4개를 모두 부화시켜 첫 파티를 꾸려요.'],
+ ['1장 1스테이지 클리어',s=>!!s.prog['1-1'],{nest:2,lab:30},'던전 → 메인 던전에서 첫 전투를 해 봐요. 이기면 믹스 연구소가 열려요.'],
+ ['첫 믹스 하기 (유전자 주입)',s=>s.cnt.mix>=1,{hour:5,lab:30},'믹스 연구소에서 두 드래곤을 고르고, 유전자 주입 버튼을 5번 눌러 알을 만들어요.'],
+ ['믹스한 알 부화하기',s=>s.cnt.hatch>=5,{gnest:1,lab:30},'방금 만든 알을 부화시켜 어떤 드래곤이 나왔는지 확인해요.'],
+ ['도감에 1마리 등록',s=>s.cnt.reg>=1,{coin:5,lab:40},'드래곤 상세 화면에서 도감 등록을 눌러요.'],
+ ['1장 5스테이지 클리어',s=>!!s.prog['1-5'],{nest:3,lab:40},'메인 던전을 조금 더 나아가요.'],
+ ['드래곤 1마리 Lv.5 만들기',s=>s.dragons.some(d=>d.lv>=5),{gold:3000,lab:40},'전투를 하거나 상세 화면의 경험치 주기로 키워요. 레벨이 오를 때 능력치 창을 확인해 봐요.'],
+ ['1장 보스 새순마루 잡기',s=>!!s.prog['1-10'],{coin:10,gnest:1,lab:80,egg3:1},'1장의 마지막 보스예요. 이기면 튜토리얼 완료!']);
+var TUTMAP=[['hatch'],['hatch'],['map'],['mix'],['hatch'],['list'],['map'],['list'],['map']];
+questGo=function(){if(S.qready)return tutClaim();const t=(TUTMAP[S.quest]||['main'])[0];go(t)};
+questCheck=function(){const q=QUESTS[S.quest];if(!q||S.qready)return;if(q[1](S)){S.qready=1;save();toast('튜토리얼 완료! 왼쪽 아래에서 보상을 받아요');if(SCENE==='main')go('main')}};
+function tutEgg(){const a=wpick([...BASE6.map(x=>[x,16.5]),['빛',.5],['어둠',.5]]);let L=DR.filter(d=>d.t==='3성 희귀'&&d.a===a);if(!L.length)L=DR.filter(d=>d.t==='3성 희귀'&&BASE6.includes(d.a));const e=makeEgg(pick(L).id,{from:'gift'});S.eggs.push(e);return e}
+function rwBig(r){return Object.entries(r).map(([k,v])=>`<div class="tutrw"><b>${k==='egg3'?'🥚':k==='lab'?'🎓':k==='gold'?'🪙':k==='hour'?'⏳':k==='nest'?'🪺':k==='gnest'?'✨':k==='coin'?'🔬':'🎁'}</b><span>${RN[k]}</span><em>${k==='egg3'?'':fmt(v)}</em></div>`).join('')}
+function tutWin(title,sub,body,btn,on){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin"><div class="tuthd"><span class="tutava">🐲</span><div><small>연구소 조수 도담</small><b>${title}</b></div></div><div class="tutsub">${sub}</div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
+function tutClaim(){const q=QUESTS[S.quest];if(!q)return;let egg=null;for(const [k,v] of Object.entries(q[2])){if(k==='lab')labExp(v);else if(k==='egg3')egg=tutEgg();else S[k]+=v}S.quest++;S.qready=0;save(true);
+ const next=QUESTS[S.quest];const eg=egg?`<div class="tutegg">${eggSvg(byId[egg.sid],'pop',1.3)}<div><b style="color:${SC[byId[egg.sid].t]}">${SN[byId[egg.sid].t]} ${byId[egg.sid].a} 알</b><div style="color:#cfd6ff;font-size:14px">부화소에서 깰 수 있어요</div></div></div>`:'';
+ tutWin(next?'임무 완료!':'튜토리얼 완료!',next?`「${q[0]}」을 해냈어요.`:'1장을 모두 마쳤어요. 이제부터는 매일 일일 퀘스트가 열려요.',`<div class="tutrws">${rwBig(q[2])}</div>${eg}`,next?'다음 임무 보기':'좋아요!',()=>{if(next)tutOffer();else go('main')})}
+function tutOffer(){const q=QUESTS[S.quest];if(!q)return;tutWin(`임무 ${S.quest+1}/${QUESTS.length} · ${q[0]}`,q[3]||'',`<div class="tutrwh">보상</div><div class="tutrws">${rwBig(q[2])}</div>`,'수락하기',()=>{go((TUTMAP[S.quest]||['main'])[0])})}
+// 시작 화면: 환영 퀘스트
+startHtml=function(){return `<div style="position:absolute;inset:0;background:url(img/mainbg.webp) center/cover"></div><div style="position:absolute;inset:0;background:linear-gradient(#0003,#0008)"></div>
+<div class="glass pop tutwin" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><div class="tuthd"><span class="tutava">🐲</span><div><small>연구소 조수 도담</small><b>드래곤 믹스 연구소에 오신 걸 환영해요!</b></div></div>
+<div class="tutsub">새 연구소장님이 오신다고 협회에서 첫 알을 보내 왔어요.<br>알을 깨워서 우리 연구소의 첫 드래곤을 만나 봐요!</div>
+<div class="tutrwh">보상</div><div class="tutrws"><div class="tutrw"><b>🥚</b><span>2성 랜덤 알</span><em>1</em></div><div class="tutrw"><b>🥚</b><span>1성 랜덤 알</span><em>3</em></div></div>
+<button class="btn gold tutbtn" onclick="startGame(pick(BASE6))">수락하기</button></div>`};
+{const _sg=startGame;startGame=function(a){_sg(a);setTimeout(()=>{if(QUESTS[S.quest])tutOffer()},500)}}
+// 튜토리얼 상자 흔들기 · 완료 표시
+{const _m3=SCENES.main.html;SCENES.main.html=function(){let h=_m3();if(!S.started)return h;const q=QUESTS[S.quest];if(q){h=h.replace('<button onclick="questGo()" class="mguide">',`<button onclick="questGo()" class="mguide tutq ${S.qready?'ready':''}">`).replace(/가이드 (\d+)\//,'튜토리얼 $1/');if(S.qready)h=h.replace(/<div style="font-size:13px;color:#8ce99a">보상 · /,'<div style="font-size:14px;color:#ffe066;font-weight:900">✔ 완료! 눌러서 보상 받기 · ')}return h}}
+(function(){const st=document.createElement('style');st.textContent=`
+.dfb.cap{display:none !important}
+.dhb{display:flex;align-items:center;gap:6px;margin-right:10px;position:relative}.dhb small{font-size:13px;line-height:1.15;color:#ffe28a;text-align:right}.dhb em{position:absolute;left:0;right:0;bottom:-14px;font-style:normal;font-size:11px;color:#aab3d6;text-align:center;white-space:nowrap}
+.tutwin{width:620px;padding:24px 28px;text-align:center}
+.tuthd{display:flex;align-items:center;gap:14px;text-align:left}.tutava{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;background:radial-gradient(circle at 35% 30%,#d3f9d8,#38d9a9);box-shadow:0 0 0 3px #ffd43b,0 4px 12px #0008;flex:none}
+.tuthd small{color:#7df5d6;font-weight:800;font-size:14px}.tuthd b{display:block;font-size:24px;line-height:1.25}
+.tutsub{color:#dfe4ff;font-size:17px;line-height:1.55;margin:14px 0 6px;text-align:left}
+.tutrwh{color:#ffe28a;font-weight:900;margin-top:10px;text-align:left}
+.tutrws{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.tutrw{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:10px 8px;border-radius:16px;background:linear-gradient(160deg,#2a3670,#141b3d);box-shadow:inset 0 0 0 2px #ffd43b66}
+.tutrw b{font-size:34px}.tutrw span{font-size:14px;color:#cfd6ff}.tutrw em{font-style:normal;font-weight:900;font-size:20px;color:#ffe066}
+.tutegg{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;text-align:left}
+.tutbtn{margin-top:18px;font-size:22px;padding:12px 60px}
+.mguide.tutq{animation:tutwig 3.2s ease-in-out infinite,tutglow 2.4s linear infinite}
+.mguide.tutq.ready{animation:tutwig 1.4s ease-in-out infinite,tutgold 1s ease-in-out infinite alternate}
+@keyframes tutwig{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(-3deg) scale(1.04)}86%{transform:rotate(3deg) scale(1.04)}90%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+@keyframes tutglow{0%{box-shadow:0 0 0 2px #4dabf7,0 0 14px #4dabf7}33%{box-shadow:0 0 0 2px #b983ff,0 0 14px #b983ff}66%{box-shadow:0 0 0 2px #63e6be,0 0 14px #63e6be}100%{box-shadow:0 0 0 2px #4dabf7,0 0 14px #4dabf7}}
+@keyframes tutgold{from{box-shadow:0 0 0 3px #ffd43b,0 0 10px #ffb020}to{box-shadow:0 0 0 4px #fff3bf,0 0 26px #ffd43b}}
 `;document.head.appendChild(st)})();
