@@ -759,7 +759,7 @@ function partyFx(d){const sp=byId[d.sid];const c=AC[sp.a],sc=SC[sp.t],n=SNUM(sp.
 // 2) 상세 능력치 보강 + 잠금
 function noCatStats(d){const keep=S.cats;S.cats=(S.cats||[]).filter(c=>c.on!==d.uid);const s=stats(d);S.cats=keep;return s}
 {const _dt2=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt2(uid);const d=byUid(uid);if(!d)return h;
- h=h.replace(/<button class="btn red" style="flex:\.8;font-size:17px" onclick="release\('[^']+'\)">놓아주기<\/button>/,m=>`<button class="btn ${d.lock?'gold':'gray'}" style="flex:.6;font-size:17px" onclick="toggleLock('${uid}')">${d.lock?'🔒 잠김':'🔓 잠금'}</button>`+(d.lock?'':m));
+ h=h.replace(/<button class="btn red" style="flex:\.8;font-size:17px" onclick="release\('[^']+'\)">놓아주기<\/button>/,m=>`<button class="btn ${d.lock?'gold':'gray'}" style="flex:.9;font-size:15px;white-space:nowrap;padding-left:8px;padding-right:8px" onclick="toggleLock('${uid}')">${d.lock?'🔒 잠김':'🔓 잠금'}</button>`+(d.lock?'':m));
  if(DTAB==='stat'){const st=stats(d),nc=noCatStats(d),s100=stats(d,100).map((v,i)=>v+(d.awb?d.awb[i]:0));const u=mkUnit(d.sid,d.lv,'a',d);
   const strip=`<div class="dxtra"><div class="dxrow"><b style="color:#ffe28a">Lv.100 예상</b>${ST.map((n,i)=>`<span><em style="color:${STC[n]}">${n}</em>${fmt(Math.round(s100[i]))}</span>`).join('')}</div>
 <div class="dxrow"><b style="color:#8ce99a">촉매·보주 더한 값</b>${ST.map((n,i)=>{const v=Math.round(st[i]-nc[i]);return `<span><em style="color:${STC[n]}">${n}</em><i style="color:${v>0?'#69db7c':'#ffffff55'}">${v>0?'+'+fmt(v):'-'}</i></span>`}).join('')}</div>
@@ -771,7 +771,7 @@ function toggleLock(uid){const d=byUid(uid);d.lock=!d.lock;save(true);toast(d.lo
 
 // 7) EX 등급 · 각성한 SS 드래곤만, 능력치마다 1%
 GC.EX='#7b2cbf';
-{const _sg=statGrade;statGrade=r=>r>1.305?'EX':_sg(r)}
+// EX는 종합 자질 전용 (능력치별 자질은 SSS까지)
 {const _aw=doAwaken;window.doAwaken=function(uid){const d=byUid(uid);const wasSS=d&&d.g==='SS';const aw0=d&&d.aw;_aw(uid);const d2=byUid(uid);if(!d2||d2.aw===aw0||!wasSS)return;let got=[];d2.ex=d2.ex||[0,0,0,0,0,0];
  d2.r=d2.r.map((r,i)=>{if(!d2.ex[i]&&rnd()<.01){d2.ex[i]=1;got.push(ST[i]);return 1.34}return d2.ex[i]?Math.max(r,1.34):r});if(got.length){d2.comp=compGrade(byId[d2.sid],d2.r);save(true);toast(`✦ EX 자질 각성! ${got.join('·')}`);go('detail',uid,true)}}}
 
@@ -843,3 +843,80 @@ function mixGauge(eggs,info,multi){const pls=eggs.map(e=>gPlan(e,info));const m=
  m.querySelector('.gskip').onclick=fin;T.push(setTimeout(fin,end+250))}
 window.doMix=function(quiet){if(quiet)return _dm0(true);const info=mixInfo();const e=_dm0(true);if(!e)return;save(true);questCheck();mixGauge([e],info,false)};
 window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
+
+// ================= 원화 2탄 (49~114) =================
+// 배경 스프라이트: bg2a = 49~56, bg2b = 57~64 (4×2)
+const BG2={nest:0,dex:1,hatch:2,mix:3,friend:4,prof:5,atower:6,etower:7};
+const A8I={불:0,물:1,풀:2,바람:3,바위:4,전기:5,빛:6,어둠:7};
+function bg2(sheet,i,dim=.35){return `linear-gradient(rgba(8,12,32,${dim}),rgba(8,12,32,${dim+.2})),url(img/${sheet}.webp) ${(i%4)*100/3}% ${Math.floor(i/4)*100}%/400% 200% no-repeat`}
+function sceneBg(h,i,dim){return h.replace(/^<div style="position:absolute;inset:0;background:[^"]*"/,`<div style="position:absolute;inset:0;background:${bg2('bg2a',i,dim)}"`)}
+[['list','nest'],['dex','dex'],['hatch','hatch'],['mix','mix'],['mixpick','mix'],['friends','friend']].forEach(([sc,k])=>{if(!SCENES[sc])return;const _h=SCENES[sc].html;SCENES[sc].html=function(){return sceneBg(_h.apply(this,arguments),BG2[k])}});
+{const _a=SCENES.atower.html;SCENES.atower.html=function(){return _a.apply(this,arguments).replace(/<img src="img\/dg_attr\.webp"[^>]*>/,`<div style="position:absolute;inset:0;background:${bg2('bg2a',6,.1)}"></div>`)}}
+{const _e=SCENES.etower.html;SCENES.etower.html=function(){return _e.apply(this,arguments).replace(/<img src="img\/dg_tower\.webp"[^>]*>/,`<div style="position:absolute;inset:0;background:${bg2('bg2a',7,.1)}"></div>`)}}
+{const _bb3=battleBg;battleBg=function(){const d=B.def;if(d&&d.mode==='tower'&&A8I[d.attr]!=null){const i=A8I[d.attr];return `url(img/bg2b.webp) ${(i%4)*100/3}% ${Math.floor(i/4)*100}%/400% 200% no-repeat`}return _bb3()}}
+{const _op=openProfile;window.openProfile=function(){_op.apply(this,arguments);const g=document.querySelector('#game .modal:last-child .glass');if(g){g.style.background=bg2('bg2a',5,.45);g.style.borderImageSlice='60';g.style.borderRadius='18px'}}}
+{const _mo=mailOpen;window.mailOpen=function(){_mo.apply(this,arguments);const g=document.querySelector('#game .modal:last-child .glass');if(g){g.style.background=bg2('bg2a',4,.5);g.style.borderImageSlice='60';g.style.borderRadius='18px'}}}
+
+// 등급 표시 65~76
+const GCOL={F:'#b4bac6',E:'#b4bac6',D:'#b4bac6',C:'#a9e34b',B:'#ffffff',A:'#4dabf7',S:'#ff922b','S+':'#f783ac',SS:'#f783ac','SS+':'#ffd43b',SSS:'#ffd43b',EX:'#c9a7ff'};
+gr=(g,s=24)=>{const im=UIP['gm_'+g];return `<span class="gm ${g==='EX'?'ex':''}" style="--s:${s}px;color:${GCOL[g]||'#fff'}">${im?`<img src="${im}">`:''}<b style="font-size:${Math.round(s*(g.length>2?.56:g.length>1?.68:.82))}px">${g}</b></span>`};
+// EX는 각성 개체의 종합 자질 전용 · 각성한 SS 개체의 종합 자질에 EX 능력치가 있으면 EX
+{const _cg=compGrade;window.compGrade=function(sp,r){const g=_cg(sp,r);return (r&&r.some(v=>v>1.305))?'EX':g}}
+
+// 속성 문장 87~94
+ai=(a,s=24)=>UIP['em_'+a]?`<img class="aem" src="${UIP['em_'+a]}" style="width:${s}px;height:${s}px">`:'';
+
+// 카드 틀 77~86 · 둥지·도감
+const STL={'1성 일반':'일반','2성 고급':'고급','3성 희귀':'희귀','4성 영웅':'영웅','4성 영웅+':'영웅+','5성 전설':'전설','5성 전설+':'전설+','6성 신화':'신화','6성 신화+':'신화+','7성 태초':'태초'};
+function cardShell(sp,inner,on,extra=''){const t=sp.t;return `<div class="dcard big fcard ${SNUM(t)===7?'t7':''}" onclick="${on}" style="--sc:${SC[t]};--ac:${AC[sp.a]}" ${extra}><div class="fin">${inner}</div><img class="fframe" src="${UIP['cf_'+t]||''}"></div>`}
+function cardStar(sp){return `<div class="fstar" style="color:${SC[sp.t]}">${ai(sp.a,22)}★${SNUM(sp.t)} ${STL[sp.t]||''}</div>`}
+function cardArt(sp,dark){return `<div class="fart"><img src="${img(sp.id)}" loading="lazy" style="${dark?'filter:brightness(0) opacity(.35)':''}"></div>`}
+dcard=function(d,on){const sp=byId[d.sid];const inP=S.party.includes(d.uid),trip=S.trip===d.uid;
+ const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${gr(d.g,30)}</div>${cardArt(sp)}
+ <div class="fname"><b>${esc(sp.n)}</b><span>Lv.${d.lv}</span></div><div class="fline"></div><div class="fbot"><span class="fq">자질 ${gr(d.comp,22)}</span><span class="fpw"><small>전투력</small>${fmt(power(stats(d)))}</span></div>
+ ${inP||trip||d.lock||d.once?`<div class="fbadges">${inP?'<i class="fb p">파티</i>':''}${trip?'<i class="fb t">견학</i>':''}${d.once?`<i class="fb o">${AI('once',14)}1회</i>`:''}${d.lock?`<img class="flock" src="${UIP.lock}">`:''}</div>`:''}`;
+ return cardShell(sp,inner,on||`go('detail','${d.uid}')`)};
+function dexCardH(sp,r,t,owner){const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${gr(r.g,30)}</div>${cardArt(sp)}<div class="fname"><b>${esc(sp.n)}</b><span>Lv.${r.lv}</span></div><div class="fline"></div><div class="fbot"><span class="fq">자질 ${gr(r.comp||r.g,22)}</span><span class="fpw"><small>전투력</small>${fmt(r.pw)}</span></div>`;return cardShell(sp,inner,`dexCard('${sp.id}',${owner?'true':'false'})`)}
+function dexCardU(sp,owner){const inner=`${cardStar(sp)}${cardArt(sp,true)}<div class="fname dim"><b>${esc(sp.n)}</b><span>미등록</span></div>`;return cardShell(sp,inner,`dexCard('${sp.id}',${owner?'true':'false'})`,'data-un="1"').replace('class="dcard big fcard','class="dcard big fcard un')}
+
+// 화면 장식 95~98
+partyFx=function(d){const sp=byId[d.sid];const c=AC[sp.a],sc=SC[sp.t],n=SNUM(sp.t)+(sp.t.includes('+')?1:0);
+ return `<div class="pfx-pill" style="--c:${c}"></div><div class="pfx-circ" style="--c:${c}"><i></i></div>${Array.from({length:n},(_,i)=>`<b class="pfx-pt k${i%3}" style="--c:${sc};left:${15+((i*37)%70)}%;animation-delay:${(i*.37)%2.2}s;animation-duration:${1.8+(i%3)*.5}s"></b>`).join('')}`};
+{const _m3=SCENES.main.html;SCENES.main.html=function(){return _m3.apply(this,arguments).replace(/<div class="gfinger"([^>]*)>👆<\/div>/,`<div class="gfinger"$1><img src="${UIP.finger}"></div>`).replace('<span style="font-size:40px;width:58px;text-align:center">📅</span>',`<img src="${UIP.daily}">`)}}
+// 잠금 99·100 · 정보 101 · 일일 102 · 각성 103
+{const _dt3=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt3(uid);const d=byUid(uid);if(!d)return h;
+ h=h.replace(/>(🔒 잠김|🔓 잠금)<\/button>/,`><img class="bico" src="${d.lock?UIP.lock:UIP.unlock}">${d.lock?'잠김':'잠금'}</button>`).replace('✨각성',`<img class="bico" src="${UIP.awaken}">각성`);return h}}
+{const _mp3=SCENES.map.html;SCENES.map.html=function(){return _mp3.apply(this,arguments).split('ⓘ 정보').join(`<img src="${UIP.info}">정보`)}}
+
+// 믹스 게이지 104~108
+gHtml=function(pl,small){return `<div class="gbox ${small?'sm':''}"><div class="gegg"><img class="gstand" src="${UIP.g_stand}"><img class="geimg" src="${UIP.egg0||''}"><div class="ghint"></div></div><div class="ggs gfr">${[0,1,2,3,4].map(i=>`<div class="gg"><div class="gf k${i<3?1:i===3?2:3}"></div>${small?'':`<small>${i<2?'':Math.round(pl.ch[i])+'%'}</small>`}</div>`).join('')}</div><div class="gres"></div></div>`};
+{const _gr=gRun;gRun=function(box,pl,e,speed,T){const t=_gr(box,pl,e,speed,T);if(pl.g<5){const gi=pl.g;const ms=(pl.g*620+760)*speed;T.push(setTimeout(()=>{const g=box.querySelectorAll('.gg')[gi];if(g&&!box.classList.contains('done'))g.insertAdjacentHTML('beforeend',`<img class="gsmoke" src="${UIP.g_smoke}">`)},ms))}return t}}
+
+// 이미지 CSS (창·버튼·탭·막대·도장·장식)
+(function(){const u=k=>`url("${UIP[k]}")`;const css=`
+.btn{border:0;background:none !important;box-shadow:none !important;border-style:solid;border-image-source:${u('b_blue')};border-image-slice:44 90 44 90 fill;border-image-width:50% 26px;border-image-repeat:stretch;text-shadow:0 1px 2px #0008;min-height:40px}
+.btn.gold{border-image-source:${u('b_gold')};text-shadow:none}.btn.gray{border-image-source:${u('b_gray')}}.btn.red{border-image-source:${u('b_red')}}
+.btn.green{border-image-source:none;background:linear-gradient(180deg,#69db7c,#2f9e44) !important;box-shadow:0 4px 0 #1b6b2c !important}
+.btn:active{transform:translateY(2px);filter:brightness(.92)}
+.btn.back{border-image-source:none;background:${u('x_back')} center/contain no-repeat !important;width:52px;height:52px;font-size:0 !important;color:transparent}
+.btn.xbtn{border-image-source:none;background:${u('x_close')} center/contain no-repeat !important;width:44px;height:44px;min-height:44px;padding:0 !important;font-size:0 !important;color:transparent;flex:none}
+.tab{border:0;background:none;border-style:solid;border-image-source:${u('t_off')};border-image-slice:30 70 30 70 fill;border-image-width:50% 22px;color:#dfe5ff;min-height:38px}
+.tab.on{background:none;border-image-source:${u('t_on')};color:#3a2300}
+.modal .glass.pop{border-style:solid;border-image-source:${u('win')};border-image-slice:60 60 60 60 fill;border-image-width:30px;border-image-outset:8px;background-color:transparent;box-shadow:none;backdrop-filter:none}
+.dqbar,.nbar{position:relative;height:14px !important;border-radius:7px;background:#0009;overflow:visible}.dqbar::after,.nbar::after{content:'';position:absolute;inset:-3px -4px;background:${u('bar')} center/100% 100% no-repeat;pointer-events:none}.dqbar i,.nbar i{border-radius:7px}
+#stamp .slam{background:${u('stamp_bg')} center/140% no-repeat, #fff1 !important}
+.pfx-circ i{border:0 !important;box-shadow:none !important;background:var(--c) !important;-webkit-mask:${u('fx_circle')} center/contain no-repeat;mask:${u('fx_circle')} center/contain no-repeat;filter:drop-shadow(0 0 6px var(--c))}
+.pfx-circ i::after{display:none}
+.pfx-pill{filter:none;border-radius:0;background:var(--c);-webkit-mask:${u('fx_pillar')} center/100% 100% no-repeat;mask:${u('fx_pillar')} center/100% 100% no-repeat;opacity:.75}
+.pfx-pt{width:14px;height:14px;border-radius:0;box-shadow:none;background:var(--c);-webkit-mask:${u('fx_star')} center/contain no-repeat;mask:${u('fx_star')} center/contain no-repeat}
+.pfx-pt.k1{-webkit-mask-image:${u('fx_dot')};mask-image:${u('fx_dot')}}.pfx-pt.k2{-webkit-mask-image:${u('fx_sq')};mask-image:${u('fx_sq')}}
+.ggs.gfr{position:relative;gap:0;padding:0 2.2%;height:44px;align-items:center;background:${u('g_frame')} center/100% 100% no-repeat}.gbox.sm .ggs.gfr{height:26px}
+.gfr .gg{height:56%;margin:0 .9%;background:transparent;box-shadow:none;border-radius:4px}.gfr .gg small{top:-22px}
+.gfr .gf{border-radius:4px;background:${u('g_f1')} center/100% 100% no-repeat !important}.gfr .gf.k2{background-image:${u('g_f2')} !important}.gfr .gf.k3{background-image:${u('g_f3')} !important}
+.gfr .gg.fail .gf{filter:grayscale(1) brightness(.7)}
+.gsmoke{position:absolute;left:50%;top:50%;width:70px;transform:translate(-50%,-70%);animation:gsm .9s ease-out forwards;pointer-events:none}@keyframes gsm{from{opacity:1;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(-50%,-110%) scale(1.3)}}
+.gbox.burst::before{background:${u('g_burst')} center/contain no-repeat !important;border-radius:0}
+.gstand{position:absolute;left:50%;bottom:-14px;width:150px;transform:translateX(-50%)}.gbox.sm .gstand{width:96px;bottom:-8px}.geimg{position:relative}
+`;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)})();
+// '닫기' 머리 버튼은 둥근 X로 (텍스트는 그대로 두고 그림으로)
+new MutationObserver(()=>{document.querySelectorAll('#game button.btn.gray:not(.xchk)').forEach(b=>{b.classList.add('xchk');if(b.textContent.trim()==='닫기'&&b.style.marginLeft==='auto'){b.classList.add('xbtn');b.setAttribute('aria-label','닫기')}})}).observe(document.getElementById('game')||document.body,{childList:true,subtree:true});
