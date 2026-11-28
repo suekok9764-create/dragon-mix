@@ -990,3 +990,82 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
 .gzm .gg small.gzlb{top:auto;bottom:-22px;font-size:14px;color:#ffe066;text-shadow:0 0 3px #000,0 0 3px #000}.gzm .gbox.sm .gg small.gzlb{font-size:11px;bottom:-16px}
 .gzm .ggs{margin-bottom:18px}
 `;document.head.appendChild(st)})();
+
+// ================= 업데이트 2: 용혈 결정·강화 · 상세 4칸 · 레벨업 표시 · 그림 미리 불러오기 · 일시정지 =================
+const OL='text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 0 3px #000;color:#fff';
+const stdAt=(sp,i,L)=>sp.l[i]+(L-1)*sp.g[i];
+function baseStats(d){ensureAcc(d);const sp=byId[d.sid];return ST.map((_,i)=>sp.l[i]*d.r[i]+d.acc[i])}
+const topThr=sp=>LOWT(sp.t)?PER_BAND[5][0]:PER_BAND[6][0];
+const topLG=sp=>LOWT(sp.t)?'A':'S';
+function gradesNow(d){const sp=byId[d.sid],b=baseStats(d);return b.map((v,i)=>statGrade(v/stdAt(sp,i,d.lv)))}
+const arrowOf=(now,prev)=>{if(!prev)return '';const a=G.indexOf(now),b=G.indexOf(prev);return a>b?'<b style="color:#ff6b6b">▲</b>':a<b?'<b style="color:#4dabf7">▼</b>':''};
+const sgn=v=>v>0?`<span style="color:#8ce99a">+${v}</span>`:v<0?`<span style="color:#ff8787">${v}</span>`:'<span style="color:#cfd6ff">±0</span>';
+
+// --- 용혈 결정 (놓아주기) ---
+const BLOODT={'4성 영웅':[1,1,2],'4성 영웅+':[1,2,3],'5성 전설':[3,5,8],'5성 전설+':[3,5,8],'6성 신화':[6,10,16],'6성 신화+':[6,10,16],'7성 태초':[15,25,40]};
+function bloodOf(d){const t=BLOODT[byId[d.sid].t];if(!t)return 0;const g=G.indexOf(d.comp);return t[g<=2?0:g<=4?1:2]}
+let BLOODGOT=0;
+{const _eg=essGive;essGive=function(d){const e=_eg(d);const b=bloodOf(d);if(b){itAdd('용혈 결정',b);BLOODGOT+=b;setTimeout(()=>{if(BLOODGOT){toast('용혈 결정 +'+BLOODGOT);BLOODGOT=0}},1200)}return e}}
+
+// --- 강화 ---
+const ENHC={4:5,5:10,6:15,7:20};
+const ENHR=[[.5,30,'조금','😐'],[1,45,'보통','🙂'],[1.5,20,'많이!','😊'],[2,5,'대박!!','🤩']];
+{const _stE=window.stats;window.stats=function(d,lv){let s=_stE(d,lv);if(d&&d.uid&&d.enh){const sp=byId[d.sid];s=s.map((v,i)=>v+d.enh[i]*sp.g[i])}return s}}
+let ENHLAST=null;
+function enhOpen(uid,res){const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const n=SNUM(sp.t);if(n<4){lockMsg('강화는 4성부터 할 수 있어요');return}
+ d.enh=d.enh||[0,0,0,0,0,0];d.enc=d.enc||[0,0,0,0,0,0];const tot=d.enc.reduce((a,b)=>a+b,0),cost=ENHC[n],have=IT('용혈 결정');const can=tot<12&&have>=cost;
+ closeModal();const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px"><div style="display:flex;align-items:center"><b style="font-size:24px">🔨 용혈 강화 <span style="color:#ffe066">${tot}/12</span></b><button class="btn gray" style="margin-left:auto" onclick="closeModal();go('detail','${uid}',true)">닫기</button></div>
+ <div style="color:#cfd6ff;font-size:15px;margin:6px 0 12px">1번 강화하면 능력치 하나가 랜덤으로 <b>0.5~2레벨치</b> 올라요 · 한 능력치 최대 4번 · 성장 등급에는 영향 없어요</div>
+ ${res?`<div class="enhres">${res}</div>`:''}
+ <table style="width:100%;border-collapse:collapse;text-align:center;font-size:18px;${OL}"><tr style="font-size:14px;color:#ffe28a;text-shadow:none"><td style="text-align:left">능력치</td><td>강화로 오른 값</td><td>횟수</td></tr>
+ ${ST.map((nm,i)=>`<tr style="height:38px;border-top:1px solid #ffffff14"><td style="text-align:left;color:${STC[nm]};font-weight:900">${nm}</td><td style="font-weight:900">${d.enh[i]?`<span style="color:#8ce99a">+${fmt(d.enh[i]*sp.g[i])}</span> <small style="color:#cfd6ff">(${d.enh[i]}레벨치)</small>`:'-'}</td><td>${[0,1,2,3].map(k=>`<i class="enhdot ${k<d.enc[i]?'on':''}"></i>`).join('')}</td></tr>`).join('')}</table>
+ <div style="display:flex;align-items:center;gap:12px;margin-top:14px"><span style="font-size:16px">용혈 결정 <b style="color:${have>=cost?'#ffe066':'#ff8787'}">${have}</b> / 1번에 ${cost}개</span><button class="btn gold" style="margin-left:auto;font-size:20px;padding:10px 30px" ${can?'':'disabled'} onclick="enhDo('${uid}')">${tot>=12?'강화 완료':'강화하기'}</button></div>
+ <div style="font-size:13px;color:#aab3d6;margin-top:8px">용혈 결정은 4성 이상을 놓아주면 나와요 · 별 등급과 종합 자질이 높을수록 많이</div></div>`;
+ $('#game').appendChild(m)}
+function enhDo(uid){const d=byUid(uid);const sp=byId[d.sid];const cost=ENHC[SNUM(sp.t)];if(IT('용혈 결정')<cost)return;const open=[0,1,2,3,4,5].filter(i=>d.enc[i]<4);if(!open.length)return;
+ const i=pick(open);const r=wpick(ENHR.map(x=>[x,x[1]]));itAdd('용혈 결정',-cost);d.enh[i]+=r[0];d.enc[i]++;save(true);
+ enhOpen(uid,`<span style="font-size:34px">${r[3]}</span><b style="color:${STC[ST[i]]};font-size:24px">${ST[i]}</b> <b style="font-size:24px">+${fmt(r[0]*sp.g[i])}</b> <span style="color:#ffe066;font-size:20px">${r[2]}</span> <small style="color:#cfd6ff">(${r[0]}레벨치)</small>`)}
+
+// --- 상세 화면: 4칸 표 ---
+let DETX=false;
+{const _dt4=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt4(uid);const d=byUid(uid);if(!d||DTAB!=='stat')return h;
+ const sp=byId[d.sid],LG=topLG(sp),thr=topThr(sp),b=baseStats(d),st=stats(d);const std=ST.map((_,i)=>stdAt(sp,i,d.lv)),sv=std.map(v=>v*thr);
+ const row=(nm,col,now,extra,svv,g,ar,df,big)=>`<tr style="height:${big?46:40}px;border-top:${big?'2px solid #ffd43b66':'1px solid #ffffff18'};${big?'background:#ffd43b10':''}"><td style="text-align:left;color:${col};font-weight:900;font-size:19px">${nm}</td><td style="font-weight:900;font-size:22px">${now}${extra}</td><td style="font-size:19px">${svv}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:6px">${gr(g,big?32:28)}${ar}<span style="font-size:17px;font-weight:900">${df}</span></div></td></tr>`;
+ const rows=ST.map((nm,i)=>{const g=statGrade(b[i]/std[i]);const ex=Math.round(st[i]-b[i]);return row(nm+(persBonus(d.pers)[nm]?' <small style="color:#ffd43b">▲성격</small>':''),STC[nm],fmt(st[i]),ex?` <small style="color:#8ce99a">+${fmt(ex)}</small>`:'',fmt(sv[i]),g,arrowOf(g,d.pg&&d.pg[i]),sgn(Math.round(b[i]-sv[i])),false)}).join('');
+ const x=power(b)/power(std);let ck=0;while(ck<COMP.length&&x>=COMP[ck])ck++;const ct=power(std)*(LOWT(sp.t)?COMP[4]:COMP[5]);const tot=row('종합','#ffe28a',fmt(power(st)),'',fmt(ct),G[ck],'',sgn(Math.round(power(b)-ct)),true);
+ const nt=`<div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn gray" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="DETX=!DETX;go('detail','${uid}',true)">${DETX?'자세히 접기 ▲':'자세히 보기 ▼'}</button>${SNUM(sp.t)>=4?`<button class="btn gold" style="flex:1;font-size:14px;min-height:34px;padding:4px 10px" onclick="enhOpen('${uid}')">🔨 용혈 강화 ${(d.enc||[]).reduce((a,x)=>a+x,0)}/12</button>`:''}</div><table class="det4" style="width:100%;border-collapse:collapse;text-align:center;${OL}"><tr style="color:#ffe28a;font-size:15px;font-weight:800;height:30px;text-shadow:none"><td style="text-align:left">능력치</td><td>지금</td><td>${LG}급 기준</td><td>등급 · ${LG}급과 차이</td></tr>${rows}${tot}</table>
+ 
+ <div style="font-size:13px;color:#aab3d6;margin-top:6px">${LG}급 기준 = 이 레벨에서 ${LG}급 드래곤이 가질 값 · 초록 +숫자는 촉매·각성·강화로 더해진 값 · ▲▼는 지난 레벨보다 등급이 오르거나 내린 것</div>${DETX?'<div style="height:10px"></div>':'<style>.dxtra{display:none}</style>'}`;
+ h=h.replace(/<table style="width:100%;border-collapse:collapse;text-align:center"><tr style="color:#ffe28a;font-size:14px;font-weight:800;height:30px">[\s\S]*?<\/table>/,m=>nt+(DETX?m:''));
+ if(!DETX)h=h.replace(/<div style="margin-top:8px;font-size:14px;color:#aab3d6;line-height:1\.5">성장치는[\s\S]*?<\/div>/,'');
+ return h}}
+
+// --- 레벨업 표시 ---
+let LVQ={},LVT=null;
+{const _lu=levelUp;levelUp=function(d){let pre=null;if(d&&d.uid){try{pre={lv:d.lv,b:baseStats(d),g:gradesNow(d)}}catch(e){}}_lu(d);if(!pre)return;d.pg=pre.g;if(!LVQ[d.uid])LVQ[d.uid]=pre;clearTimeout(LVT);LVT=setTimeout(lvShow,250)}}
+function lvShow(){const ids=Object.keys(LVQ);const q=LVQ;LVQ={};document.querySelectorAll('.lvpan').forEach(x=>x.remove());
+ ids.slice(-2).forEach((uid,k)=>{const d=byUid(uid);if(!d)return;const pre=q[uid];const sp=byId[d.sid],thr=topThr(sp),b=baseStats(d),g=gradesNow(d);
+  const el=document.createElement('div');el.className='lvpan';el.style.top=(80+k*300)+'px';el.onclick=()=>el.remove();
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:18px">${esc(sp.n)}</b><span style="color:#ffe066;font-weight:900;font-size:18px">Lv.${pre.lv} → ${d.lv}</span></div>
+  <table style="width:100%;border-collapse:collapse;text-align:center;${OL}"><tr style="font-size:12px;color:#ffe28a;text-shadow:none"><td style="text-align:left">능력치</td><td>${topLG(sp)}급 기준</td><td>내 값</td><td>오른 값</td><td>등급</td></tr>
+  ${ST.map((nm,i)=>{const sv=Math.round(stdAt(sp,i,d.lv)*thr),mv=Math.round(b[i]),gain=Math.round(b[i]-pre.b[i]);return `<tr style="height:30px;border-top:1px solid #ffffff18"><td style="text-align:left;color:${STC[nm]};font-weight:900">${nm}</td><td>${fmt(sv)}</td><td style="font-weight:900">${fmt(mv)}</td><td style="color:#8ce99a;font-weight:900">+${fmt(gain)}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:3px">${gr(g[i],22)}${arrowOf(g[i],pre.g[i])}<span style="font-size:13px">${sgn(mv-sv)}</span></div></td></tr>`}).join('')}</table>`;
+  ($('#game')||document.body).appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),5800)})}
+
+// --- 그림 미리 불러 두기 ---
+const PRE=[];function preImg(sid){if(!sid||!byId[sid])return;const im=new Image();im.src=img(sid);PRE.push(im);if(PRE.length>800)PRE.shift()}
+{const _mk=makeEgg;makeEgg=function(){const e=_mk.apply(this,arguments);try{preImg(e.sid)}catch(x){}return e}}
+setTimeout(()=>{try{if(S){(S.eggs||[]).forEach(e=>preImg(e.sid));(S.dragons||[]).forEach(d=>preImg(d.sid))}}catch(e){}},1500);
+
+// --- 전투 일시정지 ---
+{const _lvB=window.leaveBattle;window.leaveBattle=function(){if(!B||B.over||SCENE!=='battle'||document.querySelector('.pausem'))return _lvB();stopBattle();
+ const m=document.createElement('div');m.className='modal pausem';m.innerHTML=`<div class="glass pop" style="width:380px;padding:26px;text-align:center"><div style="font-size:46px">⏸️</div><b style="font-size:26px">일시정지</b><div style="color:#cfd6ff;margin:6px 0 18px">포기하면 이번 판 보상은 없어요</div>
+ <button class="btn gold" style="width:100%;font-size:22px" onclick="this.closest('.modal').remove();runBattle()">▶ 계속하기</button><button class="btn red" style="width:100%;margin-top:10px;font-size:18px" onclick="this.closest('.modal').remove();window.leaveBattle._go()">포기하기</button></div>`;$('#game').appendChild(m)};window.leaveBattle._go=_lvB}
+
+(function(){const st=document.createElement('style');st.textContent=`
+.det4 td{padding:2px 4px}
+.enhres{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(90deg,#ffd43b22,#0b1230aa,#ffd43b22);margin-bottom:12px;animation:pop .35s;${OL}}
+.enhdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 2px;background:#0008;box-shadow:inset 0 0 0 2px #ffffff40}.enhdot.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f59f00);box-shadow:0 0 6px #ffd43b}
+.lvpan{position:absolute;right:12px;width:360px;padding:12px 14px;border-radius:16px;background:linear-gradient(160deg,#1b2552f2,#0b1230f2);box-shadow:0 0 0 2px #ffd43b88,0 10px 30px #000a;z-index:60;animation:slidein .3s;transition:opacity .5s,transform .5s;font-size:15px}
+.lvpan.out{opacity:0;transform:translateX(30px)}
+`;document.head.appendChild(st)})();
