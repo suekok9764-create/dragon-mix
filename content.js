@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292307';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611292309';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2071,8 +2071,9 @@ cardStar=function(sp){const i=Math.max(0,STARS.indexOf(sp.t));return `<div class
 // ===== 친절한 안내 (도담이 표정·말풍선·손가락·다음/건너뛰기·직접 눌러보기) =====
 window.guide=function(key,steps,force){return new Promise(res=>{S.gd=S.gd||{};if((S.gd[key]&&!force)||document.querySelector('.gdo')){res();return}
  const Q=s=>!s.q?null:typeof s.q==='function'?s.q():document.querySelector(s.q);const L=steps.filter(s=>!s.q||Q(s));if(!L.length){res();return}
+ S.gd[key]=1;try{save(true)}catch(x){}
  let i=0;const g=document.getElementById('game');const o=document.createElement('div');o.className='gdo';g.appendChild(o);
- const sc0=SCENE;const fin=()=>{o.remove();window.GDA=null;S.gd[key]=1;try{save()}catch(x){}res()};
+ const sc0=SCENE;const fin=()=>{o.remove();window.GDA=null;res();setTimeout(()=>window.qLead&&qLead(),200)};
  const draw=()=>{const s=L[i];const el=Q(s);let r=el?gdPos(el):null;if(r&&s.pad!==0){const p=s.pad||8;r={x:r.x-p,y:r.y-p,w:r.w+p*2,h:r.h+p*2}}
   const GWd=g.offsetWidth,GH=720,bw=600,bh=210;let bx,by;
   if(r){const below=r.y+r.h+bh+20<GH,above=r.y-bh-20>0;if(below){by=r.y+r.h+22}else if(above){by=r.y-bh-22}else{by=Math.max(10,Math.min(GH-bh-10,r.y+r.h/2-bh/2))}
@@ -2152,3 +2153,28 @@ GDS.prep=[{q:'.pslot',t:'출전 칸',x:'여기 들어간 드래곤이 싸워요.
 for(const [sc,key,f] of [['main','main'],['list','list'],['dungeon','dungeon'],['map','map'],['prep','prep'],['mix','mix'],['detail','detail'],['hatch','hatch',()=>document.querySelector('.pod:not(.empty)')?'hatch2':'hatch']]){const SC0=SCENES[sc];if(!SC0)continue;const _a=SC0.after;SC0.after=function(){const r=_a&&_a.apply(this,arguments);const k=f?f():key;S.gd=S.gd||{};if(k==='hatch2')S.gd.hatch=1;gdWhen(k,()=>GDS[k],sc,800);return r}}
 }
 {const _os4=openSettings;openSettings=function(){_os4.apply(this,arguments);const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px" onclick="S.gd={};try{save()}catch(e){};closeModal();toast('안내를 처음부터 다시 보여 드려요');go('main')">❓ 안내 처음부터 다시 보기</button>`)}}
+
+// ===== 임무(튜토리얼 퀘스트) 길잡이: 지금 할 일을 손가락으로 계속 짚어줘요 (막지 않음) =====
+window.qLead=function(){document.querySelectorAll('.qlead').forEach(x=>x.remove());if(!S.started||document.querySelector('.gdo')||document.querySelector('.modal'))return;
+ const qi=S.quest;if(qi==null||qi>=QUESTS.length)return;const $q=x=>document.querySelector(x);const btxt=t=>[...document.querySelectorAll('#game .scene button')].find(b=>b.textContent.includes(t));
+ let el=null,tx='';const sc=SCENE;
+ if(S.qready){if(sc==='main'){el=$q('.mguide');tx='임무 완료! 눌러서 보상 받아요'}}
+ else if(sc==='main'){el=$q('.mguide');tx='여기를 누르면 할 일로 바로 가요'}
+ else if([0,1,4].includes(qi)&&sc==='hatch'){if($q('.podgo')){el=$q('.podgo');tx='눌러서 알을 깨워요!'}else if($q('.pod:not(.empty)')&&!$q('.etile')){el=document.querySelectorAll('.hacts .btn.hb1')[1];tx='모래시계로 바로 깨워요'}else if($q('.etile')){el=$q('.etile');tx='알을 눌러 둥지에 넣어요'}}
+ else if([2,6,8].includes(qi)){if(sc==='dungeon'){el=$q('.dgc.big');tx='메인 던전으로 가요'}else if(sc==='map'){el=$q('.wpin.cur');tx='지역을 눌러 스테이지를 골라요'}else if(sc==='prep'){el=$q('#game .scene .btn.gold');tx='전투 시작!'}}
+ else if(qi===3&&sc==='mix'){const sl=document.querySelectorAll('.mixslot');const g=$q('#game .scene .btn.gold');if(sl[0]&&!sl[0].querySelector('img')){el=sl[0];tx='첫 번째 부모를 골라요'}else if(sl[1]&&!sl[1].querySelector('img')){el=sl[1];tx='두 번째 부모를 골라요'}else if(g&&sl[0]){el=g;tx='믹스! 눌러서 섞어요'}}
+ else if(qi===5){if(sc==='list'){el=$q('.fcard');tx='드래곤을 눌러요'}else if(sc==='detail'){el=btxt('도감 등록');tx='도감에 등록해요'}}
+ else if(qi===7){if(sc==='list'){el=$q('.fcard');tx='키울 드래곤을 눌러요'}else if(sc==='detail'){el=$q('.dfeed');tx='경험치를 줘서 Lv.5까지!'}}
+ if(!el||!el.offsetWidth)return;const r=gdPos(el);const g=document.getElementById('game');const up=r.y>150;
+ const d=document.createElement('div');d.className='qlead';d.innerHTML=`<div class="qlring" style="left:${r.x-6}px;top:${r.y-6}px;width:${r.w+12}px;height:${r.h+12}px"></div><img class="qlfg ${up?'dn':'up'}" src="${UIP.finger||''}" style="left:${r.x+r.w/2-26}px;top:${up?r.y-58:r.y+r.h+2}px"><div class="qltip" style="left:${Math.max(8,Math.min(g.offsetWidth-330,r.x+r.w/2-160))}px;top:${up?Math.max(4,r.y-110):r.y+r.h+58}px"><img src="img/ui4/dd_r.webp"><span>${tx}</span></div>`;g.appendChild(d)};
+{const _go5=go;go=function(){const r=_go5.apply(this,arguments);setTimeout(()=>qLead(),350);return r}}
+{const _cm5=closeModal;closeModal=function(){const r=_cm5.apply(this,arguments);setTimeout(()=>qLead(),250);return r}}
+setInterval(()=>{if(!document.querySelector('.qlead')&&!document.querySelector('.modal')&&!document.querySelector('.gdo'))qLead()},1500);
+(function(){const st=document.createElement('style');st.textContent=`
+.qlead{position:absolute;inset:0;pointer-events:none;z-index:120}
+.qlring{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #ffe066,0 0 18px 4px #ffe066aa;animation:gmPulse 1s ease-in-out infinite}
+.qlfg{position:absolute;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
+.qlfg.up{animation:gdfU .8s ease-in-out infinite}.qlfg.dn{transform:rotate(180deg);animation:gdfD .8s ease-in-out infinite}
+.qltip{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:24px;background:linear-gradient(180deg,#1f2c5cee,#121a3cee);border:2px solid #ffe066;box-shadow:0 4px 12px #000a;white-space:nowrap}
+.qltip img{width:44px;height:48px;object-fit:contain;margin-top:-10px}.qltip span{font-size:17px;font-weight:900;color:#fff}
+`;document.head.appendChild(st)})();
