@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292156';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611292307';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2025,3 +2025,130 @@ window.grw=function(g,sz=28){g=g||'F';const c=GWC[g]||GWC[g.replace('+','')]||'#
 (function(){const st=document.createElement('style');st.textContent=`.brk{margin-left:4px;font-size:12px;color:#fff;background:linear-gradient(180deg,#ffd43b,#f76707);padding:1px 6px;border-radius:8px;animation:gmPulse .8s ease-in-out infinite;display:inline-block}
 .brkb{margin-top:8px;text-align:center;font-size:18px;font-weight:900;color:#ffe066;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:6px;border-radius:12px;background:linear-gradient(90deg,transparent,#f7670755,transparent);animation:gmPulse 1s ease-in-out infinite}
 .lvpan.brkp{box-shadow:0 0 0 3px #ffd43b,0 0 30px #ff922b !important}`;document.head.appendChild(st)})();
+
+// ===== 4탄 그림 입히기 (도장·배지·리본·창·버튼·탭·닫기·아이콘·도담이·던전 카드) =====
+(function(){const P='img/ui4/';try{UIP.net=P+'i_net.webp';UIP.lvup=P+'i_lvup.webp';UIP.mail=P+'i_letter.webp'}catch(e){}
+ if(typeof PTC!=='undefined')PTC['유일']='linear-gradient(135deg,#1fc8a6,#b8fff0,#1fc8a6)';
+ const st=document.createElement('style');st.textContent=`
+.gm.g4{width:calc(var(--s)*1.02);height:calc(var(--s)*1.12)}.gm.g4 img{object-fit:contain}.gm.g4 b{transform:translateY(-4%)}
+.grw4{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:calc(var(--s)*1.12);height:calc(var(--s)*1.5);vertical-align:middle;margin:0 2px}
+.grw4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.grw4 b{position:relative;top:1%;font-size:calc(var(--s)*.56);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--s)*.04) #000;paint-order:stroke fill;line-height:1;letter-spacing:-1px}
+.grw4.hi img{animation:gmPulse 1.6s ease-in-out infinite}.grw4.hi b{text-shadow:0 0 6px #fff}
+.fst4{left:2px;top:2px;gap:2px;padding:0;background:none;box-shadow:none;z-index:3;display:flex;align-items:center}
+.fst4 .fsr{display:inline-flex;align-items:center;gap:3px;height:50px;min-width:128px;padding:0 14px 0 40px;background:center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+.fst4 .fsn{font-size:21px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;letter-spacing:-.5px}
+.fst4 .fsl{font-size:15px;font-weight:900;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill}
+.dpers{background:center/100% 100% no-repeat !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:18px 26px 12px 22px !important}
+.dpers.pt-단일{background-image:url(${P}pp0.webp) !important}.dpers.pt-복합{background-image:url(${P}pp1.webp) !important}.dpers.pt-삼중{background-image:url(${P}pp2.webp) !important}.dpers.pt-유일{background-image:url(${P}pp3.webp) !important}
+.fpers.pt-유일{box-shadow:0 0 12px #7df5d6}
+.btn{border-image-source:url(${P}b_blue.webp);border-image-slice:64 100 64 100 fill}
+.btn.gold{border-image-source:url(${P}b_gold.webp)}.btn.gray{border-image-source:url(${P}b_gray.webp)}.btn.red{border-image-source:url(${P}b_red.webp)}
+.btn.green{border-image-source:url(${P}b_green.webp);background:none !important;box-shadow:none !important}
+.btn.xbtn{background:url(${P}close.webp) center/contain no-repeat !important}
+.tab{border-image-source:url(${P}tab1.webp);border-image-slice:60 100 40 100 fill}.tab.on{border-image-source:url(${P}tab0.webp)}
+.modal .glass.pop{border-image-source:url(${P}frame.webp);border-image-slice:110 fill;border-image-width:40px;border-image-outset:12px}
+.dqdot{background:url(${P}dot.webp) center/contain no-repeat;box-shadow:none;width:16px;height:16px}
+.lvb4{position:relative;margin:-26px -10px 4px;height:74px;display:flex;align-items:center;justify-content:center}
+.lvb4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lvb4 b{position:relative;top:5px;font-size:22px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill}
+.hring4{position:absolute;left:50%;top:40%;width:560px;height:560px;margin:-280px 0 0 -280px;pointer-events:none;animation:hr4 8s linear infinite,fadein .5s;opacity:.9}
+@keyframes hr4{to{transform:rotate(360deg)}}
+.bi4{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:4px}
+.mlic img{width:48px;height:48px;object-fit:contain}
+`;document.head.appendChild(st)})();
+{const _g4=gr;const GF={F:'F',E:'E',D:'D',C:'C',B:'B',A:'A',S:'S','S+':'Sp',SS:'SS','SS+':'SSp',SSS:'SSS'};
+ gr=function(g,s){let h=_g4(g,s);const k=GF[g];if(!k)return h;return h.replace(/<img [^>]*>/,'').replace('class="gm ','class="gm g4 ').replace('<b',`<img src="img/ui4/g_${k}.webp"><b`)}}
+{const GWF={F:'F',E:'E',D:'D',C:'C','C+':'C',B:'B','B+':'B',A:'A','A+':'A',S:'S','S+':'Sp',SS:'SS',SSS:'SSS',EX:'EX'};
+ window.grw=function(g,sz=28){g=g||'F';const k=GWF[g]||'F';const hi=/^S/.test(g)||g==='EX';return `<span class="grw4 ${hi?'hi':''}" style="--s:${sz}px"><img src="img/ui4/w_${k}.webp"><b>${g}</b></span>`}}
+cardStar=function(sp){const i=Math.max(0,STARS.indexOf(sp.t));return `<div class="fstar fst4">${ai(sp.a,24)}<span class="fsr" style="background-image:url(img/ui4/st${i}.webp)"><span class="fsn">★${SNUM(sp.t)}</span><span class="fsl">${STL[sp.t]||''}</span></span></div>`};
+{const _d4=dgArt;dgArt=function(i){if(i===2)return `<img class="dgbg" src="img/ui4/c_tower.webp">`;if(i===3)return `<img class="dgbg" src="img/ui4/c_attr.webp">`;let h=_d4(i);if(i===1)h=h.replace(/img\/bg_c[a-z]+\.webp/g,'img/ui4/c_trial.webp').replace(/UIP\.bg_c[a-z]+/g,'');return h}}
+{const _lv4=lvShow;lvShow=function(){_lv4.apply(this,arguments);document.querySelectorAll('.lvpan:not(.l4)').forEach(p=>{p.classList.add('l4');p.insertAdjacentHTML('afterbegin','<div class="lvb4"><img src="img/ui4/lvban.webp"><b>레벨 업!</b></div>')})}}
+{const _hs4=hatchShow;hatchShow=function(d){const r=_hs4.apply(this,arguments);let n=0;const iv=setInterval(()=>{const H=document.querySelector('#hs');if(++n>40||(!H&&n>4)){clearInterval(iv);return}if(H&&n>=5&&H.querySelector('img.pop')&&!H.querySelector('.hring4'))H.insertAdjacentHTML('afterbegin','<img class="hring4" src="img/ui4/hring.webp">')},250);return r}}
+{const _nq4=nqDraw;nqDraw=function(){_nq4.apply(this,arguments);document.querySelectorAll('.nqbtns .btn').forEach(b=>{if(b.dataset.i4)return;b.dataset.i4=1;const t=b.innerHTML;const m=[['🪝','i_net'],['🎣','i_rod'],['🐟','i_potion']].find(x=>t.startsWith(x[0]));if(m)b.innerHTML=`<img class="bi4" src="img/ui4/${m[1]}.webp">`+t.slice(m[0].length)})}}
+{const _ml4=mailOpen;mailOpen=function(){const r=_ml4.apply(this,arguments);document.querySelectorAll('.mlic').forEach(x=>{const t=x.textContent.trim();if(t==='🎁')x.innerHTML='<img src="img/ui4/i_gift.webp">';else if(t==='💌')x.innerHTML='<img src="img/ui4/i_letter.webp">'});const b=document.querySelector('.mlf .btn');if(b&&!b.querySelector('img'))b.insertAdjacentHTML('afterbegin','<img class="bi4" src="img/ui4/i_mailall.webp">');return r}}
+
+// ===== 친절한 안내 (도담이 표정·말풍선·손가락·다음/건너뛰기·직접 눌러보기) =====
+window.guide=function(key,steps,force){return new Promise(res=>{S.gd=S.gd||{};if((S.gd[key]&&!force)||document.querySelector('.gdo')){res();return}
+ const Q=s=>!s.q?null:typeof s.q==='function'?s.q():document.querySelector(s.q);const L=steps.filter(s=>!s.q||Q(s));if(!L.length){res();return}
+ let i=0;const g=document.getElementById('game');const o=document.createElement('div');o.className='gdo';g.appendChild(o);
+ const sc0=SCENE;const fin=()=>{o.remove();window.GDA=null;S.gd[key]=1;try{save()}catch(x){}res()};
+ const draw=()=>{const s=L[i];const el=Q(s);let r=el?gdPos(el):null;if(r&&s.pad!==0){const p=s.pad||8;r={x:r.x-p,y:r.y-p,w:r.w+p*2,h:r.h+p*2}}
+  const GWd=g.offsetWidth,GH=720,bw=600,bh=210;let bx,by;
+  if(r){const below=r.y+r.h+bh+20<GH,above=r.y-bh-20>0;if(below){by=r.y+r.h+22}else if(above){by=r.y-bh-22}else{by=Math.max(10,Math.min(GH-bh-10,r.y+r.h/2-bh/2))}
+   bx=Math.min(GWd-bw-16,Math.max(16,r.x+r.w/2-bw/2));if(!below&&!above){bx=r.x+r.w+30+bw<GWd?r.x+r.w+30:Math.max(16,r.x-bw-30)}}else{bx=GWd/2-bw/2;by=GH/2-bh/2}
+  const tx=r?r.x+r.w/2:GWd/2;const left=tx<bx+bw/2;const face=s.face||(r?(left?'dd_l':'dd_r'):'dd_clap');const fsrc=face.startsWith('dd_')?`img/ui4/${face}.webp`:(UIP[face]||'');
+  const dots=L.map((_,k)=>`<i class="${k===i?'on':k<i?'dn':''}"></i>`).join('');
+  let fg='';if(r){const fy=by>r.y?r.y+r.h-6:r.y-64;fg=`<img class="gdfg ${by>r.y?'up':'dn'}" src="${UIP.finger||''}" style="left:${r.x+r.w/2-28}px;top:${fy}px">`}
+  o.innerHTML=`${r?`<div class="gdh ${s.act?'act':''}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></div>${fg}`:'<div class="gdd"></div>'}
+<div class="gdb4 ${left?'fl':'fr'}" style="left:${bx}px;top:${by}px;width:${bw}px"><img class="gdface" src="${fsrc}"><div class="gdtx"><b>${s.t}</b><p>${s.x}</p>
+<div class="gdft"><span class="gddots">${dots}</span><button class="gdskip">건너뛰기</button>${s.act?'<span class="gdhint">👆 반짝이는 곳을 눌러요</span>':`<button class="gdnext">${i+1<L.length?'다음 ▶':'알겠어요!'}</button>`}</div></div></div>`};
+ o.onclick=e=>{e.stopPropagation();if(e.target.closest('.gdskip')){fin();return}const s=L[i];
+  if(s.act){if(e.target.closest('.gdh')){const el=Q(s);fin();if(el)setTimeout(()=>el.click(),40)}else{const b=o.querySelector('.gdb4');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}}return}
+  i++;if(i>=L.length){fin();return}draw()};window.GDA={o,draw,sc:sc0,drop:()=>{o.remove();window.GDA=null;res()}};draw()})};
+{const _go4=go;go=function(){const r=_go4.apply(this,arguments);const A=window.GDA;if(A){if(SCENE===A.sc){document.getElementById('game').appendChild(A.o);try{A.draw()}catch(e){A.drop()}}else A.drop()}return r}}
+window.gdWhen=function(key,steps,scene,delay){if(S.gd&&S.gd[key])return;let n=0;const t=()=>{if(S.gd&&S.gd[key])return;if(scene&&SCENE!==scene)return;if(document.querySelector('.modal')||document.querySelector('.tutbtn')||document.querySelector('.gdo')||document.querySelector('.lvpan')){if(++n<240)setTimeout(t,500);return}guide(key,typeof steps==='function'?steps():steps)};setTimeout(t,delay||700)};
+(function(){const st=document.createElement('style');st.textContent=`
+.gdh{pointer-events:auto;border-radius:18px}.gdh.act{cursor:pointer;animation:gdP .9s ease-in-out infinite}
+.gdfg{position:absolute;width:56px;height:56px;object-fit:contain;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 4px #000a)}
+.gdfg.up{animation:gdfU .8s ease-in-out infinite}.gdfg.dn{transform:rotate(180deg);animation:gdfD .8s ease-in-out infinite}
+@keyframes gdfU{0%,100%{transform:translateY(8px)}50%{transform:translateY(22px)}}@keyframes gdfD{0%,100%{transform:rotate(180deg) translateY(8px)}50%{transform:rotate(180deg) translateY(22px)}}
+.gdb4{position:absolute;display:flex;align-items:flex-end;gap:0;animation:gzbZoom2 .35s cubic-bezier(.2,1.6,.4,1)}
+.gdb4.fl{flex-direction:row-reverse}
+.gdface{width:150px;height:170px;object-fit:contain;flex:none;margin-bottom:-14px;filter:drop-shadow(0 6px 8px #000b);animation:gdbob 1.6s ease-in-out infinite;position:relative;z-index:2}
+@keyframes gdbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.gdtx{flex:1;min-width:0;padding:16px 20px 14px;border-style:solid;border-image:url(img/ui4/bubble.webp) 60 70 80 70 fill / 26px 30px 34px 30px;min-height:150px;display:flex;flex-direction:column}
+.gdtx>b{display:block;font-size:24px;color:#ffe066;-webkit-text-stroke:.8px #000;paint-order:stroke fill;margin-bottom:6px}
+.gdtx p{margin:0;font-size:18px;line-height:1.55;color:#fff;flex:1}.gdtx p b{display:inline;color:#7df5d6;font-weight:900}
+.gdft{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gddots{display:flex;gap:5px;flex:1}.gddots i{width:9px;height:9px;border-radius:50%;background:#ffffff33}.gddots i.on{background:#ffe066;box-shadow:0 0 6px #ffe066}.gddots i.dn{background:#ffe06688}
+.gdskip{background:none;border:0;color:#aab3d6;font-size:14px;padding:6px 8px;text-decoration:underline;font-family:inherit}
+.gdnext{border:0;font-family:inherit;font-size:18px;font-weight:900;color:#3a2300;padding:9px 22px;border-radius:14px;background:linear-gradient(180deg,#ffe066,#f59f00);box-shadow:0 4px 0 #b36b00;animation:gmPulse 1.2s ease-in-out infinite}
+.gdhint{font-size:16px;font-weight:900;color:#ffe066;animation:gmPulse .9s ease-in-out infinite}
+.gdb4.shk{animation:gdshk .4s}@keyframes gdshk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+`;document.head.appendChild(st)})();
+{const mib=k=>()=>[...document.querySelectorAll('.mib')].find(b=>b.getAttribute('onclick')===`go('${k}')`);
+GDS.main=[{t:'어서 오세요, 연구소장님!',x:'저는 연구소 조수 <b>도담</b>이에요. 처음이라 낯설죠?<br>제가 하나씩 짚어 드릴게요. <b>다음</b>을 누르거나 화면 아무 데나 눌러도 넘어가요.',face:'dd_clap'},
+ {t:'이 게임은 이렇게 놀아요',x:'① <b>믹스</b>로 두 드래곤을 섞어 알을 만들고<br>② <b>부화소</b>에서 알을 깨우고<br>③ <b>던전</b>에서 싸우며 키워요. 별이 더 높은 드래곤을 모으는 게 목표예요!',face:'dd_egg'},
+ {q:mib('mix'),t:'믹스 연구소',x:'드래곤 두 마리를 섞어 <b>새 알</b>을 만드는 곳이에요.<br>별이 높은 부모끼리 섞을수록 좋은 알이 나와요.'},
+ {q:mib('hatch'),t:'부화소',x:'알을 둥지에 넣으면 시간이 지나 깨어나요.<br>기다리기 싫으면 <b>모래시계</b>로 바로 깨울 수 있어요.'},
+ {q:mib('list'),t:'드래곤 둥지',x:'모은 드래곤을 보는 곳이에요. 드래곤을 누르면 <b>능력치·성격·스킬</b>을 보고, 경험치를 줘서 키워요.'},
+ {q:mib('dungeon'),t:'던전',x:'드래곤으로 싸워서 <b>골드·경험치·재료</b>를 얻어요. 처음엔 쉬운 단계부터 차근차근!'},
+ {q:'.pedit',t:'파티 편성',x:'싸우러 나갈 드래곤 <b>4마리</b>를 고르는 곳이에요. 센 드래곤이 생기면 여기서 바꿔 주세요.'},
+ {q:'.mnet',t:'어망',x:'가만히 있어도 물고기가 쌓여요. 눌러서 <b>끌어올리고</b>, 물고기를 드래곤에게 먹이면 <b>경험치</b>가 올라요.',face:'dd_fish'},
+ {q:'.mmail',t:'우편',x:'보상이나 선물이 오면 여기로 와요. 숫자가 보이면 꼭 눌러서 받으세요!'},
+ {q:'.mguide',t:'첫 임무부터 해 봐요!',x:'여기 <b>튜토리얼 임무</b>를 따라가면 하나씩 배울 수 있어요. 끝낼 때마다 보상도 줘요.',act:1}];
+GDS.hatch=[{t:'부화소에 왔어요!',x:'협회에서 보낸 알이 도착했어요. 같이 깨워 봐요!',face:'dd_egg'},
+ {q:'.tray',t:'알 보관함',x:'가진 알이 여기 모여 있어요. 알 아래 <b>별</b>이 알 등급이에요.<br>별이 높을수록 좋은 드래곤이 나와요.'},
+ {q:'.etile',t:'알을 둥지에 넣기',x:'알을 누르면 빈 둥지에 쏙 들어가요. 직접 눌러 보세요!',act:1}];
+GDS.hatch2=[{q:'.pod:not(.empty)',t:'둥지에 들어갔어요!',x:'알이 깨어나기까지 시간이 걸려요. 둥지에 <b>남은 시간</b>이 보여요.<br>다 되면 <b>깨우기</b> 버튼이 생겨요.',face:'dd_egg'},
+ {q:()=>document.querySelectorAll('.hacts .btn.hb1')[1],t:'기다리기 싫다면',x:'<b>모래시계</b>를 쓰면 부화 시간을 확 줄여요.<br>둥지 여러 개를 한 번에 줄일 수도 있어요.'},
+ {q:'.hacts .btn.gold',t:'한꺼번에 깨우기',x:'시간이 다 된 알은 <b>일괄 부화</b>로 한 번에 깨요.'},
+ {q:'.podgo',t:'두근두근, 깨워 볼까요?',x:'깰 때 <b>자질 도장</b>이 쾅! 찍혀요. 어떤 드래곤이 나올까요?',face:'dd_wow',act:1}];
+GDS.mix=[{t:'믹스 연구소예요',x:'두 드래곤을 섞어서 <b>새 알</b>을 만들어요. 순서대로 알려 드릴게요!',face:'dd_clap'},...GDS.mix];
+GDS.list=[{q:'.fcard',t:'드래곤 카드 보는 법',x:'카드 하나에 중요한 게 다 들어 있어요. 하나씩 볼게요!'},
+ {q:'.fcard .fst4',t:'별 등급',x:'왼쪽 위 리본이 <b>별 등급</b>이에요. 1성부터 7성까지 있고, <b>+</b>가 붙으면 같은 별에서 한 단계 위예요.'},
+ {q:'.fcard .gm',t:'자질 도장',x:'방패 모양은 <b>자질</b>이에요. 태어날 때 정해지는 타고난 재능이고, F부터 SSS까지 있어요.'},
+ {q:'.fcard .grw4',t:'성장 등급',x:'위 화살표가 달린 둥근 배지는 <b>성장 등급</b>이에요. 레벨업 할 때 능력치가 얼마나 잘 크는지 보여줘요.'},
+ {q:'.fcard .fpers',t:'성격',x:'4성부터는 <b>성격</b>이 붙어요. 성격마다 더 잘 크는 능력치가 달라요.'},
+ {q:'.filrow',t:'골라 보기 · 정렬',x:'위쪽 버튼으로 <b>별 등급·속성</b>만 골라 보거나 순서를 바꿀 수 있어요.'},
+ {q:'.fcard',t:'자세히 보기',x:'드래곤을 누르면 상세 화면이 열려요. 눌러 보세요!',act:1}];
+GDS.detail=[{q:'.dpers',t:'성격',x:'이 드래곤의 성격이에요. 옆에 붙은 <b>+%</b>만큼 그 능력치가 더 잘 커요.'},
+ {q:'.dhb',t:'자질과 성장',x:'<b>종합 자질</b>은 타고난 재능, <b>성장 등급</b>은 지금까지 얼마나 잘 컸는지예요.'},
+ {q:'#game .scene table',t:'능력치 표',x:'<b>S급 기준</b>과 내 값을 비교해요. 오른쪽 등급이 높을수록 좋은 개체예요.<br>숫자가 <b>+</b>면 기준보다 잘 큰 거예요!'},
+ {q:'.dskl',t:'스킬',x:'드래곤마다 <b>기본기·스킬·필살기</b>가 달라요. 아이콘을 누르면 설명이 나와요.'},
+ {q:'.dfeed',t:'경험치 주기',x:'경험치를 줘서 <b>레벨업</b> 시켜요. 레벨이 오르면 능력치가 쑥쑥 커요!',face:'dd_clap'}];
+GDS.dungeon=[{q:'.dgc.big',t:'모험',x:'스테이지를 하나씩 깨며 나아가는 기본 던전이에요. <b>여기부터 시작</b>하세요!'},
+ {q:'.dgc.wide',t:'시련 던전',x:'요일마다 열리는 던전이에요. 키우는 데 필요한 <b>재료</b>를 얻어요.'},
+ {q:'.raidbtn',t:'레이드',x:'아주 센 보스를 잡는 곳이에요. 드래곤이 충분히 크면 도전해 보세요.'},
+ {q:'.dgc.big',t:'출발!',x:'모험을 시작해 볼까요?',act:1}];
+GDS.map=[{q:'.wpin.cur',t:'지역 고르기',x:'지금 갈 수 있는 지역이에요. 레벨이 오르면 다음 지역이 열려요.'},
+ {q:'.dfb',t:'난이도',x:'처음엔 <b>이지</b>로 가요. 어려울수록 보상이 커지고, 레벨이 오르면 열려요.'},
+ {q:'.wpin.cur',t:'들어가 봐요',x:'눌러서 스테이지를 골라요.',act:1}];
+GDS.prep=[{q:'.pslot',t:'출전 칸',x:'여기 들어간 드래곤이 싸워요. 맨 앞 <b>왕관</b> 칸이 리더예요.'},
+ {q:'.pick',t:'드래곤 넣고 빼기',x:'아래 드래곤을 눌러서 넣고 빼요. 전투력이 높은 드래곤부터 넣으면 쉬워요.'},
+ {q:'.wavechips',t:'나오는 적',x:'이번 판에 나오는 적이에요. <b>속성 상성</b>을 보고 고르면 더 쉬워요.'},
+ {q:'#game .scene .btn.gold',t:'전투 시작',x:'준비가 끝나면 눌러요!',face:'dd_clap'}];
+for(const [sc,key,f] of [['main','main'],['list','list'],['dungeon','dungeon'],['map','map'],['prep','prep'],['mix','mix'],['detail','detail'],['hatch','hatch',()=>document.querySelector('.pod:not(.empty)')?'hatch2':'hatch']]){const SC0=SCENES[sc];if(!SC0)continue;const _a=SC0.after;SC0.after=function(){const r=_a&&_a.apply(this,arguments);const k=f?f():key;S.gd=S.gd||{};if(k==='hatch2')S.gd.hatch=1;gdWhen(k,()=>GDS[k],sc,800);return r}}
+}
+{const _os4=openSettings;openSettings=function(){_os4.apply(this,arguments);const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px" onclick="S.gd={};try{save()}catch(e){};closeModal();toast('안내를 처음부터 다시 보여 드려요');go('main')">❓ 안내 처음부터 다시 보기</button>`)}}
