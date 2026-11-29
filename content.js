@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300726';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300727';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2632,3 +2632,18 @@ let DXEGG=false;
 .dxf{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;color:#cfd6ff;margin-top:4px}.dxpp{padding:6px 24px;background:var(--aura) center/100% 100% no-repeat;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
 .dxp>.btn{align-self:center;min-width:240px;min-height:50px;font-size:18px !important;margin-top:4px}
 `;document.head.appendChild(st)})();
+// 일괄 부화 임팩트: 5성↑ 번쩍, 6성↑ 화면 흔들림, 맨 위 '이번 최고'
+{const _ha9=hatchAll;hatchAll=function(){const r=_ha9.apply(this,arguments);const ms=document.querySelectorAll('#game .modal');const m=ms[ms.length-1];if(!m||!m.textContent.includes('일괄 부화'))return r;
+ let best=null,bi=-1;m.querySelectorAll('.pop').forEach(t=>{const im=t.querySelector('img[src*="D"]');const id=im&&(im.getAttribute('src').match(/D\d+/)||[])[0];const sp=id&&byId[id];if(!sp)return;const k=STARS.indexOf(sp.t);if(k>=5)t.classList.add('ht5');if(k>=7)t.classList.add('ht6');if(k>=9)t.classList.add('ht7');t.style.setProperty('--tc',SC[sp.t]);if(k>bi){bi=k;best=sp}});
+ if(best&&bi>=3){const hd=m.querySelector('.out');if(hd)hd.insertAdjacentHTML('afterend',`<div class="hbest" style="--tc:${SC[best.t]}">이번 최고 <span>${starRow(best.t,20)}</span><b>${STL[best.t]||''} ${esc(best.n)}</b></div>`)}
+ if(bi>=7)setTimeout(()=>{m.classList.add('shk9');setTimeout(()=>m.classList.remove('shk9'),600)},900);return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+.ht5{position:relative}.ht5::after{content:'';position:absolute;inset:-6px;border-radius:22px;box-shadow:0 0 22px 6px var(--tc);animation:ht5p 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes ht5p{0%,100%{opacity:.5}50%{opacity:1}}
+.ht6{transform-origin:center;animation:ht6z .6s cubic-bezier(.2,1.6,.4,1) both}.ht6::before{content:'';position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;background:conic-gradient(from 0deg,transparent,var(--tc),transparent 20%,var(--tc),transparent 40%,var(--tc),transparent 60%,var(--tc),transparent 80%);opacity:.45;border-radius:50%;animation:hr4 6s linear infinite;z-index:-1;pointer-events:none}
+@keyframes ht6z{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ht7::after{box-shadow:0 0 40px 14px #7df5d6}
+.hbest{display:inline-flex;align-items:center;gap:10px;margin:0 auto 14px;padding:8px 26px;border-radius:16px;background:#0b1230;box-shadow:inset 0 0 0 2px var(--tc),0 0 18px var(--tc);font-size:18px;color:#cfd6ff}.hbest b{font-size:24px;color:#fff}.hbest span{display:inline-flex}
+.shk9{animation:shk9 .5s}@keyframes shk9{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,-2px)}}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.dgc.wide .dgtl b,.dgc.sq .dgtl b{font-size:34px !important;white-space:nowrap}.dgc.wide .dgtxt>span,.dgc.sq .dgtxt>span{font-size:15px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgc.wide .dgtxt,.dgc.sq .dgtxt{left:16px;right:12px}`;document.head.appendChild(st)})();
