@@ -18,7 +18,7 @@ function init(){if(ready)return ready;ready=(async()=>{firebase.initializeApp(cf
  return {db,user}})();return ready}
 function clearLocal(){['dmid','dml2','dmname'].forEach(k=>localStorage.removeItem(k))}
 function askGate(db,uid){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.style.zIndex=120;m.style.background='#070a18';
- m.innerHTML=`<div class="glass pop" style="width:480px;padding:26px;text-align:center"><b style="font-size:26px">초대받은 연구소장만 들어올 수 있어요</b><div style="color:#aab3d6;margin:8px 0 14px;line-height:1.5">초대해 준 사람에게 받은 코드를 넣어 주세요.<br>처음 한 번만 넣으면 돼요.</div>
+ m.innerHTML=`<div class="glass pop" style="width:480px;padding:26px;text-align:center"><b style="font-size:26px">초대받은 연구소장만 들어올 수 있어요</b><div style="color:#aab3d6;margin:8px 0 14px;line-height:1.5">초대해 준 사람에게 받은 코드를 넣어 주세요.<br>처음 한 번만 넣으면 돼요.${(()=>{const u=firebase.auth().currentUser;return u&&!u.isAnonymous?`<div style="margin-top:10px;padding:8px 12px;border-radius:10px;background:#2b8a3e55;color:#b2f2bb">✔ 로그인됨: ${u.email||'내 계정'}<br>코드를 넣으면 이 계정 기록이 그대로 이어져요</div>`:''})()}</div>
  <input id="gtcode" placeholder="초대 코드" autocapitalize="off" autocomplete="off" style="width:100%;font-size:22px;padding:10px 14px;border-radius:12px;border:0;font-family:inherit;text-align:center">
  <div id="gtmsg" style="color:#ff8787;min-height:22px;margin-top:8px"></div><button class="btn gold" style="width:100%;font-size:20px" id="gtgo">입장하기</button>
  <div style="color:#aab3d6;margin:16px 0 8px;font-size:15px">이미 하던 계정이 있으면</div><div style="display:flex;gap:8px"><button class="btn green" style="flex:1" onclick="acctGoogle()">구글로 로그인</button><button class="btn gray" style="flex:1" onclick="acctLogin()">아이디로 로그인</button></div></div>`;
