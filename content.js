@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291631';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291635';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1698,3 +1698,24 @@ window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.sta
 .rv7w{font-size:60px !important;color:#7df5d6 !important}
 .rv7t{font-size:62px !important;color:#7df5d6 !important;text-shadow:0 0 20px #7df5d6,0 0 40px #fff !important;letter-spacing:4px}
 `;document.head.appendChild(st)})();
+
+// 기록 옮기기 (2채널 ↔ 깃허브): 코드로 내보내고 가져오기
+window.saveExport=function(){try{save(true)}catch(e){}const raw=JSON.stringify(S);const code='DMX1:'+btoa(unescape(encodeURIComponent(raw)));
+ const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">📤 내 기록 내보내기</b><div style="color:#cfd6ff;margin:8px 0 12px;line-height:1.5">아래 코드를 복사해서, 옮길 곳의 <b>설정 → 기록 가져오기</b>에 붙여 넣으세요.<br>드래곤 ${S.dragons.length}마리 · 알 ${S.eggs.length}개</div>
+ <textarea id="exta" readonly style="width:100%;height:110px;font-size:12px;border-radius:10px;padding:8px;word-break:break-all">${code}</textarea>
+ <div id="exmsg" style="color:#8ce99a;min-height:22px;margin:6px 0"></div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="excp">코드 복사하기</button></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);const ta=m.querySelector('#exta');
+ m.querySelector('#excp').onclick=async()=>{ta.focus();ta.select();ta.setSelectionRange(0,code.length);let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}m.querySelector('#exmsg').textContent=ok?'복사됐어요! 옮길 곳에서 붙여 넣으세요':'자동 복사가 막혔어요 · 코드 칸을 길게 눌러 전체 선택 후 복사해 주세요'}};
+window.saveImport=function(){const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">📥 기록 가져오기</b><div style="color:#ffb3b3;margin:8px 0 12px;line-height:1.5"><b>지금 이 화면의 기록은 가져온 기록으로 바뀌어요.</b><br>내보내기에서 복사한 코드를 붙여 넣으세요.</div>
+ <textarea id="imta" placeholder="여기에 코드 붙여 넣기 (DMX1:로 시작)" style="width:100%;height:110px;font-size:12px;border-radius:10px;padding:8px;word-break:break-all"></textarea>
+ <div id="immsg" style="color:#ff8787;min-height:22px;margin:6px 0"></div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="imgo">가져오기</button></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);const msg=t=>m.querySelector('#immsg').textContent=t;
+ m.querySelector('#imgo').onclick=()=>{let c=(m.querySelector('#imta').value||'').trim().replace(/\s+/g,'');if(!c.startsWith('DMX1:'))return msg('코드가 맞지 않아요 (DMX1:로 시작해야 해요)');
+  let ns;try{ns=JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))))}catch(e){return msg('코드가 잘렸거나 깨졌어요 · 다시 복사해 주세요')}
+  if(!ns||!Array.isArray(ns.dragons))return msg('기록을 읽을 수 없어요');
+  if(!confirm(`드래곤 ${ns.dragons.length}마리 기록으로 바꿀까요?\n지금 화면의 기록은 사라져요.`))return;
+  ns.last=Date.now();S=ns;try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}dirty=true;
+  (async()=>{try{if(window.pushSave)await pushSave()}catch(e){}document.querySelectorAll('.modal').forEach(x=>x.remove());try{offline()}catch(e){}go('main');toast('기록을 가져왔어요!')})()}};
+window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<div style="margin-top:12px;padding:12px;border-radius:12px;background:#0b1230aa"><b>기록 옮기기</b><div style="font-size:14px;color:#aab3d6;margin:4px 0 8px">다른 링크(2채널 ↔ 깃허브)로 드래곤을 옮길 때 써요</div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="saveExport()">📤 내보내기</button><button class="btn gray" style="flex:1" onclick="saveImport()">📥 가져오기</button></div></div>`)}});
