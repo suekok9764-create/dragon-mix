@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291526';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291529';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1513,3 +1513,16 @@ Object.assign(MIX56,{"5x5": [95, 4.89, 0.1, 0.01, 0], "5x5+": [92.28, 7.5, 0.2, 
 
 // 5~7성 믹스: 5성+·6성·7성 극한 하향 (5)
 Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 0], "5+x5+": [96.89, 3, 0.11, 0, 0], "5x6": [96.8, 3, 0.18, 0.02, 0.001], "5+x6": [95.75, 4, 0.22, 0.03, 0.001], "5x6+": [94.7, 5, 0.26, 0.04, 0.001], "5+x6+": [93.6, 6, 0.35, 0.05, 0.002], "6x6": [85, 10, 4.5, 0.5, 0.005], "6x6+": [80, 12, 7, 1, 0.01], "6+x6+": [73, 15, 10, 2, 0.02]});Object.assign(GP,{"5x5": [0.19207073, 0.16833408, 0.1339762, 0.1010151, 0.06875066], "5x5+": [0.23156697, 0.20351538, 0.16264633, 0.12313098, 0.05313843], "5+x5+": [0.25894456, 0.22806168, 0.18285469, 0.13888625, 0.04744082], "5x6": [0.12870602, 0.11234354, 0.08890974, 0.0565124, 0.15851972], "5x6|s": [0.04470307, 0.03925631, 0.03698656, 0.10620855, 0.07662724], "5+x6": [0.14394852, 0.1252199, 0.09863685, 0.05218667, 0.19070609], "5+x6|s": [0.05213608, 0.04576681, 0.03436403, 0.12657334, 0.05100356], "5x6+": [0.15735381, 0.13644092, 0.10700849, 0.04941663, 0.21178427], "5x6+|s": [0.05884871, 0.05165179, 0.03271314, 0.14017361, 0.03813116], "5+x6+": [0.169082, 0.14687821, 0.11548307, 0.05400787, 0.19542654], "5+x6+|s": [0.06538062, 0.05732219, 0.03600424, 0.1316103, 0.06048043], "6x6": [0.18138511, 0.19348738, 0.23286949, 0.32112463, 0.13370111], "6x6|s": [0.08718747, 0.11539905, 0.21986607, 0.08899026, 0.0145175], "6x6+": [0.19488964, 0.21963228, 0.28102164, 0.39104542, 0.160835], "6x6+|s": [0.09879993, 0.14588769, 0.27151613, 0.10840524, 0.01403726], "6+x6+": [0.22536907, 0.25413912, 0.31948539, 0.42870908, 0.20901581], "6+x6+|s": [0.12077363, 0.17633371, 0.30224972, 0.1428301, 0.01353332]});
+(function(){const st=document.createElement('style');st.textContent=`
+#game .btn[style*="flex:"]{padding-left:6px !important;padding-right:6px !important;font-size:17px !important;min-height:46px}
+.dskl .skic,.dskl>*{filter:drop-shadow(0 2px 4px #000c)}
+.dpers{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 12px;border-radius:16px;background:var(--pb);border:2px solid #fff9;box-shadow:0 0 14px #0008,inset 0 1px 0 #fff6;overflow:hidden}
+.dpers small{font-size:13px;font-weight:900;color:#fffc;background:#0005;padding:1px 7px;border-radius:8px}
+.dpers b{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill}
+.dpers i{font-style:normal;font-size:14px;font-weight:900;color:#fff;background:#0006;padding:1px 8px;border-radius:8px}
+.dpers.pt-복합,.dpers.pt-삼중,.dpers.pt-유일{animation:gmPulse 1.8s ease-in-out infinite}
+.dpers.pt-삼중{box-shadow:0 0 18px #b197fc}.dpers.pt-유일{box-shadow:0 0 22px #ffd43b;background-size:200% 100%;animation:gmPulse 1.4s ease-in-out infinite,dpRain 3s linear infinite}
+@keyframes dpRain{to{background-position:200% 0}}
+.dpers::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);background-size:300% 100%;animation:gmShine 2.6s ease-in-out infinite;pointer-events:none}
+.dpb{display:flex;gap:6px;flex-wrap:wrap}.dpb span{font-size:16px;font-weight:900;color:#fff;background:#ffd43b22;border:1px solid #ffd43b88;padding:3px 10px;border-radius:10px}.dpb b{color:#ffd43b;font-size:19px}
+`;document.head.appendChild(st)})();
