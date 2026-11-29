@@ -959,7 +959,7 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
    if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;pop.textContent='성공!';pop.className='gzpop ok';if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5)b.classList.add('burst')}
    else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
-   b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')});
+   b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(window.gzFx)gzFx(m,b,st.ok,lv[j],sm)});
   setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=GZT||allFull)finish()},multi?430:620)};
  const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
   boxes.forEach((b,j)=>{const e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('glow');const h=b.querySelector('.ghint');h.className='ghint '+(sp.a==='빛'?'hl':sp.a==='어둠'?'hd':'hb');h.style.setProperty('--c',AC[sp.a]);
@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291242';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291424';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1394,3 +1394,88 @@ window.fillSel=function(now){const sr=e=>STARS.indexOf(byId[e.sid].t);const L=fi
 
 // 유전자 주입 7번 기회 · 확률표는 그대로 (2026-11-29)
 const GZT=7;Object.assign(GP,{"1x1": [0.824508, 0.775888, 0.702147, 0.624404, 0.063408], "1x2": [0.871636, 0.772614, 0.624839, 0.478177, 0.332844], "1x3": [0.95, 0.88176, 0.729164, 0.572841, 0.411146], "1x4": [0.709205, 0.655763, 0.573609, 0.486441, 0.0515], "1x4+": [0.540778, 0.497583, 0.432103, 0.055537, 0.139474], "2x2": [0.779917, 0.75241, 0.708542, 0.659652, 0.006145], "2x3": [0.434517, 0.378736, 0.298972, 0.223597, 0.152287], "2x4": [0.418345, 0.369561, 0.297857, 0.227622, 0.076533], "2x4+": [0.465514, 0.409568, 0.328048, 0.249079, 0.111032], "3x3": [0.124367, 0.109208, 0.104612, 0.136803, 0.014515], "3x4": [0.276006, 0.250229, 0.210178, 0.101967, 0.004344], "3x4+": [0.298313, 0.270084, 0.226355, 0.145656, 0.005038], "4x4": [0.289533, 0.259036, 0.212857, 0.165939, 0.012605], "4x4+": [0.350767, 0.316899, 0.264743, 0.210423, 0.009384], "4+x4+": [0.393964, 0.358401, 0.303074, 0.244524, 0.008139], "5x5": [0.236773, 0.208111, 0.166466, 0.058677, 0.131636], "5x5+": [0.267974, 0.236186, 0.189766, 0.063793, 0.128093], "5+x5+": [0.295876, 0.261664, 0.21141, 0.065804, 0.125025], "5x6": [0.324854, 0.286139, 0.229693, 0.109615, 0.120256], "5+x6": [0.350128, 0.309216, 0.249288, 0.114156, 0.117409], "5x6+": [0.364896, 0.322725, 0.260961, 0.104233, 0.138351], "5+x6+": [0.401073, 0.354433, 0.286416, 0.12196, 0.156959], "6x6": [0.500704, 0.42902, 0.329161, 0.300507, 0.225365], "6x6+": [0.565372, 0.483053, 0.367661, 0.352872, 0.240504], "6+x6+": [0.636442, 0.546093, 0.417218, 0.375298, 0.263089], "5x6|s": [0.165369, 0.1472, 0.077447, 0.082499, 0.018145], "5+x6|s": [0.183776, 0.1644, 0.081346, 0.080873, 0.014374], "5x6+|s": [0.194729, 0.174856, 0.074611, 0.095554, 0.011884], "5+x6+|s": [0.221353, 0.199111, 0.08837, 0.109646, 0.013915], "6x6|s": [0.284512, 0.253916, 0.225398, 0.160765, 0.012743], "6x6+|s": [0.33243, 0.297814, 0.270441, 0.174445, 0.01517], "6+x6+|s": [0.390706, 0.352921, 0.294008, 0.194187, 0.019208]});
+
+// ===== 퀄리티 패스 (2026-11-29) =====
+// 주입 임팩트
+window.gzFx=function(m,b,ok,l,sm){const eg=b.querySelector('.gegg');const col=ok?(l>=5?'#ffd43b':l>=4?'#ff922b':l>=3?'#b983ff':'#7df5d6'):'#ff4d4d';
+ if(!sm){const fl=document.createElement('div');fl.className='gzflash';fl.style.setProperty('--c',col);m.appendChild(fl);setTimeout(()=>fl.remove(),500);
+  const w=m.querySelector('.gwrap');w.classList.remove('shk','shk2');void w.offsetWidth;w.classList.add(ok&&l>=4?'shk2':'shk')}
+ const n=sm?6:(ok?10+l*4:6);for(let i=0;i<n;i++){const sp=document.createElement('i');sp.className='gzsp';const a=Math.random()*Math.PI*2,d=(sm?40:80)+Math.random()*(sm?40:90)*(ok?1+l*.15:.6);
+  sp.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-20}px;--c:${col};--s:${(sm?5:8)+Math.random()*(sm?4:8)}px;animation-delay:${Math.random()*.06}s`;eg.appendChild(sp);setTimeout(()=>sp.remove(),900)}
+ const ring=document.createElement('i');ring.className='gzring';ring.style.setProperty('--c',col);eg.appendChild(ring);setTimeout(()=>ring.remove(),700);
+ const ei=b.querySelector('.geimg');if(ei){ei.classList.remove('gok','gno');void ei.offsetWidth;ei.classList.add(ok?'gok':'gno')}
+ const pop=b.querySelector('.gzpop');if(pop&&ok)pop.textContent=l>=5?'완성!!':l>=4?'대성공!':'성공!';
+ b.style.setProperty('--lvc',col);b.dataset.lv=l;
+ try{if(navigator.vibrate)navigator.vibrate(ok?(l>=4?[30,40,60]:25):[60])}catch(e){}};
+// 자질 도장 화려하게
+{const _grQ=gr;gr=function(g,s){const c=g==='EX'?'gx':/^SS/.test(g)?'gss':/^S/.test(g)?'gs':g==='A'?'ga':'';return c?_grQ(g,s).replace('class="gm ','class="gm '+c+' '):_grQ(g,s)}}
+// 일괄 부화 결과 크게
+{const _haQ=hatchAll;hatchAll=function(){const r=_haQ.apply(this,arguments);const ms=document.querySelectorAll('#game .modal');const m=ms[ms.length-1];if(m&&m.textContent.includes('일괄 부화')){m.classList.add('hatres');const n=m.querySelectorAll('.pop').length;if(n<=5)m.classList.add('few');else if(n<=10)m.classList.add('mid')}return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+/* 버튼 전체 크게 */
+#game .btn{font-size:21px !important;padding:12px 26px !important;min-height:52px;border-radius:16px}
+#game .btn.back{min-height:0;padding:6px 14px !important;font-size:24px !important}
+#game .hacts .btn{min-height:64px;font-size:22px !important}
+#game .hacts img{width:38px !important;height:38px !important}
+/* 드래곤 카드 배경: 등급색으로 꽉 */
+.fcard .fin{background:
+ radial-gradient(ellipse 70% 55% at 50% 40%,color-mix(in srgb,var(--sc) 60%,transparent),transparent 70%),
+ radial-gradient(ellipse 120% 50% at 50% 115%,color-mix(in srgb,var(--sc) 55%,transparent),transparent 70%),
+ repeating-conic-gradient(from 0deg at 50% 40%,color-mix(in srgb,var(--sc) 14%,transparent) 0 6deg,transparent 6deg 18deg),
+ linear-gradient(180deg,color-mix(in srgb,var(--sc) 55%,#1a1f40),color-mix(in srgb,var(--sc) 28%,#0e1230) 78%) !important;
+ box-shadow:inset 0 0 34px color-mix(in srgb,var(--sc) 55%,transparent),inset 0 -40px 40px #0008}
+.fcard .fin::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%);pointer-events:none}
+.fcard .fname,.fcard .fbot{z-index:2}
+.fcard .fbot{background:#0006;border-radius:10px;padding:2px 6px;left:10px;right:10px}
+.fcard .fname b{-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+.fcard .fart img{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--sc) 70%,transparent)) drop-shadow(0 8px 8px #000a) !important}
+.fcard.un .fin{background:linear-gradient(180deg,#1f2440,#121630) !important;box-shadow:none}
+/* 자질 도장 */
+.gm{filter:drop-shadow(0 2px 3px #000c)}
+.gm.ga{filter:drop-shadow(0 0 6px #4dabf7) drop-shadow(0 2px 3px #000c)}
+.gm.gs{filter:drop-shadow(0 0 8px #ff922b) drop-shadow(0 2px 3px #000c);animation:gmPulse 1.6s ease-in-out infinite}
+.gm.gss{animation:gmRain 2.4s linear infinite,gmPulse 1.2s ease-in-out infinite}
+.gm.gx{animation:gmRain 1.6s linear infinite,gmPulse 1s ease-in-out infinite}
+.gm.gs::after,.gm.gss::after,.gm.gx::after{content:'';position:absolute;inset:0;border-radius:4px;background:linear-gradient(110deg,transparent 35%,#fffc 50%,transparent 65%);background-size:300% 100%;mix-blend-mode:overlay;animation:gmShine 2.2s ease-in-out infinite;pointer-events:none}
+.gm.gss::before,.gm.gx::before{content:'✦';position:absolute;right:-6px;top:-8px;font-size:calc(var(--s)*.5);color:#fff;text-shadow:0 0 6px #ffd43b;animation:gmTw 1.2s ease-in-out infinite;z-index:2}
+.gm.gs b,.gm.gss b{-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+@keyframes gmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes gmRain{0%{filter:drop-shadow(0 0 8px #ff6b6b) drop-shadow(0 2px 3px #000c)}25%{filter:drop-shadow(0 0 10px #ffd43b) drop-shadow(0 2px 3px #000c)}50%{filter:drop-shadow(0 0 10px #69db7c) drop-shadow(0 2px 3px #000c)}75%{filter:drop-shadow(0 0 10px #4dabf7) drop-shadow(0 2px 3px #000c)}100%{filter:drop-shadow(0 0 8px #ff6b6b) drop-shadow(0 2px 3px #000c)}}
+@keyframes gmShine{0%{background-position:150% 0}60%,100%{background-position:-150% 0}}
+@keyframes gmTw{0%,100%{opacity:.3;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+/* 주입 게이지 크게 + 임팩트 */
+.gzm .gwrap:not(.multi){zoom:1.1}
+.gzm .gwrap.multi{zoom:1.08}
+.gzm .gztitle{font-size:30px}.gzm .gzsub{font-size:16px}
+.gzm .gztries i{width:20px !important;height:20px !important;margin:0 4px}
+.gzm .gbtns .btn{font-size:24px !important;padding:14px 34px !important}
+.gzm .gzp{font-size:19px}.gzm .gzp b{font-size:24px}
+.gzm .gzpop{font-size:34px !important;font-weight:900;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
+.gzm .gbox[data-lv="4"] .gzp b,.gzm .gbox[data-lv="3"] .gzp b{color:#ff922b;animation:gmPulse .6s ease-in-out infinite;display:inline-block}
+.gzm .gbox.tense .gegg{animation:gzBeat .7s ease-in-out infinite}
+.gzm .gbox.tense{filter:drop-shadow(0 0 18px var(--lvc,#ff922b))}
+@keyframes gzBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.06)}30%{transform:scale(1)}45%{transform:scale(1.04)}}
+.gzflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,var(--c),transparent 65%);opacity:0;animation:gzFl .45s ease-out;pointer-events:none;z-index:5;mix-blend-mode:screen}
+@keyframes gzFl{0%{opacity:.75}100%{opacity:0}}
+.gwrap.shk{animation:gzShk .28s}.gwrap.shk2{animation:gzShk2 .45s}
+@keyframes gzShk{0%,100%{translate:0 0}25%{translate:-5px 2px}50%{translate:5px -2px}75%{translate:-3px 1px}}
+@keyframes gzShk2{0%,100%{translate:0 0;scale:1}15%{translate:-9px 4px;scale:1.03}35%{translate:9px -4px}55%{translate:-6px 3px}75%{translate:4px -2px}}
+.gegg{overflow:visible}
+.gzsp{position:absolute;left:50%;top:55%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 60%,transparent 70%);box-shadow:0 0 10px var(--c);animation:gzSp .8s cubic-bezier(.2,.8,.3,1) forwards;pointer-events:none;z-index:4}
+@keyframes gzSp{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.gzring{position:absolute;left:50%;top:55%;width:40px;height:40px;margin:-20px;border-radius:50%;border:5px solid var(--c);box-shadow:0 0 20px var(--c);animation:gzRg .6s ease-out forwards;pointer-events:none;z-index:3}
+@keyframes gzRg{0%{transform:scale(.3);opacity:1}100%{transform:scale(5);opacity:0}}
+.geimg.gok{animation:geOk .45s cubic-bezier(.3,1.6,.5,1)}.geimg.gno{animation:geNo .4s}
+@keyframes geOk{0%{transform:scale(1)}35%{transform:scale(1.22) translateY(-10px)}100%{transform:scale(1)}}
+@keyframes geNo{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+/* 일괄 부화 결과 크게 */
+.hatres.few>div{zoom:1.35}.hatres.mid>div{zoom:1.12}
+.hatres .pop{transition:transform .2s}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+.mbar{left:270px !important;right:225px !important;gap:8px !important}
+.mib img{width:88px !important;height:88px !important}
+.mib span{font-size:19px !important;padding:2px 11px !important;-webkit-text-stroke:.5px #000}
+.fcard .fq .gm{--s:28px !important}.fcard .fq .gm b{font-size:19px !important}.fcard .fq{font-size:14px;color:#fff}
+.fcard .fgr .gm{--s:34px !important}.fcard .fgr .gm b{font-size:24px !important}
+`;document.head.appendChild(st)})();
