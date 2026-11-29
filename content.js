@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291652';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291655';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1766,3 +1766,11 @@ window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;w
 /* 상세 아래 버튼 줄 넘침 방지 */
 #game .btn[style*="flex:"]{min-width:0 !important;font-size:15px !important;padding-left:3px !important;padding-right:3px !important;overflow:hidden;text-overflow:ellipsis}
 `;document.head.appendChild(st)})();
+
+// 쿠폰 (테스트용 선물)
+const COUPONS={'JUNHO46':{name:'4~6성 실험 알 세트',give:()=>{const T=['4성 영웅','4성 영웅+','5성 전설','5성 전설+','6성 신화','6성 신화+'];const out=[];T.forEach(t=>{const P=DR.filter(d=>d.t===t);for(let k=0;k<2;k++){const sp=P[Math.floor(Math.random()*P.length)];S.eggs.push(makeEgg(sp.id));out.push(sp.t)}});return `알 ${out.length}개 (4성·4성+·5성·5성+·6성·6성+ 각 2개)`}}};
+window.couponUse=function(){const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:440px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">🎁 쿠폰 입력</b><input id="cpin" placeholder="쿠폰 코드" autocapitalize="characters" style="width:100%;font-size:22px;padding:10px;border-radius:12px;border:0;margin:14px 0 6px;text-align:center;font-family:inherit"><div id="cpmsg" style="color:#ff8787;min-height:22px"></div><div style="display:flex;gap:10px;justify-content:center;margin-top:6px"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="cpgo">받기</button></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);
+ m.querySelector('#cpgo').onclick=()=>{const c=(m.querySelector('#cpin').value||'').trim().toUpperCase();const cp=COUPONS[c];const msg=t=>m.querySelector('#cpmsg').textContent=t;if(!cp)return msg('없는 쿠폰이에요');S.cpn=S.cpn||{};if(S.cpn[c])return msg('이미 받은 쿠폰이에요');const r=cp.give();S.cpn[c]=Date.now();save(true);document.querySelectorAll('.modal').forEach(x=>x.remove());toast('🎁 '+r+' 받았어요! 부화소 보관함을 보세요');go('hatch')}};
+window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px" onclick="couponUse()">🎁 쿠폰 입력</button>`)}});
