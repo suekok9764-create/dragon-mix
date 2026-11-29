@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291810';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291815';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1747,7 +1747,7 @@ async function dmxApply(ns){try{localStorage.removeItem('dmxPending')}catch(e){}
  let tries=0;const t=setInterval(async()=>{tries++;const ready=S&&!document.querySelector('.modal input')&&((typeof MYID!=='undefined'&&MYID)||tries>=10);if(!ready)return;clearInterval(t);
   let ns;try{ns=await dmxUnpack(code)}catch(e){toast('옮긴 기록을 읽지 못했어요 · 설정 → 가져오기로 해 주세요');return}
   const m=document.createElement('div');m.className='modal';m.style.zIndex=140;
-  m.innerHTML=`<div class="glass pop" style="width:520px;padding:24px;text-align:center"><b style="font-size:26px;color:#ffe28a">📦 2채널 기록이 도착했어요!</b><div style="color:#cfd6ff;margin-top:4px">가져오기만 누르면 끝이에요</div><div style="color:#fff;font-size:19px;margin:12px 0">드래곤 <b style="color:#ffe28a">${ns.dragons.length}마리</b> · 알 ${ns.eggs.length}개 · 레벨 ${ns.lv||1}</div><div style="color:#ffb3b3;margin-bottom:14px">지금 깃허브에 있던 기록(드래곤 ${S.dragons.length}마리)은 이 기록으로 바뀌어요</div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" id="dmno">나중에</button><button class="btn gold" id="dmok">가져오기</button></div></div>`;
+  m.innerHTML=`<div class="glass pop" style="width:520px;padding:24px;text-align:center"><b style="font-size:26px;color:#ffe28a">📦 기록이 도착했어요!</b><div style="color:#cfd6ff;margin-top:4px">가져오기만 누르면 끝이에요</div><div style="color:#fff;font-size:19px;margin:12px 0">드래곤 <b style="color:#ffe28a">${ns.dragons.length}마리</b> · 알 ${ns.eggs.length}개 · 레벨 ${ns.lv||1}</div><div style="color:#ffb3b3;margin-bottom:14px">지금 이 화면의 기록(드래곤 ${S.dragons.length}마리)은 이 기록으로 바뀌어요</div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" id="dmno">나중에</button><button class="btn gold" id="dmok">가져오기</button></div></div>`;
   (document.getElementById('game')||document.body).appendChild(m);m.querySelector('#dmno').onclick=()=>m.remove();m.querySelector('#dmok').onclick=()=>dmxApply(ns)},500)})();
 // 설정에 버튼
 window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(!g)return;g.style.maxHeight='680px';g.style.overflowY='auto';
@@ -1825,3 +1825,16 @@ window.mixTable=function(){const nm=t=>`${SN[t]} ${SL(t)}`;const pc=v=>v?(v>=1?+
 (function(){const gh=/github\.io$/.test(location.hostname),loc=/^localhost$|^127\./.test(location.hostname);const b=document.createElement('div');b.id='chtag';b.className=gh?'gh':loc?'lc':'c2';b.textContent=gh?'🟢 깃허브':loc?'🧪 테스트':'🟣 2채널';
  const put=()=>{const g=document.getElementById('game');if(g&&!document.getElementById('chtag'))g.appendChild(b)};put();setInterval(put,1500);
  const st=document.createElement('style');st.textContent=`#chtag{position:absolute;left:6px;bottom:1px;z-index:9000;pointer-events:none;font-size:13px;font-weight:900;padding:1px 10px;border-radius:9px;color:#fff;-webkit-text-stroke:.4px #000;paint-order:stroke fill;opacity:.85}#chtag.gh{background:#2b8a3ecc}#chtag.c2{background:#7048e8cc}#chtag.lc{background:#495057cc}`;document.head.appendChild(st)})();
+
+// 다른 브라우저/기기로 옮기기 링크 (깃허브에서도)
+window.moveLink=async function(){try{save(true)}catch(e){}const code=await dmxPack(S);let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const link=GHURL+'#dmx='+code+(nm?'&nm='+encodeURIComponent(nm):'');
+ const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px 26px;text-align:left"><div style="text-align:center"><b style="font-size:26px;color:#ffe28a">📲 다른 브라우저로 기록 옮기기</b><div style="color:#cfd6ff;margin:4px 0 12px">지금 이 기록: 연구소장 Lv.${(S.lab&&S.lab.lv)||1} · 드래곤 ${S.dragons.length}마리</div></div>
+ <div class="ghstep"><i>1</i><div>아래 <b>링크 복사</b>를 누르세요</div></div>
+ <div class="ghstep"><i>2</i><div>옮길 브라우저(사파리 등)를 열고 <b>주소창에 붙여 넣고 이동</b></div></div>
+ <div class="ghstep"><i>3</i><div>"📦 기록이 도착했어요" 창에서 <b>가져오기</b>를 누르면 끝!</div></div>
+ <textarea id="mvta" readonly style="width:100%;height:60px;font-size:11px;border-radius:10px;padding:6px;margin-top:8px;word-break:break-all">${link}</textarea>
+ <div id="mvmsg" style="color:#8ce99a;min-height:20px;margin:6px 0;text-align:center"></div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="mvcp">🔗 링크 복사</button></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);const ta=m.querySelector('#mvta');
+ m.querySelector('#mvcp').onclick=async()=>{ta.focus();ta.select();ta.setSelectionRange(0,link.length);let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}m.querySelector('#mvmsg').textContent=ok?'복사됐어요! 옮길 브라우저 주소창에 붙여 넣으세요':'자동 복사가 막혔어요 · 위 칸을 길게 눌러 전체 선택 → 복사해 주세요'}};
+window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g&&ONGH)g.insertAdjacentHTML('beforeend',`<button class="btn gold" style="width:100%;margin-top:10px" onclick="moveLink()">📲 다른 브라우저로 기록 옮기기</button>`)}});
