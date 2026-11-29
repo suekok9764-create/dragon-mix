@@ -1295,3 +1295,13 @@ SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.l
 .pedit{font-size:14px !important;padding:6px 18px !important;border-radius:16px !important;box-shadow:0 3px 0 #a86800,0 4px 10px #0007 !important}
 .mib span{font-size:14px !important;padding:1px 7px !important}
 `;document.head.appendChild(st)})();
+// 메인 아래쪽 글씨 키우기 · 겹침 정리 2
+(function(){const st=document.createElement('style');st.textContent=`
+.mib img{width:72px !important;height:72px !important}
+.mib span{font-size:16px !important;padding:2px 9px !important;margin-top:0 !important;position:relative;z-index:2}
+.mchat{width:250px !important;bottom:128px !important}
+.mguide.tutq{width:336px !important;padding:12px 16px 20px 12px !important}
+.mguide.tutq div div:nth-child(1){font-size:15px !important}
+.mguide.tutq div div:nth-child(2){font-size:20px !important;font-weight:900;margin-top:2px}
+.mguide.tutq div div:nth-child(3){display:none !important}
+`;document.head.appendChild(st)})();
