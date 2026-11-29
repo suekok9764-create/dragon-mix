@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291929';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291933';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1867,3 +1867,4 @@ var FREE7=true;
   m.innerHTML='<div style="width:min(460px,86vw);padding:26px;border-radius:20px;background:#0b1230;border:3px solid #ffd43b;text-align:center;color:#fff"><div style="font-size:40px">⚠️</div><b style="font-size:24px;color:#ffe28a">다른 곳에서 로그인했어요</b><div style="color:#cfd6ff;margin:10px 0 18px;line-height:1.6;font-size:16px">같은 계정은 한 곳에서만 할 수 있어요.<br>방금 켠 곳에서 이어서 해 주세요.<br>이 화면은 종료돼요.</div><button id="kkok" style="width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe066,#f59f00);color:#3a2300;font-size:20px;font-weight:900">확인</button></div>';
   document.body.appendChild(m);m.querySelector('#kkok').onclick=()=>{try{document.getElementById('wrap').remove()}catch(e){}m.innerHTML='<div style="text-align:center;color:#aab3d6;font-size:18px;line-height:1.7;padding:20px">게임이 종료됐어요.<br>이 창을 닫아 주세요.<br><span style="font-size:14px;color:#6b7399">여기서 다시 하고 싶으면 나중에 새로 열면 돼요<br>(그때는 다른 곳이 종료돼요)</span></div>'}}
 })();
+(function(){const st=document.createElement('style');st.textContent=`#game .scene>svg[width="1280"][height="720"]{display:none}`;document.head.appendChild(st)})();
