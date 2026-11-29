@@ -1369,9 +1369,9 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300042';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
- if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
-  b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
+(function(){let mine='2611300045';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+ if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
+  b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 
 // 부화소 · 별 등급 골라서 넣기 / 바로 부화
@@ -2279,8 +2279,8 @@ GDS.map=[{t:'지역 고르기',x:'지도에서 <b>불이 켜진 지역</b>이 �
 (function(){const fit4=()=>{const w=document.getElementById('wrap'),g=document.getElementById('game');if(!w||!g)return;
   const sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
   const vw=Math.max(document.documentElement.clientWidth,innerWidth),vh0=Math.max(document.documentElement.clientHeight,innerHeight,(window.visualViewport&&visualViewport.height)||0);
-  const portRaw=vh0>vw*1.1;const vh=vh0;
-  w.style.cssText=`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 22px) 0 0 0`;
+  const portRaw=vh0>vw*1.1;let FX={ext:0,top:22};try{Object.assign(FX,JSON.parse(localStorage.getItem('dmFit')||'{}'))}catch(e){}const vh=vh0+(+FX.ext||0);if(FX.ext>0){document.documentElement.style.height=vh+'px';document.body.style.height=vh+'px'}else{document.documentElement.style.height='';document.body.style.height=''}
+  w.style.cssText=`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + ${+FX.top||0}px) 0 0 0`;
   const cs=getComputedStyle(w);const W=vw,H=vh-parseFloat(cs.paddingTop);if(W<50||H<50)return;
   const port=H>W*1.1;const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
   g.style.width=gw+'px';if('zoom' in g.style){g.style.zoom=k;g.style.transform=port?'rotate(90deg)':'none'}else{g.style.zoom='';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}};
@@ -2301,3 +2301,21 @@ let FATT=new Set();
 (function(){const st=document.createElement('style');st.textContent=`.fattr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0 0 12px}.fattr em{font-style:normal;font-weight:900;color:#cfd6ff;margin-right:4px}`;document.head.appendChild(st)})();
 // 시작 로딩 화면 닫기 (최소 1.2초는 보여줘서 새로 켜진 걸 알 수 있게)
 (function(){const done=()=>{const b=document.getElementById('boot');if(!b)return;const e=document.getElementById('bootbar'),tx=document.getElementById('boottx');if(e)e.style.width='100%';if(tx)tx.textContent='준비 완료!';const wait=Math.max(300,1200-(Date.now()-(window.BOOT0||0)));setTimeout(()=>{b.style.opacity='0';setTimeout(()=>b.remove(),550)},wait)};if(document.readyState==='complete')done();else addEventListener('load',done)})();
+
+// 설정 · 화면 맞춤 (기기마다 직접 조절, 이 기기에만 저장)
+window.fitAdj=function(){closeModal();const m=document.createElement('div');m.className='modal';m.style.zIndex=140;m.onclick=e=>{if(e.target===m)m.remove()};
+ const get=()=>{let F={ext:0,top:22};try{Object.assign(F,JSON.parse(localStorage.getItem('dmFit')||'{}'))}catch(e){}return F};
+ const set=F=>{localStorage.setItem('dmFit',JSON.stringify(F));fit3();draw()};
+ const draw=()=>{const F=get();m.innerHTML=`<div class="glass pop" style="width:520px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">📐 화면 맞춤</b><div style="color:#aab3d6;font-size:15px;margin:6px 0 16px">이 기기에만 저장돼요 · 바로 바뀌는 걸 보면서 맞춰 주세요</div>
+ <div class="fxr"><span>시계 쪽 여백</span><button class="btn gray" data-k="top" data-d="-4">−</button><b>${F.top}</b><button class="btn gray" data-k="top" data-d="4">+</button></div>
+ <div class="fxr"><span>반대쪽 끝까지 늘리기</span><button class="btn gray" data-k="ext" data-d="-10">−</button><b>${F.ext}</b><button class="btn gray" data-k="ext" data-d="10">+</button></div>
+ <div style="color:#aab3d6;font-size:13px;margin:8px 0 14px">늘렸는데 끝이 잘리면 − 로 줄여 주세요</div>
+ <div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" data-reset="1">처음 값으로</button><button class="btn gold" onclick="closeModal()">다 됐어요</button></div></div>`;
+ m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const F=get();F[b.dataset.k]=Math.max(b.dataset.k==='top'?0:0,Math.min(b.dataset.k==='top'?120:300,(+F[b.dataset.k]||0)+(+b.dataset.d)));set(F)});
+ m.querySelector('[data-reset]').onclick=()=>set({ext:0,top:22})};
+ draw();$('#game').appendChild(m)};
+{const _os6=openSettings;openSettings=function(){_os6.apply(this,arguments);const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px" onclick="fitAdj()">📐 화면 맞춤 (잘림·빈칸 조절)</button>`)}}
+(function(){const st=document.createElement('style');st.textContent=`.fxr{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.fxr span{width:200px;text-align:left;font-size:18px}.fxr b{width:60px;font-size:22px;color:#7df5d6}.fxr .btn{width:56px;font-size:24px !important;padding:4px 0 !important}`;document.head.appendChild(st)})();
+
+{const _go7=go;go=function(){const r=_go7.apply(this,arguments);if(window.NEWVER&&!document.getElementById('newver'))document.getElementById('game').appendChild(window.NEWVER);return r}}
+(function(){const st=document.createElement('style');st.textContent=`#newver{animation:nvP 1.2s ease-in-out infinite;font-size:20px !important;padding:12px 26px !important;border:3px solid #fff}@keyframes nvP{0%,100%{box-shadow:0 4px 14px #000a,0 0 0 0 #ffd43b99}50%{box-shadow:0 4px 14px #000a,0 0 0 10px #ffd43b00}}`;document.head.appendChild(st)})();
