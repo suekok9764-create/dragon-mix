@@ -296,7 +296,7 @@ function hatchAll(){const idx=readyIdx();if(!idx.length){toast('다 된 알이 �
 function hatchShow(d){const sp=byId[d.sid],c=SC[sp.t],a=AC[sp.a],st=stats(d,1);const gi=G.indexOf(d.comp);
  const snd=gi<=0?'톡':gi<=3?'탁':gi===4?'탕':gi===5?'쾅':gi===6?'쾅!':gi<=8?'쾅!!':'쾅!!!';
  const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.92)';
- m.innerHTML=`<div id="hs" style="position:relative;width:1280px;height:720px">
+ m.innerHTML=`<div id="hs" style="position:relative;width:100%;height:720px">
 <div id="h1" style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)">${eggSvg(sp,'shake',1.6)}</div></div>`;
  $('#game').appendChild(m);const H=m.querySelector('#hs');
  setTimeout(()=>{H.querySelector('#h1').firstElementChild.classList.remove('shake');void H.offsetWidth;H.querySelector('#h1').firstElementChild.classList.add('shake')},550);

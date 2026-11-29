@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291849';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291856';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1845,3 +1845,12 @@ window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;w
   const w=document.getElementById('wrap');if(w)w.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center`;
   const port=H>W*1.1;const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;const g=document.getElementById('game');if(g)g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
  fit2();addEventListener('resize',()=>{fit2();setTimeout(fit2,300)});addEventListener('orientationchange',()=>setTimeout(fit2,400));setTimeout(fit2,800)})();
+
+// 화면 꽉 채우기: 폰이 길쭉하면 게임 가로 폭을 늘려요 (그림 안 늘어나고 안 잘림)
+(function(){const sa=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ window.GW=1280;
+ const fit3=()=>{let W=innerWidth,H=innerHeight;if(sa()){let a=screen.width,b=screen.height;if(innerWidth>innerHeight){W=Math.max(a,b);H=Math.min(a,b)}else{W=Math.min(a,b);H=Math.max(a,b)}const w=document.getElementById('wrap');if(w)w.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center`}
+  const port=H>W*1.1;const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.round(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;const g=document.getElementById('game');if(!g)return;g.style.width=gw+'px';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
+ fit3();addEventListener('resize',()=>{fit3();setTimeout(fit3,300)});addEventListener('orientationchange',()=>setTimeout(fit3,400));setTimeout(fit3,800)})();
+(function(){const st=document.createElement('style');st.textContent=`.fbg{width:100% !important;height:100% !important;object-fit:cover}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`#field{left:calc(50% - 640px) !important;right:auto !important;width:1280px}`;document.head.appendChild(st)})();
