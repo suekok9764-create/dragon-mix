@@ -1305,3 +1305,30 @@ SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.l
 .mguide.tutq div div:nth-child(2){font-size:20px !important;font-weight:900;margin-top:2px}
 .mguide.tutq div div:nth-child(3){display:none !important}
 `;document.head.appendChild(st)})();
+
+// ================= 파티 편성 카드: 얼굴 가리지 않게 · 별 등급 틀 =================
+const TFR=t=>{const i=STARS.indexOf(t);return 'ifr'+[0,1,2,3,3,4,4,5,5,6][Math.max(0,i)]};
+{const _pp=SCENES.prep.html;SCENES.prep.html=function(){let h=_pp.apply(this,arguments);
+ h=h.replace(/<div class="pslot( lead)? ?" data-pi="(\d)" data-uid="([^"]+)" style="--t:([^"]+)">/g,(m,ld,pi,uid,t)=>{const d=byUid(uid);if(!d)return m;const sp=byId[d.sid];return `<div class="pslot pc2${ld||''}" data-pi="${pi}" data-uid="${uid}" style="--t:${t};--fr:url(${UI(TFR(sp.t))})"><div class="pst">${sc(sp.t)}</div>`});
+ h=h.replace(/<button class="pick( on)? ?" data-lp="([^"]+)" style="--t:([^"]+)"/g,(m,on,uid,t)=>{const d=byUid(uid);if(!d)return m;const sp=byId[d.sid];return `<button class="pick pc2${on||''}" data-lp="${uid}" style="--t:${t};--fr:url(${UI(TFR(sp.t))})"`});
+ h=h.replace('grid-template-rows:repeat(2,1fr)','grid-template-rows:1fr');
+ return h}}
+(function(){const st=document.createElement('style');st.textContent=`
+.pc2{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--t) 45%,#141a38),#0d1330 75%) !important;box-shadow:0 6px 14px #0009 !important;overflow:visible !important}
+.pc2::after{content:'';position:absolute;inset:-5px;background:var(--fr) center/100% 100% no-repeat;pointer-events:none;z-index:4}
+.pc2.lead,.pick.pc2.on{box-shadow:0 0 0 3px #ffd43b,0 0 18px #ffd43b !important}
+.pslot.pc2{width:134px !important;height:184px !important;border-radius:14px}
+.pick.pc2{width:150px;border-radius:14px}
+.pick.pc2 .pnm{font-size:18px !important}.pick.pc2 .pgr .gm{--s:22px !important}.pick.pc2 .pgr .gm b{font-size:16px !important}.pick.pc2 .pgr small{font-size:12px !important}
+.pc2 .pface{inset:8px 8px 66px 8px !important;border-radius:10px;background-position:50% 25% !important}
+.pc2 .pnm{bottom:36px !important;height:28px !important;background:none !important;font-size:16px !important;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000 !important;z-index:3}
+.pc2 .pgr{left:8px !important;right:8px !important;top:auto !important;bottom:12px !important;height:24px;justify-content:center;gap:6px !important;z-index:6}
+.pc2 .pgr>div{flex-direction:row !important;gap:3px;align-items:center;background:#0009 !important;border-radius:8px;padding:1px 5px 1px 3px !important}
+.pc2 .pgr small{font-size:11px !important;margin:0 !important;order:-1;white-space:nowrap;writing-mode:horizontal-tb}
+.pc2 .pgr .gm{--s:19px !important}.pc2 .pgr .gm b{font-size:14px !important}
+.pc2 .pst{left:8px !important;top:8px !important;z-index:5}.pc2 .pst .sc{font-size:11px !important;padding:1px 6px !important}
+.pc2 .plv2{bottom:68px !important;right:8px !important;z-index:5}
+.pc2 .chk{z-index:6;right:6px;top:6px}
+.pslot.pc2 .pst{left:8px}
+.lcrown{z-index:7}
+`;document.head.appendChild(st)})();
