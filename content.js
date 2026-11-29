@@ -872,11 +872,11 @@ function cardShell(sp,inner,on,extra=''){const t=sp.t;return `<div class="dcard 
 function cardStar(sp){return `<div class="fstar" style="color:${SC[sp.t]}">${ai(sp.a,22)}★${SNUM(sp.t)} ${STL[sp.t]||''}</div>`}
 function cardArt(sp,dark){return `<div class="fart"><img src="${imgT(sp.id)}" decoding="async" loading="lazy" style="${dark?'filter:brightness(0) opacity(.35)':''}"></div>`}
 dcard=function(d,on){const sp=byId[d.sid];const inP=S.party.includes(d.uid),trip=S.trip===d.uid;
- const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${gr(d.g,30)}</div>${cardArt(sp)}
+ const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${grw(d.g,30)}</div>${cardArt(sp)}
  <div class="fname"><b>${esc(sp.n)}</b><span>Lv.${d.lv}</span></div><div class="fline"></div><div class="fbot"><span class="fq">자질 ${gr(d.comp,22)}</span><span class="fpw"><small>전투력</small>${fmt(power(stats(d)))}</span></div>
  ${inP||trip||d.lock||d.once?`<div class="fbadges">${inP?'<i class="fb p">파티</i>':''}${trip?'<i class="fb t">견학</i>':''}${d.once?`<i class="fb o">${AI('once',14)}1회</i>`:''}${d.lock?`<img class="flock" src="${UIP.lock}">`:''}</div>`:''}`;
  return cardShell(sp,inner,on||`go('detail','${d.uid}')`)};
-function dexCardH(sp,r,t,owner){const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${gr(r.g,30)}</div>${cardArt(sp)}<div class="fname"><b>${esc(sp.n)}</b><span>Lv.${r.lv}</span></div><div class="fline"></div><div class="fbot"><span class="fq">자질 ${gr(r.comp||r.g,22)}</span><span class="fpw"><small>전투력</small>${fmt(r.pw)}</span></div>`;return cardShell(sp,inner,`dexCard('${sp.id}',${owner?'true':'false'})`)}
+function dexCardH(sp,r,t,owner){const inner=`${cardStar(sp)}<div class="fgr"><small>성장</small>${grw(r.g,30)}</div>${cardArt(sp)}<div class="fname"><b>${esc(sp.n)}</b><span>Lv.${r.lv}</span></div><div class="fline"></div><div class="fbot"><span class="fq">자질 ${gr(r.comp||r.g,22)}</span><span class="fpw"><small>전투력</small>${fmt(r.pw)}</span></div>`;return cardShell(sp,inner,`dexCard('${sp.id}',${owner?'true':'false'})`)}
 function dexCardU(sp,owner){const inner=`${cardStar(sp)}${cardArt(sp,true)}<div class="fname dim"><b>${esc(sp.n)}</b><span>미등록</span></div>`;return cardShell(sp,inner,`dexCard('${sp.id}',${owner?'true':'false'})`,'data-un="1"').replace('class="dcard big fcard','class="dcard big fcard un')}
 
 // 화면 장식 95~98
@@ -1036,7 +1036,7 @@ function enhDo(uid){const d=byUid(uid);const sp=byId[d.sid];const cost=ENHC[SNUM
 // --- 상세 화면: 4칸 표 ---
 let DETX=false;
 {const _dt4=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt4(uid);const d=byUid(uid);if(!d)return h;
- h=h.replace(/종합 자질[\s\S]*?<span style="margin-left:14px">전투력<\/span>/,()=>{const lt=liveTot(d);return `<div class="dhb"><small>종합<br>자질</small>${gr(lt,44)}${d.lv>1&&lt!==d.comp?`<em>부화 때 ${d.comp}</em>`:''}</div><div class="dhb"><small>성장<br>등급</small>${gr(d.g,44)}</div><span style="margin-left:14px">전투력</span>`});
+ h=h.replace(/종합 자질[\s\S]*?<span style="margin-left:14px">전투력<\/span>/,()=>{const lt=liveTot(d);return `<div class="dhb"><small>종합<br>자질</small>${gr(lt,44)}${d.lv>1&&lt!==d.comp?`<em>부화 때 ${d.comp}</em>`:''}</div><div class="dhb"><small>성장<br>등급</small>${grw(d.g,44)}</div><span style="margin-left:14px">전투력</span>`});
  if(DTAB!=='stat')return h;
  const sp=byId[d.sid],LG=topLG(sp),thr=topThr(sp),b=baseStats(d),st=stats(d);const std=ST.map((_,i)=>stdAt(sp,i,d.lv)),sv=std.map(v=>v*thr);
  const row=(nm,col,now,extra,svv,g,ar,df,big)=>`<tr style="height:${big?46:40}px;border-top:${big?'2px solid #ffd43b66':'1px solid #ffffff18'};${big?'background:#ffd43b10':''}"><td style="text-align:left;color:${col};font-weight:900;font-size:19px">${nm}</td><td style="font-weight:900;font-size:22px">${now}${extra}</td><td style="font-size:19px">${svv}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:6px">${gr(g,big?32:28)}${ar}<span style="font-size:17px;font-weight:900">${df}</span></div></td></tr>`;
@@ -1057,7 +1057,7 @@ function lvShow(){if(document.querySelector('#game .modal')){clearTimeout(LVT);L
   const el=document.createElement('div');el.className='lvpan';el.style.top=(80+k*300)+'px';el.onclick=()=>el.remove();
   el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><img src="${UI('lvup')}" style="width:30px"><b style="font-size:18px">${esc(sp.n)}</b><span style="color:#ffe066;font-weight:900;font-size:18px">Lv.${pre.lv} → ${d.lv}</span></div>
   <table style="width:100%;border-collapse:collapse;text-align:center;${OL}"><tr style="font-size:12px;color:#ffe28a;text-shadow:none"><td style="text-align:left">능력치</td><td>${topLG(sp)}급 기준</td><td>내 값</td><td>오른 값</td><td>등급</td></tr>
-  ${ST.map((nm,i)=>{const sv=Math.round(stdAt(sp,i,d.lv)*thr),mv=Math.round(b[i]),gain=Math.round(b[i]-pre.b[i]);return `<tr style="height:30px;border-top:1px solid #ffffff18"><td style="text-align:left;color:${STC[nm]};font-weight:900">${nm}</td><td>${fmt(sv)}</td><td style="font-weight:900">${fmt(mv)}</td><td style="color:#8ce99a;font-weight:900">+${fmt(gain)}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:3px">${gr(g[i],22)}${arrowOf(g[i],pre.g[i])}<span style="font-size:13px">${sgn(mv-sv)}</span></div></td></tr>`}).join('')}</table>`;
+  ${ST.map((nm,i)=>{const sv=Math.round(stdAt(sp,i,d.lv)*thr),mv=Math.round(b[i]),gain=Math.round(b[i]-pre.b[i]);return `<tr style="height:30px;border-top:1px solid #ffffff18"><td style="text-align:left;color:${STC[nm]};font-weight:900">${nm}</td><td>${fmt(sv)}</td><td style="font-weight:900">${fmt(mv)}</td><td style="color:#8ce99a;font-weight:900">+${fmt(gain)}</td><td><div style="display:flex;align-items:center;justify-content:center;gap:3px">${gr(g[i],22)}${arrowOf(g[i],pre.g[i])}<span style="font-size:13px">${sgn(mv-sv)}</span>${mv>=sv&&Math.round(pre.b[i])<Math.round(stdAt(sp,i,pre.lv)*thr)?'<b class="brk">돌파!</b>':''}</div></td></tr>`}).join('')}</table>${(()=>{const L=ST.filter((nm,i)=>Math.round(b[i])>=Math.round(stdAt(sp,i,d.lv)*thr)&&Math.round(pre.b[i])<Math.round(stdAt(sp,i,pre.lv)*thr));return L.length?`<div class="brkb">⚡ ${L.join('·')} ${topLG(sp)}급 기준 돌파!</div>`:''})()}`;if(el.querySelector('.brkb'))el.classList.add('brkp');
   ($('#game')||document.body).appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),5800)})}
 
 // --- 그림 미리 불러 두기 ---
@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292155';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611292156';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2012,3 +2012,16 @@ const GDS={
 .gdb p{margin:0;font-size:17px;line-height:1.5;color:#fff}.gdb p b{display:inline;font-size:17px;color:#7df5d6;-webkit-text-stroke:0}
 .gdb small{display:block;margin-top:8px;font-size:13px;color:#aab3d6;animation:gmPulse 1.2s ease-in-out infinite}
 `;document.head.appendChild(st)})();
+
+// 성장 등급: 자질 도장과 다르게 (위로 화살표 달린 둥근 배지)
+const GWC={F:'#868e96',E:'#69db7c',D:'#38d9a9',C:'#4dabf7','C+':'#4dabf7',B:'#9775fa','B+':'#9775fa',A:'#ff922b','A+':'#ff922b',S:'#ffd43b','S+':'#ffd43b',SS:'#ff6b6b',SSS:'#f783ac',EX:'#7df5d6'};
+window.grw=function(g,sz=28){g=g||'F';const c=GWC[g]||GWC[g.replace('+','')]||'#868e96';const hi=/^S/.test(g)||g==='EX';return `<span class="grw ${hi?'hi':''}" style="--s:${sz}px;--c:${c}"><i>▲</i><b>${g}</b></span>`};
+(function(){const st=document.createElement('style');st.textContent=`
+.grw{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:calc(var(--s)*1.15);height:calc(var(--s)*1.15);border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 2px #fff,0 0 0 calc(var(--s)*.09 + 2px) color-mix(in srgb,var(--c) 60%,#000),0 2px 6px #000a;vertical-align:middle;margin:0 2px}
+.grw b{font-size:calc(var(--s)*.6);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--s)*.035) #000;paint-order:stroke fill;line-height:1;letter-spacing:-1px}
+.grw i{position:absolute;top:calc(var(--s)*-.42);left:50%;transform:translateX(-50%);font-style:normal;font-size:calc(var(--s)*.42);color:var(--c);-webkit-text-stroke:calc(var(--s)*.03) #000;paint-order:stroke fill;line-height:1}
+.grw.hi{animation:gmPulse 1.6s ease-in-out infinite}.grw.hi b{text-shadow:0 0 6px #fff}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.brk{margin-left:4px;font-size:12px;color:#fff;background:linear-gradient(180deg,#ffd43b,#f76707);padding:1px 6px;border-radius:8px;animation:gmPulse .8s ease-in-out infinite;display:inline-block}
+.brkb{margin-top:8px;text-align:center;font-size:18px;font-weight:900;color:#ffe066;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:6px;border-radius:12px;background:linear-gradient(90deg,transparent,#f7670755,transparent);animation:gmPulse 1s ease-in-out infinite}
+.lvpan.brkp{box-shadow:0 0 0 3px #ffd43b,0 0 30px #ff922b !important}`;document.head.appendChild(st)})();
