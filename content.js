@@ -937,37 +937,37 @@ rollStat=function(minIdx=0,maxIdx=10,center=1,w){let cap=maxIdx;if(w){let c=0;w.
 const GP={"1x1":[0.95,0.94672,0.87979,0.7978,0.15841],"1x2":[0.95,0.95,0.95,0.76366,0.53456],"1x3":[0.95,0.95,0.95,0.95,0.67526],"1x4":[0.90357,0.85016,0.76019,0.65444,0.13083],"1x4+":[0.95,0.66735,0.4669,0.09584,0.35249],"2x2":[0.92537,0.90877,0.87964,0.84304,0.01604],"2x3":[0.67888,0.60345,0.4903,0.37715,0.26401],"2x4":[0.60396,0.53878,0.44013,0.34041,0.20511],"2x4+":[0.66793,0.5915,0.47793,0.36562,0.2897],"3x3":[0.15625,0.15957,0.18325,0.26065,0.04198],"3x4":[0.38888,0.3557,0.30262,0.19116,0.0125],"3x4+":[0.41812,0.38184,0.32391,0.26913,0.01437],"4x4":[0.42872,0.3886,0.32558,0.25873,0.03563],"4x4+":[0.5087,0.46627,0.39801,0.32318,0.02622],"4+x4+":[0.5626,0.51971,0.44964,0.37111,0.02255],"5x5":[0.3741,0.50417,0.69666,0.90656,0.41975],"5x5+":[0.47883,0.54512,0.66143,0.80913,0.53689],"5+x5+":[0.58224,0.6036,0.64795,0.7173,0.61223],"5x6":[0.66128,0.66975,0.68981,0.72652,0.45053],"5x6|s":[0.48569,0.49556,0.5205,0.24672,0.01618],"5+x6":[0.6818,0.70384,0.74813,0.81459,0.51291],"5+x6|s":[0.51966,0.54606,0.60133,0.28983,0.01011],"5x6+":[0.69437,0.71251,0.74987,0.8078,0.53389],"5x6+|s":[0.53174,0.55249,0.5975,0.30327,0.00939],"5+x6+":[0.71791,0.74669,0.80144,0.87783,0.53032],"5+x6+|s":[0.56899,0.60232,0.66832,0.30762,0.01419],"6x6":[0.95,0.95,0.85951,0.64735,0.49786],"6x6|s":[0.73745,0.68809,0.60779,0.30449,0.10649],"6x6+":[0.95,0.95,0.93989,0.70472,0.53532],"6x6+|s":[0.80164,0.74394,0.65207,0.33328,0.1929],"6+x6+":[0.95,0.95,0.95,0.80869,0.57691],"6+x6+|s":[0.86954,0.80523,0.7056,0.35799,0.28271]};
 window.gzRoll=function(info){const key=info.key+(info.hi&&MIXOPT.scale&&info.p7?'|s':'');const p=GP[key];if(!p)return null;
  const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});const n=nz.length-1;let k=0;const steps=[];
- for(let i=0;i<5;i++){if(k>=5){steps.push(null);continue}const ok=rnd()<p[k];steps.push({lv:k,ok});if(ok)k++}
+ for(let i=0;i<(typeof GZT!=='undefined'?GZT:5);i++){if(k>=5){steps.push(null);continue}const ok=rnd()<p[k];steps.push({lv:k,ok});if(ok)k++}
  const idx=n<=0?nz[0]:(k<=5-n?nz[0]:nz[k-(5-n)]);return {p,k,steps,star:stars[idx]}};
-// 주입 게이지: 직접 5번 눌러요 · 실패해도 남은 기회로 계속
+// 주입 게이지: 직접 7번 눌러요 · 실패해도 남은 기회로 계속
 function gzCell(i,lb){return `<div class="gg"><div class="gf k${i<3?1:i===3?2:3}"></div>${lb[i]?`<small class="gzlb">${lb[i]}</small>`:''}</div>`}
 function gzLabels(info){const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});const n=nz.length-1;return [0,1,2,3,4].map(c=>{const L=c+1;return n>0&&L>5-n?SN[stars[nz[L-(5-n)]]]:''})}
 mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.className='modal gzm';m.style.background='rgba(3,4,12,.9)';
  const sm=multi&&eggs.length>1;const LB=info&&info.row?gzLabels(info):['','','','',''];
- m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''}"><div class="gztitle">💉 유전자 주입</div><div class="gzsub">5번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
+ m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''}"><div class="gztitle">💉 유전자 주입</div><div class="gzsub">${GZT}번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
  <div class="grow">${eggs.map(()=>`<div class="gbox ${sm?'sm':''}"><div class="gegg"><img class="gstand" src="${UIP.g_stand||''}"><img class="geimg" src="${UIP.egg0||''}"><div class="ghint"></div><div class="gzpop"></div></div><div class="ggs gfr">${[0,1,2,3,4].map(i=>gzCell(i,LB)).join('')}</div><div class="gzp"></div><div class="gres"></div></div>`).join('')}</div>
- <div class="gztries">${[0,1,2,3,4].map(()=>'<i></i>').join('')}</div>
+ <div class="gztries">${Array.from({length:GZT},()=>'<i></i>').join('')}</div>
  <div class="gbtns"><button class="btn gold gzgo">💉 주입하기</button><button class="btn gray gzauto">자동 ▶▶</button></div></div>`;
  $('#game').appendChild(m);
  const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,auto=null;
  const pc=(e,l)=>Math.round(e.gz.p[l]*1000)/10;
- const label=()=>boxes.forEach((b,j)=>{const e=eggs[j];const z=b.querySelector('.gzp');if(lv[j]>=5){z.innerHTML='<b class="gzfull">가득 찼어요!</b>';return}z.innerHTML=t>=5?'':`다음 칸 성공 확률 <b>${pc(e,lv[j])}%</b>`});
+ const label=()=>boxes.forEach((b,j)=>{const e=eggs[j];const z=b.querySelector('.gzp');if(lv[j]>=5){z.innerHTML='<b class="gzfull">가득 찼어요!</b>';return}z.innerHTML=t>=GZT?'':`다음 칸 성공 확률 <b>${pc(e,lv[j])}%</b>`});
  const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
  label();tries();
- const press=()=>{if(busy||t>=5)return;busy=true;const i=t;t++;tries();
+ const press=()=>{if(busy||t>=GZT)return;busy=true;const i=t;t++;tries();
   boxes.forEach((b,j)=>{const st=eggs[j].gz.steps[i];if(!st)return;const g=b.querySelectorAll('.gg')[st.lv];const f=g.querySelector('.gf');const pop=b.querySelector('.gzpop');
    if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;pop.textContent='성공!';pop.className='gzpop ok';if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5)b.classList.add('burst')}
    else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
    b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')});
-  setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=5||allFull)finish()},multi?430:620)};
+  setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=GZT||allFull)finish()},multi?430:620)};
  const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
   boxes.forEach((b,j)=>{const e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('glow');const h=b.querySelector('.ghint');h.className='ghint '+(sp.a==='빛'?'hl':sp.a==='어둠'?'hd':'hb');h.style.setProperty('--c',AC[sp.a]);
    setTimeout(()=>{b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b style="color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)} 알</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz},650)});
   setTimeout(()=>{save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`},800)};
  if(eggs.some(e=>!e.gz)){eggs.forEach(e=>{if(!e.gz)e.gz={p:[1,1,1,1,1],k:0,steps:[null,null,null,null,null]}})}
- m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},700)};
- if(multi){m.querySelector('.gbtns').innerHTML='<div style="color:#ffe28a;font-weight:900;font-size:17px">자동 주입 중… ▶▶</div>';setTimeout(()=>{press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},500)},500)}};
+ m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},700)};
+ if(multi){m.querySelector('.gbtns').innerHTML='<div style="color:#ffe28a;font-weight:900;font-size:17px">자동 주입 중… ▶▶</div>';setTimeout(()=>{press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},500)},500)}};
 (function(){const st=document.createElement('style');st.textContent=`
 .gztitle{color:#ffe28a;font-weight:900;font-size:26px;-webkit-text-stroke:1px #0008}
 .gzsub{color:#cfd6ff;font-size:15px;margin:2px 0 12px}
@@ -1084,7 +1084,7 @@ QUESTS.length=0;QUESTS.push(
  ['알 하나 부화하기',s=>s.cnt.hatch>=1,{hour:5,lab:20},'부화소에 알을 넣고 기다려요. 모래시계를 쓰면 빨리 깰 수 있어요.'],
  ['남은 알 모두 부화하기',s=>s.cnt.hatch>=4||(s.cnt.hatch>=1&&!s.eggs.length),{nest:2,lab:20},'받은 알 4개를 모두 부화시켜 첫 파티를 꾸려요.'],
  ['1장 1스테이지 클리어',s=>!!s.prog['1-1'],{nest:2,lab:30},'던전 → 메인 던전에서 첫 전투를 해 봐요. 이기면 믹스 연구소가 열려요.'],
- ['첫 믹스 하기 (유전자 주입)',s=>s.cnt.mix>=1,{hour:5,lab:30},'믹스 연구소에서 두 드래곤을 고르고, 유전자 주입 버튼을 5번 눌러 알을 만들어요.'],
+ ['첫 믹스 하기 (유전자 주입)',s=>s.cnt.mix>=1,{hour:5,lab:30},'믹스 연구소에서 두 드래곤을 고르고, 유전자 주입 버튼을 7번 눌러 알을 만들어요.'],
  ['믹스한 알 부화하기',s=>s.cnt.hatch>=5,{gnest:1,lab:30},'방금 만든 알을 부화시켜 어떤 드래곤이 나왔는지 확인해요.'],
  ['도감에 1마리 등록',s=>s.cnt.reg>=1,{coin:5,lab:40},'드래곤 상세 화면에서 도감 등록을 눌러요.'],
  ['1장 5스테이지 클리어',s=>!!s.prog['1-5'],{nest:3,lab:40},'메인 던전을 조금 더 나아가요.'],
@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291222';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291242';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1391,3 +1391,6 @@ window.fillSel=function(now){const sr=e=>STARS.indexOf(byId[e.sid].t);const L=fi
  closeModal();
  if(now){S.slots.forEach(x=>{if(!x)return;while(S.hour>0&&Date.now()<x.start+x.dur*60000){S.hour--;x.start-=20*60000}});save(true);if(readyIdx().length){go('hatch');hatchAll()}else{go('hatch');toast(n?`알 ${n}개를 넣었어요 · 모래시계가 부족해요`:'넣을 알이 없어요')}return}
  save();go('hatch');toast(n?`알 ${n}개를 둥지에 넣었어요`:(S.slots.includes(null)?'고른 등급의 알이 없어요':'빈 둥지가 없어요'))};
+
+// 유전자 주입 7번 기회 · 확률표는 그대로 (2026-11-29)
+const GZT=7;Object.assign(GP,{"1x1": [0.824508, 0.775888, 0.702147, 0.624404, 0.063408], "1x2": [0.871636, 0.772614, 0.624839, 0.478177, 0.332844], "1x3": [0.95, 0.88176, 0.729164, 0.572841, 0.411146], "1x4": [0.709205, 0.655763, 0.573609, 0.486441, 0.0515], "1x4+": [0.540778, 0.497583, 0.432103, 0.055537, 0.139474], "2x2": [0.779917, 0.75241, 0.708542, 0.659652, 0.006145], "2x3": [0.434517, 0.378736, 0.298972, 0.223597, 0.152287], "2x4": [0.418345, 0.369561, 0.297857, 0.227622, 0.076533], "2x4+": [0.465514, 0.409568, 0.328048, 0.249079, 0.111032], "3x3": [0.124367, 0.109208, 0.104612, 0.136803, 0.014515], "3x4": [0.276006, 0.250229, 0.210178, 0.101967, 0.004344], "3x4+": [0.298313, 0.270084, 0.226355, 0.145656, 0.005038], "4x4": [0.289533, 0.259036, 0.212857, 0.165939, 0.012605], "4x4+": [0.350767, 0.316899, 0.264743, 0.210423, 0.009384], "4+x4+": [0.393964, 0.358401, 0.303074, 0.244524, 0.008139], "5x5": [0.236773, 0.208111, 0.166466, 0.058677, 0.131636], "5x5+": [0.267974, 0.236186, 0.189766, 0.063793, 0.128093], "5+x5+": [0.295876, 0.261664, 0.21141, 0.065804, 0.125025], "5x6": [0.324854, 0.286139, 0.229693, 0.109615, 0.120256], "5+x6": [0.350128, 0.309216, 0.249288, 0.114156, 0.117409], "5x6+": [0.364896, 0.322725, 0.260961, 0.104233, 0.138351], "5+x6+": [0.401073, 0.354433, 0.286416, 0.12196, 0.156959], "6x6": [0.500704, 0.42902, 0.329161, 0.300507, 0.225365], "6x6+": [0.565372, 0.483053, 0.367661, 0.352872, 0.240504], "6+x6+": [0.636442, 0.546093, 0.417218, 0.375298, 0.263089], "5x6|s": [0.165369, 0.1472, 0.077447, 0.082499, 0.018145], "5+x6|s": [0.183776, 0.1644, 0.081346, 0.080873, 0.014374], "5x6+|s": [0.194729, 0.174856, 0.074611, 0.095554, 0.011884], "5+x6+|s": [0.221353, 0.199111, 0.08837, 0.109646, 0.013915], "6x6|s": [0.284512, 0.253916, 0.225398, 0.160765, 0.012743], "6x6+|s": [0.33243, 0.297814, 0.270441, 0.174445, 0.01517], "6+x6+|s": [0.390706, 0.352921, 0.294008, 0.194187, 0.019208]});
