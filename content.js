@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292309';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300024';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2177,4 +2177,100 @@ setInterval(()=>{if(!document.querySelector('.qlead')&&!document.querySelector('
 .qlfg.up{animation:gdfU .8s ease-in-out infinite}.qlfg.dn{transform:rotate(180deg);animation:gdfD .8s ease-in-out infinite}
 .qltip{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:24px;background:linear-gradient(180deg,#1f2c5cee,#121a3cee);border:2px solid #ffe066;box-shadow:0 4px 12px #000a;white-space:nowrap}
 .qltip img{width:44px;height:48px;object-fit:contain;margin-top:-10px}.qltip span{font-size:17px;font-weight:900;color:#fff}
+`;document.head.appendChild(st)})();
+
+// ===== 친구 요청 묶음 (2026-11-30): 둥지 10칸 · 알 겹치기 · 알 판매 + 알 껍질 · 일괄 놓아주기 새로 · 쿠폰 · 고친 것들 =====
+const SHELL={'1성 일반':1,'2성 고급':1,'3성 희귀':1,'4성 영웅':25,'4성 영웅+':25,'5성 전설':75,'5성 전설+':100,'6성 신화':250,'6성 신화+':300};
+const SHELL_ONE=500,SHELL_MAXCH=3,SHELL_CAP=SHELL_ONE*SHELL_MAXCH+SHELL_ONE-1;
+function shTot(){return (S.mixCh||0)*SHELL_ONE+(S.shell||0)}
+function shAdd(v){S.shell=(S.shell||0)+v;S.mixCh=S.mixCh||0;while(S.shell>=SHELL_ONE&&S.mixCh<SHELL_MAXCH){S.shell-=SHELL_ONE;S.mixCh++}}
+window.shUse=function(){if(!(S.mixCh>0)){toast(`알 껍질 ${SHELL_ONE}개를 모으면 믹스 횟수를 바로 채울 수 있어요`);return}
+ confirmBox(`믹스 횟수 즉시 회복을 쓸까요?<br><span style="font-size:15px;color:#aab3d6">모든 드래곤의 첫 부모 횟수가 바로 다 차요 (남은 회복 ${S.mixCh}개)</span>`,()=>{S.mixCh--;(S.dragons||[]).forEach(d=>{try{mixSync(d);d.mc=mixCap(d);d.mlock=false;d.mt=Date.now()}catch(e){}});save(true);toast('믹스 횟수를 모두 채웠어요!');go(SCENE==='mixpick'?'mixpick':SCENE)})};
+function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg" onclick="shUse()" title="알 껍질"><span class="shl">🥚 알 껍질</span><span class="shbar"><i style="width:${ch>=SHELL_MAXCH?100*sh/(SHELL_ONE-1):100*sh/SHELL_ONE}%"></i></span><span class="shn">${sh}/${SHELL_ONE}</span><span class="shc">${[0,1,2].map(k=>`<i class="${k<ch?'on':''}"></i>`).join('')}</span>${ch?'<b>즉시 회복</b>':''}</button>`}
+{const _mx5=SCENES.mix.html;SCENES.mix.html=function(){return _mx5.apply(this,arguments)+shGauge()}}
+// 둥지 10칸 + 알 겹치기
+{const _hh5=SCENES.hatch.html;SCENES.hatch.html=function(){while(S.slots.length<10)S.slots.push(null);
+ const all=S.eggs,inSlot=new Set(S.slots.filter(Boolean).map(x=>x.eid));const grp={};const keep=[];
+ all.forEach(e=>{if(inSlot.has(e.eid)){keep.push(e);return}const k=e.sid+'|'+(e.pers?1:0);if(!grp[k]){grp[k]={e,n:0};keep.push(e)}else if((e.dur||0)<(grp[k].e.dur||0)){keep[keep.indexOf(grp[k].e)]=e;grp[k].e=e}grp[k].n++});
+ const total=all.length-inSlot.size;S.eggs=keep;let h;try{h=_hh5.apply(this,arguments)}finally{S.eggs=all}
+ Object.values(grp).forEach(({e,n})=>{if(n>1)h=h.replace(`onclick="putEgg('${e.eid}')">`,`onclick="putEgg('${e.eid}')"><i class="eggn">×${n}</i>`)});
+ h=h.replace(/class="traytab">보관함 <b>\d+<\/b>/,`class="traytab">보관함 <b>${total}</b>`);
+ h=h.replace('<button class="btn hb1" onclick="hourAll()">','<button class="btn hb1 red" onclick="eggSellPick()">🥚 알 판매</button><button class="btn hb1" onclick="hourAll()">');
+ return h}}
+// 알 판매 (등급 골라서 한 번에)
+let ESEL=new Set();
+window.eggSellPick=function(){const st=fillStore().filter(e=>SHELL[byId[e.sid].t]);if(!st.length){toast('팔 수 있는 알이 없어요 (7성 알은 팔 수 없어요)');return}
+ const cnt={};st.forEach(e=>{const t=byId[e.sid].t;cnt[t]=(cnt[t]||0)+1});const tiers=STARS.filter(t=>SHELL[t]).reverse();ESEL=new Set([...ESEL].filter(t=>cnt[t]));
+ closeModal();const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.85)';m.onclick=e=>{if(e.target===m)m.remove()};
+ const draw=()=>{const L=st.filter(e=>ESEL.has(byId[e.sid].t));const sum=L.reduce((a,e)=>a+SHELL[byId[e.sid].t],0);const room=SHELL_CAP-shTot();
+  m.innerHTML=`<div class="glass pop" style="width:800px;padding:20px 24px;text-align:center"><div style="font-size:26px;font-weight:900;color:#ffe28a">🥚 어떤 알을 팔까요?</div><div style="color:#cfd6ff;font-size:16px;margin:4px 0 14px">팔면 <b style="color:#ffe28a">알 껍질</b>이 쌓여요 · ${SHELL_ONE}개마다 믹스 횟수 즉시 회복 1개 (최대 ${SHELL_MAXCH}개) · 7성 알은 못 팔아요</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${tiers.map(t=>{const z=!cnt[t],on=!z&&ESEL.has(t);return `<button class="fsel" ${z?'disabled':''} data-t="${t}" style="width:140px;padding:8px 6px;border-radius:16px;font-size:18px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;border:3px solid ${on?'#fff':'#fff3'};background:${on?`linear-gradient(180deg,${SC[t]},color-mix(in srgb,${SC[t]} 55%,#000))`:'#ffffff10'};opacity:${z?.3:on?1:.6}">${on?'✔ ':''}${SN[t]} ${STL[t]||''}<br><span style="font-size:14px">${cnt[t]||0}개 · 껍질 ${SHELL[t]}</span></button>`}).join('')}</div>
+  <div style="margin:14px auto 4px;display:flex;justify-content:center">${shGauge()}</div>
+  <div style="color:#fff;font-size:17px;margin:8px 0 12px">고른 알 <b style="color:#ffe28a">${fmt(L.length)}개</b> · 얻는 껍질 <b style="color:#7df5d6">+${fmt(Math.min(sum,Math.max(0,room)))}</b>${sum>room?` <span style="color:#ff8787">(껍질이 가득 차서 일부만 팔려요)</span>`:''}</div>
+  <div style="display:flex;gap:12px;justify-content:center"><button class="btn gray" onclick="closeModal()">닫기</button><button class="btn red" ${L.length&&room>0?'':'disabled'} data-go="1">판매하기</button></div></div>`;
+  m.querySelectorAll('.fsel').forEach(b=>b.onclick=()=>{const t=b.dataset.t;ESEL.has(t)?ESEL.delete(t):ESEL.add(t);draw()});
+  const g=m.querySelector('[data-go]');if(g)g.onclick=()=>{const hi=[...ESEL].filter(t=>cnt[t]).sort((a,b)=>STARS.indexOf(b)-STARS.indexOf(a))[0];
+   const go2=()=>eggSell(L);if(hi&&STARS.indexOf(hi)>=3)confirmBox(`<b style="color:${SC[hi]}">${SN[hi]} ${STL[hi]}</b> 알이 포함되어 있어요.<br>정말 판매하시겠습니까?`,go2);else go2()}};
+ draw();$('#game').appendChild(m)};
+function eggSell(L){const sr=e=>STARS.indexOf(byId[e.sid].t);L=L.slice().sort((a,b)=>sr(a)-sr(b));let n=0,got=0;const ids=new Set();
+ for(const e of L){const v=SHELL[byId[e.sid].t];if(shTot()+v>SHELL_CAP)break;shAdd(v);got+=v;n++;ids.add(e.eid)}
+ if(!n){toast('알 껍질이 가득 찼어요 · 믹스 즉시 회복을 먼저 써 주세요');return}
+ S.eggs=S.eggs.filter(e=>!ids.has(e.eid));save(true);closeModal();toast(`알 ${fmt(n)}개를 팔고 껍질 ${fmt(got)}개 얻었어요${n<L.length?' · 껍질이 가득 차서 나머지는 남겨 뒀어요':''}`);go('hatch',null,true)}
+// 일괄 놓아주기: 등급·속성 골라 체크 → 목록에서 하나씩 풀기 → 놓아주기
+let BK={t:new Set(),a:new Set(),off:new Set()};
+const ATTRS=['불','물','풀','바람','바위','전기','빛','어둠'];
+function bkPool(){return S.dragons.filter(d=>!d.lock&&!S.party.includes(d.uid)&&!(S.dex[d.sid]&&S.dex[d.sid].uid===d.uid))}
+function bkHit(){return bkPool().filter(d=>{const sp=byId[d.sid];return BK.t.has(sp.t)&&(!BK.a.size||BK.a.has(sp.a))})}
+window.openBulk=function(){if(S.lab.lv<8){lockMsg('일괄 놓아주기는 연구소장 Lv.8에 열려요');return}closeModal();const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.88)';m.onclick=e=>{if(e.target===m)m.remove()};
+ const draw=()=>{const pool=bkPool();const cnt={};pool.forEach(d=>{const t=byId[d.sid].t;cnt[t]=(cnt[t]||0)+1});const H=bkHit();const sel=H.filter(d=>!BK.off.has(d.uid));
+  const gold=sel.reduce((a,d)=>a+relGold(byId[d.sid].t),0);const sr=d=>STARS.indexOf(byId[d.sid].t);H.sort((a,b)=>sr(b)-sr(a)||(b.lv||1)-(a.lv||1));
+  m.innerHTML=`<div class="glass pop bk4"><div class="bkh"><b>일괄 놓아주기</b><span>파티·잠금·도감 대표는 빠져요</span><button class="btn gray xbtn" onclick="closeModal()">닫기</button></div>
+  <div class="bkr"><em>등급</em>${STARS.slice().reverse().map(t=>`<button class="bkc ${BK.t.has(t)?'on':''}" ${cnt[t]?'':'disabled'} data-t="${t}" style="--c:${SC[t]}">${SN[t]} ${STL[t]}<small>${cnt[t]||0}</small></button>`).join('')}</div>
+  <div class="bkr"><em>속성</em>${ATTRS.map(a=>`<button class="bkc ${BK.a.has(a)?'on':''}" data-a="${a}" style="--c:${AC[a]||'#888'}">${ai(a,18)}${a}</button>`).join('')}<small style="color:#aab3d6;margin-left:6px">안 고르면 모든 속성</small></div>
+  <div class="bkl scroll">${H.map(d=>{const sp=byId[d.sid],off=BK.off.has(d.uid);return `<button class="bki ${off?'off':''}" data-u="${d.uid}" style="--c:${SC[sp.t]}"><i class="bkck">${off?'':'✔'}</i><img src="${imgT(sp.id)}"><b>${esc(sp.n)}</b><span>${SN[sp.t]} · Lv.${d.lv}</span></button>`}).join('')||'<div style="grid-column:1/-1;text-align:center;color:#aab3d6;padding:30px">위에서 등급을 골라 주세요 · 해당하는 드래곤이 모두 체크돼요</div>'}</div>
+  <div class="bkf"><span>체크 <b>${sel.length}</b>마리 · 골드 <b>+${fmt(gold)}</b>${sel.some(d=>STARS.indexOf(byId[d.sid].t)>=3)?' · 각성의 정수도 받아요':''}</span><button class="btn gray" data-clr="1">체크 모두 다시</button><button class="btn red" ${sel.length?'':'disabled'} data-go="1">${sel.length}마리 놓아주기</button></div></div>`;
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;BK.t.has(t)?BK.t.delete(t):BK.t.add(t);draw()});
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;BK.a.has(a)?BK.a.delete(a):BK.a.add(a);draw()});
+  m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;BK.off.has(u)?BK.off.delete(u):BK.off.add(u);draw()});
+  const c=m.querySelector('[data-clr]');if(c)c.onclick=()=>{BK.off.clear();draw()};
+  const g=m.querySelector('[data-go]');if(g)g.onclick=()=>{const hi=sel.map(d=>byId[d.sid].t).sort((a,b)=>STARS.indexOf(b)-STARS.indexOf(a))[0];const doit=()=>{let gg=0;sel.forEach(d=>{gg+=relGold(byId[d.sid].t);essGive(d)});const ids=new Set(sel.map(d=>d.uid));S.dragons=S.dragons.filter(d=>!ids.has(d.uid));S.gold+=gg;BK.off.clear();save(true);closeModal();toast(`${sel.length}마리 놓아주고 골드 ${fmt(gg)} 받았어요`);go('list')};
+   if(hi&&STARS.indexOf(hi)>=3)confirmBox(`<b style="color:${SC[hi]}">${SN[hi]} ${STL[hi]}</b> 드래곤이 포함되어 있어요.<br>정말 놓아주시겠습니까? 되돌릴 수 없어요.`,doit);else confirmBox(`${sel.length}마리를 놓아줄까요? 되돌릴 수 없어요.`,doit)}};
+ draw();$('#game').appendChild(m)};
+// 쿠폰: 빛·어둠 3성 랜덤 알 10개
+COUPONS['LIGHTDARK10']={name:'빛·어둠 3성 랜덤 알 10개',give:()=>{const P=DR.filter(d=>d.t==='3성 희귀'&&(d.a==='빛'||d.a==='어둠'));for(let k=0;k<10;k++){const sp=P[Math.floor(Math.random()*P.length)];S.eggs.push(makeEgg(sp.id))}return '빛·어둠 3성 랜덤 알 10개'}};
+// 도감 임무: 예전에 등록한 기록도 인정
+try{const q=QUESTS.find(q=>q[0]==='도감에 1마리 등록');if(q)q[1]=s=>s.cnt.reg>=1||Object.keys(s.dex||{}).length>0}catch(e){}
+// 스킬 아이콘 누르면 가운데 큰 창으로
+window.skTip=function(sid,i){skPop(sid,i)};
+// 던전 입구: 시련 던전 옆에 레이드 카드 (따로 떠 있던 버튼 대신)
+{const _dg5=SCENES.dungeon.html;SCENES.dungeon.html=function(){let h=_dg5.apply(this,arguments);const m=h.match(/<button class="raidbtn[^"]*"[^>]*onclick="([^"]*)"[\s\S]*?<\/button>|<button class="raidbtn[^"]*" onclick="([^"]*)"[\s\S]*?<\/button>/);if(!m)return h;const oc=m[1]||m[2];const open=S.lab.lv>=30;
+ h=h.replace(m[0],'').replace('grid-row:1;grid-column:2/4','grid-row:1;grid-column:2');
+ const card=`<button onclick="${oc}" class="dgc sq ${open?'':'locked'}" style="grid-row:1;grid-column:3"><div class="dgart"><img class="dgbg" src="img/moon_card.webp"></div><div class="dgshade"></div><div class="dgtxt"><div class="dgtl"><b>레이드</b>${open?'':'<span class="dglock">🔒 Lv.30 개방</span>'}</div><span>아주 센 보스 흑월거신 · 매주 순위</span></div></button>`;
+ return h.replace(/(grid-template-rows:1fr 1fr;gap:18px">)/,'$1'+card)}}
+// 지도 안내: 위치가 어긋나는 지역 표시는 짚지 않고 말로만
+GDS.map=[{t:'지역 고르기',x:'지도에서 <b>불이 켜진 지역</b>이 지금 갈 수 있는 곳이에요. 눌러서 스테이지를 골라요.<br>레벨이 오르면 다음 지역이 열려요.'},{q:'.dfb',t:'난이도',x:'처음엔 <b>이지</b>로 가요. 어려울수록 보상이 커지고, 레벨이 오르면 열려요.'}];
+(function(){const st=document.createElement('style');st.textContent=`
+.btn.back,.btn.gray.back,.btn.xbtn,.btn.gray.xbtn{border-image-source:none !important}
+.btn.back{background:url(${UIP.x_back}) center/contain no-repeat !important}
+.tab{border-image:none !important;border:0 !important;background:url(img/ui4/tab1.webp) center/100% 100% no-repeat !important;display:inline-flex;align-items:center;justify-content:center;padding:6px 20px !important;min-height:42px;font-weight:900;line-height:1}
+.tab.on{background-image:url(img/ui4/tab0.webp) !important}
+.dgc.big .dgshade{background:linear-gradient(0deg,#000d 0%,#000a 30%,#0004 55%,transparent 75%) !important}
+.shg{position:absolute;right:16px;bottom:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;background:#0b1230e6;border:2px solid #ffe28a66;font-family:inherit;color:#fff;cursor:pointer}
+.modal .shg{position:relative;right:auto;bottom:auto}
+.shg .shl{font-size:14px;font-weight:900;color:#ffe28a;white-space:nowrap}.shg .shbar{width:90px;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.shg .shbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe28a,#f59f00)}
+.shg .shn{font-size:12px;color:#cfd6ff;min-width:58px}.shg .shc{display:flex;gap:3px}.shg .shc i{width:12px;height:12px;border-radius:50%;background:#ffffff22;box-shadow:inset 0 0 0 1.5px #ffe28a55}.shg .shc i.on{background:#7df5d6;box-shadow:0 0 6px #7df5d6}
+.shg b{font-size:13px;color:#2a1a00;background:linear-gradient(180deg,#7df5d6,#20c997);padding:2px 8px;border-radius:8px;animation:gmPulse 1s ease-in-out infinite}
+.eggn{position:absolute;right:6px;top:4px;z-index:3;font-style:normal;font-size:16px;font-weight:900;color:#fff;background:#000a;padding:0 7px;border-radius:9px;-webkit-text-stroke:0}
+.etile{position:relative}
+.bk4{width:1100px;max-width:96%;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.bkh{display:flex;align-items:center;gap:12px}.bkh b{font-size:26px;color:#ffe28a}.bkh span{color:#aab3d6;font-size:15px}.bkh .xbtn{margin-left:auto}
+.bkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkr em{font-style:normal;font-weight:900;color:#cfd6ff;width:44px}
+.bkc{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:12px;border:2px solid #ffffff33;background:#ffffff10;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.bkc small{font-size:12px;color:#aab3d6;margin-left:2px}.bkc.on{background:color-mix(in srgb,var(--c) 70%,#000);border-color:#fff}.bkc:disabled{opacity:.3}
+.bkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:4px}
+.bki{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:12px;border:2px solid var(--c);background:#0b1230;color:#fff;font-family:inherit;cursor:pointer}
+.bki img{width:90px;height:70px;object-fit:contain}.bki b{font-size:15px}.bki span{font-size:12px;color:#aab3d6}
+.bki .bkck{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:6px;background:#20c997;color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}
+.bki.off{opacity:.4;border-color:#ffffff33}.bki.off .bkck{background:#0008;box-shadow:inset 0 0 0 2px #fff6}
+.bkf{display:flex;align-items:center;gap:10px}.bkf span{flex:1;font-size:17px}.bkf b{color:#ffe28a}
 `;document.head.appendChild(st)})();
