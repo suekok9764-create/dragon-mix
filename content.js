@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291700';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291710';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1521,7 +1521,7 @@ Object.assign(MIX56,{"5x5": [95, 4.89, 0.1, 0.01, 0], "5x5+": [92.28, 7.5, 0.2, 
 // 5~7성 믹스: 5성+·6성·7성 극한 하향 (5)
 Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 0], "5+x5+": [96.89, 3, 0.11, 0, 0], "5x6": [96.8, 3, 0.18, 0.02, 0.001], "5+x6": [95.75, 4, 0.22, 0.03, 0.001], "5x6+": [94.7, 5, 0.26, 0.04, 0.001], "5+x6+": [93.6, 6, 0.35, 0.05, 0.002], "6x6": [85, 10, 4.5, 0.5, 0.005], "6x6+": [80, 12, 7, 1, 0.01], "6+x6+": [73, 15, 10, 2, 0.02]});Object.assign(GP,{"5x5": [0.19207073, 0.16833408, 0.1339762, 0.1010151, 0.06875066], "5x5+": [0.23156697, 0.20351538, 0.16264633, 0.12313098, 0.05313843], "5+x5+": [0.25894456, 0.22806168, 0.18285469, 0.13888625, 0.04744082], "5x6": [0.12870602, 0.11234354, 0.08890974, 0.0565124, 0.15851972], "5x6|s": [0.04470307, 0.03925631, 0.03698656, 0.10620855, 0.07662724], "5+x6": [0.14394852, 0.1252199, 0.09863685, 0.05218667, 0.19070609], "5+x6|s": [0.05213608, 0.04576681, 0.03436403, 0.12657334, 0.05100356], "5x6+": [0.15735381, 0.13644092, 0.10700849, 0.04941663, 0.21178427], "5x6+|s": [0.05884871, 0.05165179, 0.03271314, 0.14017361, 0.03813116], "5+x6+": [0.169082, 0.14687821, 0.11548307, 0.05400787, 0.19542654], "5+x6+|s": [0.06538062, 0.05732219, 0.03600424, 0.1316103, 0.06048043], "6x6": [0.18138511, 0.19348738, 0.23286949, 0.32112463, 0.13370111], "6x6|s": [0.08718747, 0.11539905, 0.21986607, 0.08899026, 0.0145175], "6x6+": [0.19488964, 0.21963228, 0.28102164, 0.39104542, 0.160835], "6x6+|s": [0.09879993, 0.14588769, 0.27151613, 0.10840524, 0.01403726], "6+x6+": [0.22536907, 0.25413912, 0.31948539, 0.42870908, 0.20901581], "6+x6+|s": [0.12077363, 0.17633371, 0.30224972, 0.1428301, 0.01353332]});
 (function(){const st=document.createElement('style');st.textContent=`
-#game .btn[style*="flex:"]{padding-left:6px !important;padding-right:6px !important;font-size:17px !important;min-height:46px}
+#game .btn[style*="flex:"]:not([style*="flex:none"]){padding-left:6px !important;padding-right:6px !important;font-size:17px !important;min-height:46px}
 .dskl .skic,.dskl>*{filter:drop-shadow(0 2px 4px #000c)}
 .dpers{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 12px;border-radius:16px;background:var(--pb);border:2px solid #fff9;box-shadow:0 0 14px #0008,inset 0 1px 0 #fff6;overflow:hidden}
 .dpers small{font-size:13px;font-weight:900;color:#fffc;background:#0005;padding:1px 7px;border-radius:8px}
@@ -1764,7 +1764,7 @@ window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;w
 .mps{font-size:13px;font-weight:900;color:#fff;-webkit-text-stroke:.5px #000;paint-order:stroke fill;padding:1px 8px;border-radius:9px;background:var(--pb);border:1.5px solid #fff9}
 .mps.pt-유일{box-shadow:0 0 10px #ffd43b}.mps.pt-삼중{box-shadow:0 0 8px #b197fc}
 /* 상세 아래 버튼 줄 넘침 방지 */
-#game .btn[style*="flex:"]{min-width:0 !important;font-size:15px !important;padding-left:3px !important;padding-right:3px !important;overflow:hidden;text-overflow:ellipsis}
+#game .btn[style*="flex:"]:not([style*="flex:none"]){min-width:0 !important;font-size:15px !important;padding-left:3px !important;padding-right:3px !important;overflow:hidden;text-overflow:ellipsis}
 `;document.head.appendChild(st)})();
 
 // 쿠폰 (테스트용 선물)
@@ -1806,4 +1806,17 @@ window.mixTable=function(){const nm=t=>`${SN[t]} ${SL(t)}`;const pc=v=>v?(v>=1?+
 .mtb td.top{box-shadow:inset 0 0 0 2px var(--c)}
 .mtb td.mk{background:#ffffff10;font-weight:900;color:#ffe28a;font-size:17px;white-space:nowrap}
 .mtb tr:hover td{filter:brightness(1.15)}
+`;document.head.appendChild(st)})();
+
+// 전투 준비 중: 그림이 다 뜬 뒤에 전투 시작
+{const _rbQ=runBattle;runBattle=function(){if(!B||B._ready||B.t>0)return _rbQ();B._ready=true;const g=document.getElementById('game');const o=document.createElement('div');o.className='bprep';o.innerHTML='<div class="bpin"><div class="bpsp"></div><b>⚔ 전투 준비 중…</b></div>';g.appendChild(o);
+ const imgs=[...g.querySelectorAll('.scene img')].filter(i=>!i.complete);const t0=performance.now();const minMs=S.auto?400:900;
+ const wait=Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,3000))]);
+ wait.then(()=>{const left=Math.max(0,minMs-(performance.now()-t0));setTimeout(()=>{if(!B||SCENE!=='battle'){o.remove();return}o.querySelector('b').textContent='⚔ 전투 시작!';o.classList.add('go');setTimeout(()=>{o.remove();if(B&&SCENE==='battle'&&!B.over)_rbQ()},S.auto?350:600)},left)})}}
+(function(){const st=document.createElement('style');st.textContent=`
+.bprep{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#0b1230aa,#000c 75%);pointer-events:all}
+.bpin{display:flex;flex-direction:column;align-items:center;gap:14px}.bpin b{font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
+.bpsp{width:64px;height:64px;border-radius:50%;border:6px solid #ffffff33;border-top-color:#ffd43b;animation:gzRot .8s linear infinite}
+.bprep.go{background:transparent;animation:gzbOut .6s ease-in forwards}.bprep.go .bpsp{display:none}.bprep.go b{font-size:64px;color:#ffd43b;animation:gzbZoom2 .4s cubic-bezier(.2,1.6,.4,1)}
+.tbadge{display:inline-block;width:84px;text-align:center;font-size:13px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;padding:2px 0;border-radius:10px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));border:1.5px solid #fff8;flex:none}
 `;document.head.appendChild(st)})();
