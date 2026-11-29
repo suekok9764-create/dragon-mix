@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291540';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291543';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1404,7 +1404,9 @@ window.gzFx=function(m,b,ok,l,sm){const eg=b.querySelector('.gegg');const col=ok
   sp.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-20}px;--c:${col};--s:${(sm?5:8)+Math.random()*(sm?4:8)}px;animation-delay:${Math.random()*.06}s`;eg.appendChild(sp);setTimeout(()=>sp.remove(),900)}
  const ring=document.createElement('i');ring.className='gzring';ring.style.setProperty('--c',col);eg.appendChild(ring);setTimeout(()=>ring.remove(),700);
  const ei=b.querySelector('.geimg');if(ei){ei.classList.remove('gok','gno');void ei.offsetWidth;ei.classList.add(ok?'gok':'gno')}
- const pop=b.querySelector('.gzpop');if(pop&&ok)pop.textContent=l>=5?'완성!!':l>=4?'대성공!':'성공!';
+ const pop=b.querySelector('.gzpop');if(pop){pop.textContent=ok?(l>=5?'완성!!':l>=4?'대성공!':'성공!'):'실패…';pop.className='gzpop';void pop.offsetWidth;pop.className='gzpop '+(ok?'ok':'no')}
+ if(!sm){const n=m.querySelectorAll('.gztries i.used').length,T=m.querySelectorAll('.gztries i').length;let bn=m.querySelector('.gzban');if(!bn){bn=document.createElement('div');bn.className='gzban';m.appendChild(bn)}
+  bn.innerHTML=`<small>${n}/${T}번째 주입</small><b>${ok?(l>=5?'완성!!':l>=4?'대성공!':'성공!'):'실패…'}</b>`;bn.className='gzban';void bn.offsetWidth;bn.className='gzban '+(ok?'ok':'no')+(ok&&l>=4?' big':'')}
  b.style.setProperty('--lvc',col);b.dataset.lv=l;
  try{if(navigator.vibrate)navigator.vibrate(ok?(l>=4?[30,40,60]:25):[60])}catch(e){}};
 // 자질 도장 화려하게
@@ -1566,4 +1568,25 @@ Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 
 .gzm .gbox.tense{filter:none !important;box-shadow:0 0 18px var(--lvc,#ff922b);border-radius:18px}
 .gzbe{filter:drop-shadow(0 0 30px var(--c)) !important}
 .dpers::after{animation-duration:3.5s}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+@keyframes gzpop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.25)}70%{opacity:1;transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-16px) scale(.95)}}
+.gzpop.ok,.gzpop.no{animation:gzpop .9s ease-out forwards !important}
+.gzban{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;text-align:center;opacity:0;white-space:nowrap}
+.gzban small{display:block;font-size:20px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill}
+.gzban b{display:block;font-size:64px;font-weight:900;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;line-height:1.05}
+.gzban.ok b{color:#8ce99a;text-shadow:0 0 20px #69db7c}.gzban.no b{color:#ff8787;text-shadow:0 0 20px #ff4d4d}
+.gzban.big b{font-size:80px;color:#ffd43b;text-shadow:0 0 26px #ff922b}
+.gzban.ok,.gzban.no{animation:gzbanA .85s ease-out forwards}
+@keyframes gzbanA{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.gzban.no{animation:gzbanN .8s ease-out forwards}
+@keyframes gzbanN{0%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1) translateX(-8px)}25%{transform:translate(-50%,-50%) translateX(8px)}35%{transform:translate(-50%,-50%) translateX(-5px)}45%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-40%)}}
+.gzbig{display:block !important}
+.gwrap:not(.multi) .gzpop{display:none !important}
+.gzbin{position:absolute !important;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;animation:none !important}
+.gzbin>*{animation-fill-mode:both}
+.gzbe{display:flex !important;justify-content:center;width:100%}
+.gzbt,.gzbs{width:100%;text-align:center}
+.gzbig .gzbin .gzbe{animation:gzbZoom2 .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gzbZoom2{0%{transform:scale(.2)}100%{transform:scale(1)}}
 `;document.head.appendChild(st)})();
