@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291821';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291849';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1838,3 +1838,10 @@ window.moveLink=async function(){try{save(true)}catch(e){}const code=await dmxPa
  (document.getElementById('game')||document.body).appendChild(m);const ta=m.querySelector('#mvta');
  m.querySelector('#mvcp').onclick=async()=>{ta.focus();ta.select();ta.setSelectionRange(0,link.length);let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}m.querySelector('#mvmsg').textContent=ok?'복사됐어요! 옮길 브라우저 주소창에 붙여 넣으세요':'자동 복사가 막혔어요 · 위 칸을 길게 눌러 전체 선택 → 복사해 주세요'}};
 window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g&&ONGH)g.insertAdjacentHTML('beforeend',`<button class="btn gold" style="width:100%;margin-top:10px" onclick="moveLink()">📲 다른 브라우저로 기록 옮기기</button>`)}});
+
+// 아이폰 홈 화면 앱: 화면 전체 기준으로 가운데 맞추기 (한쪽 여백 생기던 것)
+(function(){const sa=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);if(!sa())return;
+ const fit2=()=>{let W=screen.width,H=screen.height;const land=innerWidth>innerHeight;if(land){const a=Math.max(W,H),b=Math.min(W,H);W=a;H=b}else{const a=Math.min(W,H),b=Math.max(W,H);W=a;H=b}
+  const w=document.getElementById('wrap');if(w)w.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center`;
+  const port=H>W*1.1;const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;const g=document.getElementById('game');if(g)g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
+ fit2();addEventListener('resize',()=>{fit2();setTimeout(fit2,300)});addEventListener('orientationchange',()=>setTimeout(fit2,400));setTimeout(fit2,800)})();
