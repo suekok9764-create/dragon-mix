@@ -1344,3 +1344,17 @@ cardStar=function(sp){const c=SC[sp.t];return `<div class="fstar fst2" style="--
 .fstar.fst2{left:6px;top:6px;gap:3px;padding:2px 9px 2px 3px;border-radius:14px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 2px #000a,0 2px 6px #000a;text-shadow:none;z-index:3}
 .fst2 .fsn{font-size:26px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;letter-spacing:-.5px}
 .fst2 .fsl{font-size:18px;font-weight:900;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill}`;document.head.appendChild(st)})();
+
+// 부모 고르기: 남은 횟수순 정렬 · 선택 표시 · 자리 바꾸기
+SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.a:MIXP.b,other=isA?MIXP.b:MIXP.a;
+ const sr=d=>STARS.indexOf(byId[d.sid].t);
+ const L=[...S.dragons].filter(d=>byId[d.sid].t!=='7성 태초').sort((x,y)=>{if(isA){const lx=mixLeft(x)>0?1:0,ly=mixLeft(y)>0?1:0;if(lx!==ly)return ly-lx}return sr(y)-sr(x)||(y.lv||1)-(x.lv||1)});
+ const tag=(txt,bg,col)=>`<div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:7;padding:3px 14px;border-radius:14px;font-size:19px;font-weight:900;color:${col||'#2a1a00'};background:${bg};border:2px solid #fff;box-shadow:0 2px 8px #000a;white-space:nowrap;pointer-events:none">${txt}</div>`;
+ const ring=c=>`<div style="position:absolute;inset:-4px;border-radius:20px;border:4px solid ${c};box-shadow:0 0 18px ${c};z-index:6;pointer-events:none"></div>`;
+ const cards=L.map(d=>{const l=mixLeft(d);let on=`MIXP.${MIXP.pickFor}='${d.uid}';go('mix')`,add='',dim=false;
+  if(d.uid===other){on='mixSwap()';add=ring('#4dd4ff')+tag(isA?'두 번째 부모 ⇄':'첫 부모 ⇄','#4dd4ff')}
+  else if(d.uid===mine){add=ring('#ffd43b')+tag(isA?'✔ 첫 부모':'✔ 두 번째 부모','#ffd43b')}
+  if(isA){dim=!l;add+=`<div style="position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:7;padding:4px 16px;border-radius:14px;font-size:21px;font-weight:900;color:#fff;-webkit-text-stroke:.5px #000;background:${l?'#2b8a3e':'#868e96'};border:2px solid #fff8;box-shadow:0 2px 6px #0008;white-space:nowrap;pointer-events:none">${l?`남은 횟수 ${l}/${mixCap(d)}`:'횟수 다 씀'}</div>`}
+  let h=dcard(d,on);return h.replace(/(<div class="dcard[^>]*>)/,m0=>(dim?m0.replace('style="','style="opacity:.5;'):m0)+add)}).join('');
+ return sceneBg(`<div style="position:absolute;inset:0;background:#0a1430"></div><button class="btn gray back" onclick="go('mix')">←</button><div class="title out">${isA?'첫 부모':'두 번째 부모'} 고르기</div>
+ <div class="scroll" style="position:absolute;left:10px;right:10px;top:84px;bottom:0;padding:18px 0 30px"><div class="grid5" style="row-gap:34px">${cards}</div></div>`,BG2.mix)};
