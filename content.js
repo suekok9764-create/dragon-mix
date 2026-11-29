@@ -1253,7 +1253,7 @@ SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.l
 <div class="htop"><span class="hchip"><img src="${UI('nestc')}">둥지 <b>${used}/${S.slots.length}</b></span><span class="hchip"><img src="${UI('hour')}">모래시계 <b>${fmt(S.hour)}</b></span></div>
 <div class="pods ${many?'many':''}">${pods}</div>
 <div class="tray"><div class="traytab">보관함 <b>${store.length}</b></div><div class="hstore">${tiles||'<div class="trayempty">보관 중인 알이 없어요 · 믹스 연구소에서 알을 만들어 보자!</div>'}</div></div>
-<div class="hacts"><button class="btn hb1" onclick="fillAll()"><img src="${UI('egg0')}">모두 넣기</button><button class="btn hb1" onclick="hourAll()"><img src="${UI('hour')}">모래시계 일괄</button><button class="btn gold hb2 ${rd?'on':''}" onclick="hatchAll()">일괄 부화${rd?` <em>${rd}</em>`:''}</button></div>`};
+<div class="hacts"><button class="btn hb1" onclick="fillPick()"><img src="${UI('egg0')}">골라 넣기</button><button class="btn hb1" onclick="hourAll()"><img src="${UI('hour')}">모래시계 일괄</button><button class="btn gold hb2 ${rd?'on':''}" onclick="hatchAll()">일괄 부화${rd?` <em>${rd}</em>`:''}</button></div>`};
 (function(){const st=document.createElement('style');st.textContent=`
 .hsub{position:absolute;left:76px;top:46px;font-size:14px;color:#e7ebff}
 .htop{position:absolute;right:18px;top:14px;display:flex;gap:10px}
@@ -1364,7 +1364,30 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291213';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291219';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+
+// 부화소 · 별 등급 골라서 넣기 / 바로 부화
+let FSEL=null;
+function fillStore(){return S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid))}
+window.fillPick=function(){const st=fillStore();if(!st.length){toast('보관함에 알이 없어요');return}
+ const cnt={};st.forEach(e=>{const t=byId[e.sid].t;cnt[t]=(cnt[t]||0)+1});const tiers=STARS.filter(t=>cnt[t]).reverse();
+ if(!FSEL||!tiers.some(t=>FSEL.has(t)))FSEL=new Set(tiers);
+ closeModal();const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.85)';m.onclick=e=>{if(e.target===m)m.remove()};
+ const draw=()=>{const n=st.filter(e=>FSEL.has(byId[e.sid].t)).length,free=S.slots.filter(x=>!x).length;
+  m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px 24px;text-align:center"><div style="font-size:26px;font-weight:900;color:#ffe28a">🥚 어떤 알을 넣을까요?</div><div style="color:#cfd6ff;font-size:16px;margin:4px 0 16px">여러 개 골라도 돼요 · 높은 등급부터 들어가요</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${tiers.map(t=>{const on=FSEL.has(t);return `<button class="fsel" data-t="${t}" style="--c:${SC[t]};padding:10px 16px;border-radius:16px;font-size:20px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;border:3px solid ${on?'#fff':'#fff3'};background:${on?`linear-gradient(180deg,${SC[t]},color-mix(in srgb,${SC[t]} 55%,#000))`:'#ffffff10'};opacity:${on?1:.55};cursor:pointer">${on?'✔ ':''}${SN[t]} ${STL[t]||''} <span style="font-size:16px">${cnt[t]}개</span></button>`}).join('')}</div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="btn gray" style="font-size:15px;padding:6px 14px" data-all="1">전체 선택</button><button class="btn gray" style="font-size:15px;padding:6px 14px" data-all="0">전체 해제</button></div>
+  <div style="color:#fff;font-size:17px;margin:16px 0 12px">고른 알 <b style="color:#ffe28a">${n}개</b> · 빈 둥지 <b style="color:#7df5d6">${free}칸</b></div>
+  <div style="display:flex;gap:12px;justify-content:center"><button class="btn gray" onclick="closeModal()">닫기</button><button class="btn" ${n&&free?'':'disabled'} data-go="0">둥지에 넣기</button><button class="btn gold" ${n&&(free||readyIdx().length)?'':'disabled'} data-go="1">넣고 바로 부화</button></div></div>`;
+  m.querySelectorAll('.fsel').forEach(b=>b.onclick=()=>{const t=b.dataset.t;FSEL.has(t)?FSEL.delete(t):FSEL.add(t);draw()});
+  m.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{FSEL=b.dataset.all==='1'?new Set(tiers):new Set();draw()});
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>fillSel(b.dataset.go==='1'))};
+ draw();$('#game').appendChild(m)};
+window.fillSel=function(now){const sr=e=>STARS.indexOf(byId[e.sid].t);const L=fillStore().filter(e=>FSEL.has(byId[e.sid].t)).sort((a,b)=>sr(b)-sr(a)||a.dur-b.dur);let n=0;
+ for(const e of L){const i=S.slots.indexOf(null);if(i<0)break;S.slots[i]={eid:e.eid,start:Date.now(),dur:e.dur};n++}
+ closeModal();
+ if(now){S.slots.forEach(x=>{if(!x)return;while(S.hour>0&&Date.now()<x.start+x.dur*60000){S.hour--;x.start-=20*60000}});save(true);if(readyIdx().length){go('hatch');hatchAll()}else{go('hatch');toast(n?`알 ${n}개를 넣었어요 · 모래시계가 부족해요`:'넣을 알이 없어요')}return}
+ save();go('hatch');toast(n?`알 ${n}개를 둥지에 넣었어요`:(S.slots.includes(null)?'고른 등급의 알이 없어요':'빈 둥지가 없어요'))};
