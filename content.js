@@ -499,9 +499,9 @@ function mixPanel(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const tabs=[['pro
 <table class="mxt" style="width:100%;border-collapse:collapse;text-align:center;font-size:13px;margin-top:4px"><tr style="color:#ffe28a"><td style="text-align:left">능력치</td><td>첫 부모</td><td>두 번째</td><td>알 최소</td><td>가장 많이</td><td>A 이상</td></tr>${ST.map((n,i)=>{const [g,p]=top(P.per[i]);return `<tr style="height:19px;border-top:1px solid #ffffff12"><td style="text-align:left;color:${STC[n]}">${n}</td><td>${gr(statGrade(A.r[i]),20)}</td><td>${gr(statGrade(Bd.r[i]),20)}</td><td>${gr(G[P.floor[i]],20)}${MIXOPT.reag.includes(i)?'🧪':''}</td><td>${gr(g,20)} ${p.toFixed(0)}%</td><td style="color:${aUp(P.per[i])>=30?'#ffd43b':'#e7ebff'}">${aUp(P.per[i]).toFixed(0)}%</td></tr>`}).join('')}</table>`}
  else if(MIXTAB==='sp'){const L=[];info.row.forEach((p,i)=>{if(!p)return;const st=info.stars[i];Object.entries(info.attr).forEach(([a,q])=>{if(q<=0)return;let P=DR.filter(d=>d.t===st&&d.a===a);if(!P.length)return;P.forEach(sp=>L.push([sp,p*q/100/P.length]))})});L.sort((x,y)=>y[1]-x[1]);
   body=`<div class="spgrid">${L.slice(0,40).map(([sp,p])=>{const own=!!S.dex[sp.id];return `<div class="spc" style="--t:${SC[sp.t]}" title="${esc(sp.n)}"><div class="spf" style="background-image:url(${faceImg(sp.id)});${own?'':'filter:brightness(0) opacity(.75)'}"></div><b>${p>=1?p.toFixed(1):p.toFixed(2)}%</b><span>${own?esc(sp.n):'???'}</span></div>`}).join('')}</div><div style="font-size:12px;color:#aab3d6;margin-top:4px">도감에 등록한 종만 이름과 색이 보여요 · 높은 확률 순 ${Math.min(40,L.length)}종</div>`}
- else body=`<div style="display:flex;gap:6px">${info.row.map((p,i)=>{const T=info.stars[i];return p?`<div style="flex:${Math.max(p,12)};border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,${SC[T]}55,${SC[T]}22);box-shadow:inset 0 0 0 2px ${SC[T]};text-align:center"><div>${sc(T)}</div><b style="font-size:19px;color:${SC[T]}">${+p.toFixed(2)}%</b></div>`:''}).join('')}</div>
-<div style="margin:10px 0 6px;font-weight:900">🔮 속성 확률</div><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(info.attr).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<div style="display:flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border-radius:20px;background:${AC[a]}${p>=30?'55':'22'};box-shadow:inset 0 0 0 2px ${AC[a]}${p>=30?'':'88'}">${ai(a,24)}<b style="font-size:${p>=30?18:15}px">${+p.toFixed(1)}%</b></div>`).join('')}</div>`;
- return `<div style="display:flex;gap:6px;margin-bottom:8px">${tabs.map(([k,t])=>`<button class="tab ${MIXTAB===k?'on':''}" style="font-size:15px;padding:6px 14px" onclick="MIXTAB='${k}';go('mix',undefined,true)">${t}</button>`).join('')}</div>${body}`}
+ else body=`<div style="display:flex;gap:6px">${info.row.map((p,i)=>{const T=info.stars[i];return p?`<div style="flex:${Math.max(p,12)};border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,${SC[T]}55,${SC[T]}22);box-shadow:inset 0 0 0 2px ${SC[T]};text-align:center"><div>${sc(T)}</div><b style="font-size:22px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill">${+p.toFixed(2)}%</b></div>`:''}).join('')}</div>
+<div style="margin:10px 0 6px;font-weight:900">🔮 속성 확률</div><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(info.attr).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<div style="display:flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border-radius:20px;background:${AC[a]}${p>=30?'55':'22'};box-shadow:inset 0 0 0 2px ${AC[a]}${p>=30?'':'88'}">${ai(a,24)}<b style="font-size:${p>=30?20:17}px">${+p.toFixed(1)}%</b></div>`).join('')}</div>`;
+ return `<div style="display:flex;gap:6px;margin-bottom:8px">${tabs.map(([k,t])=>`<button class="tab ${MIXTAB===k?'on':''}" style="font-size:17px;padding:8px 16px" onclick="MIXTAB='${k}';go('mix',undefined,true)">${t}</button>`).join('')}</div>${body}`}
 {const _mh=SCENES.mix.html;SCENES.mix.html=function(){let h=_mh();if(!MIXOK())return h;const info=mixInfo();
  if(info&&!info.err){const a=h.indexOf('<div class="glass" style="position:absolute;left:350px;right:350px;top:318px;height:272px;');if(a>=0){const st=h.indexOf('>',a)+1;const end=h.indexOf('</div>\n<div style="position:absolute;left:356px;right:356px;bottom:14px',st);if(end>0)h=h.slice(0,st)+mixPanel(info)+h.slice(end)}}
  if(MIXP.a&&MIXP.b)h+=`<button class="mixswap" onclick="mixSwap()">⇄ 부모 바꾸기</button>`;return h}}
@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291531';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291536';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1535,4 +1535,18 @@ Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 
 .fpers.pt-복합,.fpers.pt-삼중,.fpers.pt-유일{animation:gmPulse 1.8s ease-in-out infinite}
 .fpers.pt-유일{background-size:200% 100%;animation:gmPulse 1.4s ease-in-out infinite,dpRain 3s linear infinite;box-shadow:0 0 12px #ffd43b}
 .fpers.pt-삼중{box-shadow:0 0 12px #b197fc}
+`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+/* UI 균형 패스 */
+.tab{white-space:nowrap;flex:none}
+#game .tab{font-size:18px;padding:3px 22px 11px !important;min-height:50px;line-height:1.15;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box}
+.dpers{white-space:nowrap;flex:none}.dpb{flex:1;min-width:0}.dpb span{font-size:14px;padding:2px 7px}.dpb b{font-size:16px}
+.dskl{top:136px !important}
+#game .tab.lg{padding:3px 24px 11px !important;font-size:18px !important;min-height:46px}
+.pod .hgp{transform:scale(1.25);margin:6px 0}
+.podtag{font-size:17px !important;padding:4px 16px !important}
+.podtime{font-size:22px !important}
+.pod.empty span{font-size:15px !important}
+.hstore>button{width:160px !important}
+.mixchips span{font-size:16px}
 `;document.head.appendChild(st)})();
