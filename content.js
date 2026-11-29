@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291529';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291531';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1525,4 +1525,14 @@ Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 
 @keyframes dpRain{to{background-position:200% 0}}
 .dpers::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);background-size:300% 100%;animation:gmShine 2.6s ease-in-out infinite;pointer-events:none}
 .dpb{display:flex;gap:6px;flex-wrap:wrap}.dpb span{font-size:16px;font-weight:900;color:#fff;background:#ffd43b22;border:1px solid #ffd43b88;padding:3px 10px;border-radius:10px}.dpb b{color:#ffd43b;font-size:19px}
+`;document.head.appendChild(st)})();
+
+// 드래곤 카드에 성격 표시
+{const _dcP=dcard;dcard=function(d,on){let h=_dcP(d,on);if(d&&d.pers){const t=persTier(d.pers);h=h.replace('<div class="fname">',`<div class="fpers pt-${t}" style="--pb:${PTC[t]}">${d.pers}${t!=='단일'?`<i>${t}</i>`:''}</div><div class="fname">`)}return h}}
+(function(){const st=document.createElement('style');st.textContent=`
+.fpers{position:absolute;left:10px;top:162px;z-index:3;display:flex;align-items:center;gap:4px;padding:2px 10px;border-radius:11px;background:var(--pb);border:1.5px solid #fffa;font-size:16px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;box-shadow:0 2px 6px #000a;overflow:hidden}
+.fpers i{font-style:normal;font-size:11px;-webkit-text-stroke:0;background:#0006;padding:0 5px;border-radius:6px}
+.fpers.pt-복합,.fpers.pt-삼중,.fpers.pt-유일{animation:gmPulse 1.8s ease-in-out infinite}
+.fpers.pt-유일{background-size:200% 100%;animation:gmPulse 1.4s ease-in-out infinite,dpRain 3s linear infinite;box-shadow:0 0 12px #ffd43b}
+.fpers.pt-삼중{box-shadow:0 0 12px #b197fc}
 `;document.head.appendChild(st)})();
