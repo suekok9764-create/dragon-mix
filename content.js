@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291635';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291639';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1719,3 +1719,38 @@ window.saveImport=function(){const m=document.createElement('div');m.className='
   ns.last=Date.now();S=ns;try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}dirty=true;
   (async()=>{try{if(window.pushSave)await pushSave()}catch(e){}document.querySelectorAll('.modal').forEach(x=>x.remove());try{offline()}catch(e){}go('main');toast('기록을 가져왔어요!')})()}};
 window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<div style="margin-top:12px;padding:12px;border-radius:12px;background:#0b1230aa"><b>기록 옮기기</b><div style="font-size:14px;color:#aab3d6;margin:4px 0 8px">다른 링크(2채널 ↔ 깃허브)로 드래곤을 옮길 때 써요</div><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="saveExport()">📤 내보내기</button><button class="btn gray" style="flex:1" onclick="saveImport()">📥 가져오기</button></div></div>`)}});
+
+// ===== 깃허브로 옮기기 (2채널 → 깃허브 한 번에) =====
+const GHURL='https://suekok9764-create.github.io/dragon-mix/';
+const ONGH=/github\.io$/.test(location.hostname);
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function dmxPack(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));if(typeof CompressionStream!=='undefined'){try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));const u=new Uint8Array(await new Response(cs).arrayBuffer());return 'DMX2:'+b64u(u)}catch(e){}}return 'DMX3:'+b64u(raw)}
+async function dmxUnpack(code){code=code.trim().replace(/\s+/g,'');if(code.startsWith('DMX1:'))return JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
+ if(code.startsWith('DMX3:'))return JSON.parse(new TextDecoder().decode(ub64(code.slice(5))));
+ if(code.startsWith('DMX2:')){const ds=new Blob([ub64(code.slice(5))]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(ds).text())}throw new Error('bad')}
+window.ghMove=async function(){try{save(true)}catch(e){}const code=await dmxPack(S);const link=GHURL+'#dmx='+code;
+ const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:620px;padding:22px 26px;text-align:left"><div style="text-align:center"><b style="font-size:26px;color:#ffe28a">🚚 깃허브로 기록 옮기기</b><div style="color:#cfd6ff;margin:4px 0 12px">드래곤 ${S.dragons.length}마리 · 알 ${S.eggs.length}개 · 레벨 ${S.lv||1}</div></div>
+ <div class="ghstep"><i>1</i><div>아래 <b>깃허브 열기</b>를 누르면 기록을 들고 깃허브 게임이 열려요</div></div>
+ <div class="ghstep"><i>2</i><div><b>구글로 로그인</b>해 주세요 (처음이면 초대 코드 <b style="color:#ffe28a">suekok97</b>)</div></div>
+ <div class="ghstep"><i>3</i><div>"2채널 기록이 도착했어요" 창이 뜨면 <b>가져오기</b>를 누르면 끝!</div></div>
+ <div style="color:#aab3d6;font-size:14px;margin:8px 0 12px;text-align:center">이 2채널 기록은 지워지지 않고 그대로 남아요 · 앞으로는 깃허브 주소로 플레이하세요</div>
+ <div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn" id="ghcp">코드만 복사</button><a class="btn gold" id="ghgo" href="${link}" target="_blank" rel="noopener" style="text-decoration:none;color:#3a2600">🚀 깃허브 열기</a></div><div id="ghmsg" style="color:#8ce99a;min-height:20px;margin-top:8px;text-align:center;font-size:14px"></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);
+ m.querySelector('#ghcp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}m.querySelector('#ghmsg').textContent=ok?'복사됐어요 · 깃허브에서 설정 → 가져오기에 붙여 넣으세요':'복사가 막혔어요 · 설정 → 내보내기를 써 주세요'}};
+// 가져오기도 새 코드(DMX2/3) 읽게
+{const _si=saveImport;window.saveImport=function(){_si();const m=[...document.querySelectorAll('.modal')].pop();const b=m&&m.querySelector('#imgo');if(!b)return;b.onclick=async()=>{const msg=t=>m.querySelector('#immsg').textContent=t;let ns;try{ns=await dmxUnpack(m.querySelector('#imta').value||'')}catch(e){return msg('코드가 맞지 않거나 잘렸어요 · 다시 복사해 주세요')}if(!ns||!Array.isArray(ns.dragons))return msg('기록을 읽을 수 없어요');if(!confirm(`드래곤 ${ns.dragons.length}마리 기록으로 바꿀까요?\n지금 화면의 기록은 사라져요.`))return;dmxApply(ns)}}}
+async function dmxApply(ns){ns.last=Date.now();S=ns;try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}dirty=true;try{if(window.pushSave)await pushSave()}catch(e){}document.querySelectorAll('.modal').forEach(x=>x.remove());try{offline()}catch(e){}go('main');toast('기록을 가져왔어요! 🎉')}
+// 깃허브에서: 링크로 들고 온 기록 받기 (로그인·클라우드 불러오기가 끝난 뒤)
+(function(){const h=location.hash||'';if(!h.startsWith('#dmx='))return;const code=decodeURIComponent(h.slice(5));
+ let tries=0;const t=setInterval(async()=>{tries++;const ready=typeof MYID!=='undefined'&&MYID&&S&&S.started&&!document.querySelector('.modal input');if(!ready&&tries<40)return;if(!ready&&!(S&&S.started))return;clearInterval(t);
+  let ns;try{ns=await dmxUnpack(code)}catch(e){toast('옮긴 기록을 읽지 못했어요 · 설정 → 가져오기로 해 주세요');return}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const m=document.createElement('div');m.className='modal';m.style.zIndex=140;
+  m.innerHTML=`<div class="glass pop" style="width:520px;padding:24px;text-align:center"><b style="font-size:26px;color:#ffe28a">📦 2채널 기록이 도착했어요!</b><div style="color:#fff;font-size:19px;margin:12px 0">드래곤 <b style="color:#ffe28a">${ns.dragons.length}마리</b> · 알 ${ns.eggs.length}개 · 레벨 ${ns.lv||1}</div><div style="color:#ffb3b3;margin-bottom:14px">지금 깃허브에 있던 기록(드래곤 ${S.dragons.length}마리)은 이 기록으로 바뀌어요</div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" id="dmno">나중에</button><button class="btn gold" id="dmok">가져오기</button></div></div>`;
+  (document.getElementById('game')||document.body).appendChild(m);m.querySelector('#dmno').onclick=()=>m.remove();m.querySelector('#dmok').onclick=()=>dmxApply(ns)},500)})();
+// 설정에 버튼
+window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(!g)return;g.style.maxHeight='680px';g.style.overflowY='auto';
+ g.insertAdjacentHTML(ONGH?'beforeend':'afterbegin',ONGH?'':`<div style="margin-bottom:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#2b8a3e55,#1864ab55);border:2px solid #8ce99a88;text-align:center"><b style="font-size:20px">🚚 깃허브로 옮기기</b><div style="font-size:14px;color:#cfd6ff;margin:4px 0 10px">깃허브가 더 빠르고, 구글 계정에 안전하게 저장돼요</div><button class="btn gold" style="width:100%;font-size:20px" onclick="ghMove()">내 기록 들고 깃허브로 가기</button><a href="${GHURL}" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:#8ce99a;font-size:14px">깃허브 게임 주소만 열기 ›</a></div>`)}});
+(function(){const st=document.createElement('style');st.textContent=`.ghstep{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:18px;color:#fff}.ghstep i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:#ffd43b;color:#2a1a00;font-weight:900;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(st)})();
