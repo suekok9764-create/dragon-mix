@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300721';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300723';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2088,7 +2088,7 @@ window.guide=function(key,steps,force){return new Promise(res=>{S.gd=S.gd||{};if
   if(s.act){if(e.target.closest('.gdh')){const el=Q(s);fin();if(el)setTimeout(()=>el.click(),40)}else{const b=o.querySelector('.gdb4');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}}return}
   i++;if(i>=L.length){fin();return}draw()};window.GDA={o,draw,sc:sc0,drop:()=>{o.remove();window.GDA=null;res()}};draw()})};
 {const _go4=go;go=function(){const r=_go4.apply(this,arguments);const A=window.GDA;if(A){if(SCENE===A.sc){document.getElementById('game').appendChild(A.o);try{A.draw()}catch(e){A.drop()}}else A.drop()}return r}}
-window.gdWhen=function(key,steps,scene,delay){if(S.gd&&S.gd[key])return;let n=0;const t=()=>{if(S.gd&&S.gd[key])return;if(scene&&SCENE!==scene)return;if(document.querySelector('.modal')||document.querySelector('.tutbtn')||document.querySelector('.gdo')||document.querySelector('.lvpan')){if(++n<240)setTimeout(t,500);return}guide(key,typeof steps==='function'?steps():steps)};setTimeout(t,delay||700)};
+window.gdWhen=function(key,steps,scene,delay){if(S.gd&&S.gd[key])return;let n=0;const t=()=>{if(S.gd&&S.gd[key])return;if(scene&&SCENE!==scene)return;if(document.querySelector('.modal')||document.querySelector('.tutbtn')||document.querySelector('.gdo')||document.querySelector('.lvpan')||document.querySelector('.lvov')){if(++n<240)setTimeout(t,500);return}guide(key,typeof steps==='function'?steps():steps)};setTimeout(t,delay||700)};
 (function(){const st=document.createElement('style');st.textContent=`
 .gdh{pointer-events:auto;border-radius:18px}.gdh.act{cursor:pointer;animation:gdP .9s ease-in-out infinite}
 .gdfg{position:absolute;width:56px;height:56px;object-fit:contain;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 4px #000a)}
@@ -2522,4 +2522,58 @@ i.up{color:#69db7c;font-style:normal}i.dn{color:#ff8787;font-style:normal}
 .sbtb{width:100%;border-collapse:collapse;text-align:center;font-size:21px}.sbtb th{font-size:15px;color:#aab3d6;padding:4px;white-space:nowrap}.sbtb th small{display:block;font-size:11px;color:#7f8ab3}
 .sbtb td{padding:6px;border-top:1px solid #ffffff14;white-space:nowrap}.sbtb td i{font-style:normal;font-size:16px}.sbtb td small{font-size:15px;color:#aab3d6}.sbtb .ar{color:#aab3d6;margin:0 4px}
 .sbg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto}.sbg span{font-size:16px;color:#aab3d6}.sbg em{font-style:normal;font-size:30px;color:#aab3d6}.sbg b{font-size:40px;color:#ffe066;text-shadow:0 0 12px #f59f00;margin-left:12px}.sbg .ar{font-size:26px}
+`;document.head.appendChild(st)})();
+
+// ======================= 대개편 2: 레벨업 창 · 먹이기 =======================
+window.lvShow=function(){if(document.querySelector('#game .modal')){clearTimeout(LVT);LVT=setTimeout(lvShow,700);return}const ids=Object.keys(LVQ);const q=LVQ;LVQ={};if(!ids.length)return;document.querySelectorAll('.lvov').forEach(x=>x.remove());
+ const cards=ids.slice(-3).map(uid=>{const d=byUid(uid);if(!d)return '';const pre=q[uid],sp=byId[d.sid],b=baseStats(d),n=d.lv-pre.lv;if(n<=0)return '';const e=growth(d).map(v=>v*n);
+  const gain=b.map((v,i)=>Math.round(v)-Math.round(pre.b[i]));const g5=gain.slice(1).reduce((a,c)=>a+c,0),e5=e.slice(1).reduce((a,c)=>a+c,0);const diff=Math.round(g5-e5);
+  const lines=ST.map((s,i)=>{const hi=gain[i]>e[i]+.5;return `<div class="lvl ${hi?'hi':''}" style="--c:${STC[s]}"><b>${s}</b><span>${Math.round(pre.b[i])} → ${Math.round(b[i])}</span><em>+${gain[i]}</em></div>`}).join('');
+  return `<div class="lvc" style="--t:${SC[sp.t]}"><div class="lvh"><img src="${imgT(sp.id)}"><div><div class="lvs">${starRow(sp.t,16)}<span>${STL[sp.t]||''}</span></div><b>${esc(sp.n)}</b><span class="lvn">Lv.${pre.lv} → <i>${d.lv}</i></span></div></div>${lines}
+  <div class="lvf">체력 <b>+${gain[0]}</b> · 다섯 합 <b>+${g5}</b> <small>(기준 +${Math.round(e5)})</small></div><div class="lvm ${diff>0?'up':diff<0?'dn':''}">${diff>0?`기준보다 +${diff} 더 컸어요!`:diff<0?`기준보다 ${diff}`:'기준만큼 컸어요'}</div></div>`}).join('');
+ if(!cards)return;const ov=document.createElement('div');ov.className='lvov';ov.innerHTML=`<div class="lvt">LEVEL UP!</div><div class="lvrow">${cards}</div><div class="lvx">아무 데나 눌러서 닫기</div>`;ov.onclick=()=>ov.remove();$('#game').appendChild(ov);setTimeout(()=>ov.remove(),6000)};
+// 먹이기: +1 / +5 / 최대 레벨 · 꾹 누르면 계속
+function fishPlan(d,lv){let ex=d.exp,L=d.lv;const inv={...S.fishInv};const use={};for(const g of FG){while(L<lv&&L<100&&inv[g]>0){inv[g]--;use[g]=(use[g]||0)+1;ex+=FEXP[g];while(L<100&&ex>=needExp(L)){ex-=needExp(L);L++}}}return {use,to:L}}
+window.feedLv=function(uid,add){const d=byUid(uid);if(!d)return;const target=add==='max'?100:Math.min(100,d.lv+add);const p=fishPlan(d,target);const n=Object.values(p.use).reduce((a,b)=>a+b,0);if(!n){toast('먹일 물고기가 없어요');return}
+ const l0=d.lv;for(const g of FG){let k=p.use[g]||0;while(k-->0&&d.lv<target){S.fishInv[g]--;d.exp+=FEXP[g];while(d.lv<100&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);levelUp(d)}}}if(d.lv>=100)d.exp=0;save(true);closeModal();toast(`물고기 ${n}마리 · Lv.${l0} → ${d.lv}`);if(SCENE==='detail')go('detail',uid,true)};
+let FHOLD=null;
+window.feedHold=function(ev,uid,g){ev.preventDefault();const d=byUid(uid);if(!d)return;let n=0;const one=()=>{if(!(S.fishInv[g]>0)||d.lv>=100){stop();return}S.fishInv[g]--;n++;d.exp+=FEXP[g];while(d.lv<100&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);levelUp(d)}const c=ev.target.closest('.ffc');if(c){const s=c.querySelector('span');if(s)s.textContent='보유 '+(S.fishInv[g]||0)}const h=document.querySelector('.fph span');if(h)h.textContent=`Lv.${d.lv} · 다음 레벨까지 ${fmt(needExp(d.lv)-d.exp)}`};
+ const stop=()=>{clearInterval(FHOLD);FHOLD=null;document.removeEventListener('pointerup',stop);document.removeEventListener('pointercancel',stop);if(n){save(true);toast(`${g} 물고기 ${n}마리 먹였어요`)}};one();FHOLD=setInterval(one,140);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop)};
+{const _ff=feedFor;feedFor=function(uid){_ff.apply(this,arguments);const d=byUid(uid);const m=document.querySelector('#game .modal:last-child .fpick');if(!m||!d||d.lv>=100)return;
+ const opt=a=>{const p=fishPlan(d,a==='max'?100:Math.min(100,d.lv+a));const n=Object.values(p.use).reduce((x,y)=>x+y,0);return `<button class="btn ${a==='max'?'gold':''}" ${n?'':'disabled'} onclick="feedLv('${uid}',${a==='max'?"'max'":a})">${a==='max'?'최대로':'+'+a+' 레벨'}<small>${n?`물고기 ${n}마리 → Lv.${p.to}`:'물고기 부족'}</small></button>`};
+ m.querySelector('.fph').insertAdjacentHTML('afterend',`<div class="flv">${opt(1)}${opt(5)}${opt('max')}</div><div class="fhint">물고기 칸의 버튼을 꾹 누르고 있으면 계속 먹여요</div>`);
+ m.querySelectorAll('.ffc').forEach(c=>{const g=c.querySelector('b')&&c.querySelector('b').textContent;const w=c.querySelector('div');if(!w||!g||!(S.fishInv[g]>0))return;w.innerHTML=`<button class="btn gold fhb" onpointerdown="feedHold(event,'${uid}','${g}')" oncontextmenu="return false">꾹 먹이기</button>`})}}
+(function(){const st=document.createElement('style');st.textContent=`
+#game,#game *{-webkit-touch-callout:none}#game img{-webkit-user-drag:none}
+.lvov{position:absolute;inset:0;z-index:150;background:rgba(3,4,12,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:fadein .25s}
+.lvt{font-size:46px;font-weight:900;color:#ffe066;letter-spacing:2px;-webkit-text-stroke:2px #5a3a00;paint-order:stroke fill;text-shadow:0 0 18px #f59f00}
+.lvrow{display:flex;gap:16px}.lvx{font-size:14px;color:#aab3d6}
+.lvc{width:330px;padding:14px 16px;border-radius:18px;background:#0e1736;box-shadow:inset 0 0 0 2px var(--t),0 8px 24px #000a;display:flex;flex-direction:column;gap:5px;animation:gzbZoom2 .35s cubic-bezier(.2,1.6,.4,1)}
+.lvh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.lvh img{width:78px;height:78px;object-fit:contain;border-radius:12px;background:#ffffff0c}
+.lvh b{display:block;font-size:22px}.lvs{display:flex;align-items:center;gap:4px}.lvs span{font-size:14px;color:#cfd6ff;margin-left:4px}.lvn{font-size:17px;color:#cfd6ff}.lvn i{font-style:normal;color:#ffe066;font-size:22px;font-weight:900}
+.lvl{display:grid;grid-template-columns:52px 1fr 54px;align-items:center;font-size:18px;padding:2px 8px;border-radius:8px;white-space:nowrap}.lvl b{color:var(--c)}.lvl span{text-align:center;color:#e9ecff}.lvl em{font-style:normal;font-weight:900;text-align:right;color:#cfd6ff}
+.lvl.hi{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1px var(--c)}.lvl.hi em{color:var(--c);text-shadow:0 0 8px var(--c)}
+.lvf{text-align:center;font-size:19px;margin-top:6px;white-space:nowrap}.lvf b{color:#ffe066;font-size:22px}.lvf small{color:#aab3d6;font-size:15px}
+.lvm{text-align:center;font-size:17px;font-weight:900;color:#aab3d6}.lvm.up{color:#69db7c;text-shadow:0 0 8px #2b8a3e}.lvm.dn{color:#868e96}
+.flv{display:flex;gap:10px;margin:10px 0 4px}.flv .btn{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px !important;line-height:1.2}.flv .btn small{font-size:13px;opacity:.9}
+.fpick .fph b{white-space:nowrap}.fpick .fph span{white-space:nowrap}.fpick .fph br,.fpick .fph small{display:none}.fhint{text-align:center;font-size:14px;color:#aab3d6;margin-bottom:6px}.fhb{width:100%;min-height:46px;font-size:16px !important;touch-action:none;user-select:none}
+`;document.head.appendChild(st)})();
+
+// ======================= 대개편 3: 전투 결과 창 (VICTORY · 보상 아이콘 · 홈/다시/다음) =======================
+{const _eb9=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k,bd=B&&B.d;const r=_eb9.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('endm');if(!m||m.dataset.v9)return;m.dataset.v9=1;const g=m.querySelector('.glass');if(!g)return;
+ const title=[...g.children].find(x=>/승리!|패배/.test(x.textContent));const info=title&&title.nextElementSibling;
+ if(title&&win){title.outerHTML=`<div class="vic9"><div class="vst">★ ★ ★</div><b>VICTORY</b><span>${bc}-${bk} 클리어</span></div>`}
+ else if(title){title.outerHTML=`<div class="vic9 lose"><b>DEFEAT</b><span>드래곤을 키우거나 상성이 유리한 속성을 데려가 보자</span></div>`}
+ if(win&&info){const t=info.textContent;const parts=t.split('·').map(x=>x.trim()).filter(Boolean);const ic=x=>/골드/.test(x)?UIP.gold:/경험치/.test(x)?'img/ui4/i_potion.webp':/둥지/.test(x)?UIP.nest:/모래시계/.test(x)?UIP.hour:/알/.test(x)?UIP.egg0:'img/ui4/i_gift.webp';
+  const chips=parts.slice(1).map(x=>{const mm=x.match(/^(.*?)\s*([\d,]+)$/);return `<div class="rw9"><img src="${ic(x)}"><b>${mm?mm[2]:''}</b><span>${mm?mm[1]:x}</span></div>`}).join('');info.outerHTML=`<div class="rwr9"><em>${parts[0]||''}</em>${chips}</div>`}
+ const bt=g.querySelector('button.btn.gray[onclick*="go(\'map\')"]');const row=bt&&bt.parentNode;if(row){const nx=win&&bk<10;row.className='vb9';row.removeAttribute('style');
+  row.innerHTML=`<button class="btn gray" onclick="closeModal();go('main')">🏠 홈으로</button><button class="btn" onclick="closeModal();MAPPANEL=true;MAPCH=${bc};go('map')">🗺 지도</button><button class="btn ${nx?'':'gold'}" onclick="closeModal();startBattle(${bc},${bk},${S.auto})">↻ 다시 도전</button>${nx?`<button class="btn gold" onclick="closeModal();startBattle(${bc},${bk+1},${S.auto})">다음 스테이지 ▶</button>`:''}`}},30);return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+.vic9{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:6px}.vic9 b{font-size:58px;letter-spacing:4px;color:#ffe066;-webkit-text-stroke:2px #5a3a00;paint-order:stroke fill;text-shadow:0 0 24px #f59f00;animation:gzbZoom2 .45s cubic-bezier(.2,1.6,.4,1)}
+.vic9 .vst{font-size:30px;color:#ffd43b;letter-spacing:10px;text-shadow:0 0 12px #f59f00}.vic9 span{font-size:18px;color:#cfd6ff}
+.vic9.lose b{color:#ff8787;-webkit-text-stroke:2px #4a0a0a;text-shadow:0 0 18px #c92a2a}
+.rwr9{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.rwr9 em{font-style:normal;color:#aab3d6;font-size:16px;margin-right:6px}
+.rw9{display:flex;flex-direction:column;align-items:center;width:104px;padding:8px 4px;border-radius:14px;background:#0b1230;box-shadow:inset 0 0 0 2px #ffd43b55}
+.rw9 img{width:52px;height:52px;object-fit:contain}.rw9 b{font-size:20px;color:#ffe066}.rw9 span{font-size:14px;color:#cfd6ff;white-space:nowrap}
+.vb9{display:flex;gap:12px;justify-content:center;margin-top:14px}.vb9 .btn{min-width:170px;min-height:56px;font-size:20px !important}
 `;document.head.appendChild(st)})();
