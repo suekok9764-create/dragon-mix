@@ -1236,3 +1236,54 @@ const RARN={'골드':0,'모래시계':1,'모래시계 조각':0,'둥지':1,'황�
 .moonbob{animation:moonbob 4s ease-in-out infinite}
 `;document.head.appendChild(st)})();
 {const _bb4=battleBg;battleBg=function(){if(B&&B.def&&B.def.moon)return 'url(img/moon_bg.webp) center/cover';return _bb4()}}
+
+// ================= 부화소 새 화면 =================
+SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.length<15)S.slots.push(null)}const now=Date.now(),many=S.slots.length>5;
+ const used=S.slots.filter(Boolean).length,rd=readyIdx().length;
+ const pods=S.slots.map((x,i)=>{if(!x)return `<div class="pod empty"><div class="podglass"></div><img class="podnest" src="${UI('nestc')}"><b>빈 둥지</b><span>아래 보관함의 알을 누르면 들어가요</span></div>`;
+  const e=S.eggs.find(q=>q.eid===x.eid)||x.egg;const sp=byId[e.sid];const tot=x.dur*60000,left=Math.max(0,x.start+tot-now),done=left<=0,pct=tot?Math.min(100,100-left/tot*100):100;
+  return `<div class="pod ${done?'ready':''}" style="--sc:${SC[sp.t]}"><div class="podglass"></div><div class="podtag" style="background:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</div>
+   <div class="podegg">${eggSvg(sp,done?'shake':'',many?.9:1.15)}<img class="podstand" src="${UI('g_stand')}"></div>
+   ${done?`<button class="btn gold podgo" onclick="hatchSlot(${i})">부화하기!</button>`:`<div class="podbar"><i style="width:${pct}%"></i></div><div class="podtime">${tleft(left)}${e.pers?' <span class="podpers">성격 ?</span>':''}</div>${hgPick(i,left)}`}</div>`}).join('');
+ const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid));
+ const tiles=store.map(e=>{const sp=byId[e.sid];return `<button class="etile" style="--sc:${SC[sp.t]}" onclick="putEgg('${e.eid}')">${eggSvg(sp,'',.62)}<b style="color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</b><span>${e.pers?'성격 ?':(e.dur?tleft(e.dur*60000):'바로 부화')}</span></button>`}).join('');
+ return `<div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,32,.25),rgba(8,12,32,.55) 60%,rgba(6,8,22,.92)),url(img/bg2a.webp) 66.66666666666667% 0%/400% 200% no-repeat"></div>
+<button class="btn gray back" onclick="go('main')">←</button><div class="title out">부화소</div><div class="hsub out">알을 둥지에 넣고 기다리면 드래곤이 깨어나요</div>
+<div class="htop"><span class="hchip"><img src="${UI('nestc')}">둥지 <b>${used}/${S.slots.length}</b></span><span class="hchip"><img src="${UI('hour')}">모래시계 <b>${fmt(S.hour)}</b></span></div>
+<div class="pods ${many?'many':''}">${pods}</div>
+<div class="tray"><div class="traytab">보관함 <b>${store.length}</b></div><div class="hstore">${tiles||'<div class="trayempty">보관 중인 알이 없어요 · 믹스 연구소에서 알을 만들어 보자!</div>'}</div></div>
+<div class="hacts"><button class="btn hb1" onclick="fillAll()"><img src="${UI('egg0')}">모두 넣기</button><button class="btn hb1" onclick="hourAll()"><img src="${UI('hour')}">모래시계 일괄</button><button class="btn gold hb2 ${rd?'on':''}" onclick="hatchAll()">일괄 부화${rd?` <em>${rd}</em>`:''}</button></div>`};
+(function(){const st=document.createElement('style');st.textContent=`
+.hsub{position:absolute;left:76px;top:46px;font-size:14px;color:#e7ebff}
+.htop{position:absolute;right:18px;top:14px;display:flex;gap:10px}
+.hchip{display:flex;align-items:center;gap:6px;padding:4px 14px 4px 6px;border-radius:20px;background:#0b1230d9;box-shadow:inset 0 0 0 2px #7df5d655;font-size:16px;color:#dfe4ff}.hchip img{width:32px;height:32px;object-fit:contain}.hchip b{color:#ffe066;font-size:19px}
+.pods{position:absolute;left:18px;right:18px;top:76px;height:362px;display:flex;gap:12px}
+.pods.many{overflow-x:auto;scrollbar-width:none}.pods.many::-webkit-scrollbar{display:none}.pods.many .pod{flex:none;width:208px}
+.pod{position:relative;flex:1;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 10px 12px;gap:6px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--sc,#7df5d6) 38%,transparent),transparent 62%),linear-gradient(180deg,#1b2a5acc,#0b1230ee);
+ box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--sc,#7df5d6) 70%,#ffffff22),0 8px 18px #0008}
+.podglass{position:absolute;left:10%;right:10%;top:10px;height:46%;border-radius:999px 999px 30px 30px;background:linear-gradient(180deg,#ffffff2e,#ffffff05 70%);box-shadow:inset 0 0 0 2px #ffffff22;pointer-events:none}
+.pod.empty{--sc:#7df5d6;background:linear-gradient(180deg,#14204acc,#0b1230e6);box-shadow:inset 0 0 0 3px #7df5d633;justify-content:center}
+.pod.empty b{color:#cfd6ff;font-size:19px}.pod.empty span{color:#8b95c9;font-size:13px;text-align:center;padding:0 8px}.podnest{width:130px;opacity:.5;margin-top:40px}
+.podtag{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:12px;color:#14102a;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 2px 6px #0007;z-index:2}
+.podpers{display:inline-block;vertical-align:3px;padding:1px 8px;border-radius:10px;background:linear-gradient(135deg,#5c677d,#343a40);font-size:13px;font-weight:800;z-index:2}
+.podegg{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-bottom:0;padding-top:34px}.podegg>svg,.podegg>div,.podegg>img:first-child{position:relative;z-index:1}
+.podstand{width:128px;margin-top:-52px;z-index:0}
+.podbar{width:86%;height:12px;border-radius:7px;background:#000a;box-shadow:inset 0 0 0 2px #ffffff22;overflow:hidden}.podbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#63e6be,#ffe066)}
+.podtime{font-size:19px;white-space:nowrap;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.pod .hgp{transform:scale(.92)}
+.pod.ready{animation:podglow 1.2s ease-in-out infinite alternate}
+@keyframes podglow{from{box-shadow:inset 0 0 0 3px var(--sc),0 0 12px var(--sc)}to{box-shadow:inset 0 0 0 4px #fff,0 0 34px var(--sc)}}
+.podgo{font-size:22px !important;padding:10px 26px !important;margin-bottom:6px}
+.tray{position:absolute;left:18px;right:270px;top:470px;bottom:16px;border-radius:22px;background:linear-gradient(180deg,#152048f0,#0b1230f5);box-shadow:inset 0 0 0 2px #7df5d655,0 8px 18px #0009;padding:16px 14px 10px}
+.traytab{position:absolute;left:18px;top:-20px;padding:4px 18px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#2bb6a0,#178a78);font-weight:900;font-size:17px;box-shadow:0 -2px 6px #0006}.traytab b{color:#ffe066;margin-left:4px}
+.tray .hstore{height:100%;align-items:center;gap:10px}
+.etile{flex:none;width:122px;height:188px;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 6px;gap:2px;color:#fff;cursor:pointer;
+ background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--sc) 30%,transparent),transparent 65%),#0b1230;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sc) 60%,transparent)}
+.etile:active{transform:scale(.95)}.etile b{font-size:15px}.etile span{font-size:12px;color:#aab3d6}
+.trayempty{color:#aab3d6;font-size:16px;padding:20px}
+.hacts{position:absolute;right:18px;top:458px;bottom:16px;width:236px;display:flex;flex-direction:column;gap:10px}
+.hacts .btn{display:flex;align-items:center;justify-content:center;gap:8px}.hacts img{width:30px;height:30px;object-fit:contain}
+.hb1{flex:1;font-size:18px !important}.hb2{flex:1.5;font-size:25px !important}.hb2 em{font-style:normal;background:#c92a2a;color:#fff;border-radius:12px;padding:0 9px;font-size:18px}
+.hb2.on{animation:tutgold 1s ease-in-out infinite alternate}
+`;document.head.appendChild(st)})();
