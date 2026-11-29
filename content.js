@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292153';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611292155';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1967,4 +1967,48 @@ mailOpen=function(){closeModal();const m=document.createElement('div');m.classNa
 .mli .btn{font-size:19px !important;padding:10px 22px !important}
 .mle{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px;color:#aab3d6}.mle b{font-size:22px;color:#fff}.mle .aico{opacity:.6}
 .mlf{display:flex;justify-content:center;margin-top:12px}.mlf .btn{font-size:22px !important;padding:12px 40px !important}
+`;document.head.appendChild(st)})();
+
+// ===== 화면 짚어주는 안내 (처음 한 번씩 · 아무 데나 누르면 넘어감) =====
+function gdPos(el){const g=document.getElementById('game');let x=0,y=0,e=el;while(e&&e!==g){x+=e.offsetLeft;y+=e.offsetTop;let p=e.offsetParent;let a=e.parentElement;while(a&&a!==p&&a!==g){x-=a.scrollLeft||0;y-=a.scrollTop||0;a=a.parentElement}if(p&&p!==g){x-=p.scrollLeft||0;y-=p.scrollTop||0}e=p}return {x,y,w:el.offsetWidth,h:el.offsetHeight}}
+window.guide=function(key,steps,force){return new Promise(res=>{S.gd=S.gd||{};if(S.gd[key]&&!force){res();return}const Q=s=>!s.q?null:typeof s.q==='function'?s.q():document.querySelector(s.q);const L=steps.filter(s=>!s.q||Q(s));if(!L.length){res();return}
+ let i=0;const g=document.getElementById('game');const o=document.createElement('div');o.className='gdo';g.appendChild(o);
+ const draw=()=>{const s=L[i];const el=Q(s);let r=el?gdPos(el):null;if(r&&s.pad!==0){const p=s.pad||8;r={x:r.x-p,y:r.y-p,w:r.w+p*2,h:r.h+p*2}}
+  const GWd=g.offsetWidth,GH=720;let bx,by,bw=470;if(r){const below=r.y+r.h+200<GH;by=below?r.y+r.h+16:Math.max(10,r.y-190);bx=Math.min(GWd-bw-16,Math.max(16,r.x+r.w/2-bw/2));if(!below&&r.y-190<10){by=Math.min(GH-200,r.y+r.h/2-90);bx=r.x+r.w+20+bw<GWd?r.x+r.w+20:Math.max(16,r.x-bw-20)}}else{bx=GWd/2-bw/2;by=GH/2-110}
+  o.innerHTML=`${r?`<div class="gdh" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></div>`:'<div class="gdd"></div>'}<div class="gdb" style="left:${bx}px;top:${by}px;width:${bw}px"><img src="${UIP[s.face||'dodam3']||''}"><div><b>${s.t}</b><p>${s.x}</p><small>화면을 누르면 ${i+1<L.length?'다음':'끝'} · ${i+1}/${L.length}</small></div></div>`};
+ o.onclick=e=>{e.stopPropagation();i++;if(i>=L.length){o.remove();S.gd[key]=1;try{save()}catch(x){}res();return}draw()};draw()})};
+const GDS={
+ mix:[{q:'.mixslot',t:'첫 번째 부모',x:'여기를 눌러 첫 부모를 골라요.<br>첫 부모는 <b>믹스 횟수가 줄어요</b>. 다 쓰면 <b>5분 뒤 전부 회복</b>돼요.',face:'dodam0'},
+  {q:()=>document.querySelectorAll('.mixslot')[1],t:'두 번째 부모',x:'두 번째 부모는 <b>횟수가 안 줄어요</b>.<br>좋은 드래곤을 여기에 두면 계속 쓸 수 있어요.'},
+  {q:'#game .scene .glass',t:'나올 알 확률',x:'두 부모의 <b>별 등급</b>으로 나올 알 등급이 정해져요.<br><b>📋 확률표</b>를 누르면 전체 표를 볼 수 있어요.'},
+  {q:'.btn.gold',t:'믹스!',x:'누르면 <b>유전자 주입</b>이 시작돼요. 7번 기회로 게이지를 채워요.<br>몇 번 성공하든 <b>최종 확률은 표 그대로</b>예요.',face:'dodam1'}],
+ hatch:[{q:'.tray',t:'알 보관함',x:'믹스로 만든 알이 여기 쌓여요.<br>알을 누르면 빈 둥지에 들어가요.'},
+  {q:'.hacts .btn.hb1',t:'골라 넣기',x:'원하는 <b>별 등급만 골라</b> 둥지에 넣어요.<br>"넣고 바로 부화"로 한 번에 깰 수도 있어요.'},
+  {q:()=>document.querySelectorAll('.hacts .btn.hb1')[1],t:'모래시계',x:'모래시계는 <b>부화 시간을 줄여요</b>.<br>둥지마다 − / + 로 개수를 정하고 "쓰기"를 눌러도 돼요.'},
+  {q:'.hacts .btn.gold',t:'일괄 부화',x:'시간이 다 된 알을 <b>한 번에 깨요</b>. 자질은 깰 때 공개돼요!',face:'dodam1'}],
+ battle:[{q:'#field',t:'전투는 자동이에요',x:'드래곤들이 알아서 싸워요. 위쪽 <b>다음 행동</b> 줄에서 순서를 볼 수 있어요.',pad:0},
+  {q:'#skillbar',t:'스킬 · 필살기',x:'숫자가 0이 되면 쓸 수 있어요. <b>눌러서 원하는 때</b> 쓰면 더 강해요.'},
+  {q:'#game .scene .btn.gold',t:'속도 · 반복',x:'<b>×2, ×3</b>으로 빠르게, <b>반복</b>을 켜면 같은 판을 계속 돌아요.',face:'dodam1'}],
+ lvup:[{q:'.lvpan',t:'레벨업 능력치 보는 법',x:'<b>오른 값</b>(초록)만큼 능력치가 올랐어요.<br><b>S급 기준</b>보다 내 값이 높으면 그 능력치는 S급 이상으로 크고 있는 거예요.<br>오른쪽 <b>등급</b>이 지금 성장 등급이에요.',face:'dodam1'}],
+ net:[{q:'.nqgrid',t:'어망',x:'그물에 걸린 물고기와 보물이 여기 보여요. 시간이 지나면 <b>자동으로 쌓여요</b>.'},
+  {q:'.nqbtns .btn.gold',t:'끌어올리기 / 내려놓기',x:'처음엔 <b>그물 내려놓기</b>를 눌러 낚시를 시작해요.<br>쌓이면 <b>끌어올리기</b>로 가방에 넣어요.'},
+  {q:'.nqbtns .btn:not(.gold):not(.gray)',t:'물고기 먹이기',x:'물고기를 드래곤에게 먹이면 <b>경험치</b>가 올라요. 높은 등급일수록 많이 줘요!',face:'dodam1'}],
+ detail:[{q:'.dpers',t:'성격',x:'성격은 4성부터 생겨요. <b>보너스 능력치</b>가 붙어요. 복합·삼중·유일일수록 좋아요.'},
+  {q:'#game .scene table',t:'능력치 표',x:'<b>S급 기준</b>과 내 값을 비교해요. 높을수록 좋은 개체예요.'}]};
+{const _ga=SCENES.mix.after;SCENES.mix.after=function(){const r=_ga&&_ga.apply(this,arguments);setTimeout(()=>{if(SCENE==='mix'&&!document.querySelector('.modal'))guide('mix',GDS.mix)},600);return r}}
+{const _ga=SCENES.hatch.after;SCENES.hatch.after=function(){const r=_ga&&_ga.apply(this,arguments);setTimeout(()=>{if(SCENE==='hatch'&&!document.querySelector('.modal'))guide('hatch',GDS.hatch)},600);return r}}
+{const _ga=SCENES.detail.after;SCENES.detail.after=function(){const r=_ga&&_ga.apply(this,arguments);setTimeout(()=>{if(SCENE==='detail'&&!document.querySelector('.modal'))guide('detail',GDS.detail)},700);return r}}
+{const _rbG=runBattle;runBattle=function(){if(B&&!B._gd&&B.t===0&&!(S.gd&&S.gd.battle)){B._gd=true;guide('battle',GDS.battle).then(()=>runBattle());return}return _rbG()}}
+{const _nqd=nqDraw;nqDraw=function(){_nqd();if(!(S.gd&&S.gd.net)&&NQ.tab==='net')setTimeout(()=>guide('net',GDS.net),300)}}
+{const _lvs=lvShow;lvShow=function(){_lvs();if(!(S.gd&&S.gd.lvup))setTimeout(()=>{if(document.querySelector('.lvpan'))guide('lvup',GDS.lvup)},500)}}
+(function(){const st=document.createElement('style');st.textContent=`
+.gdo{position:absolute;inset:0;z-index:200;cursor:pointer}
+.gdh{position:absolute;border-radius:16px;box-shadow:0 0 0 4px #ffe066,0 0 0 9999px #000b,0 0 30px 6px #ffe066;animation:gdP 1.4s ease-in-out infinite;pointer-events:none}
+.gdd{position:absolute;inset:0;background:#000b}
+@keyframes gdP{0%,100%{box-shadow:0 0 0 4px #ffe066,0 0 0 9999px #000b,0 0 20px 4px #ffe066}50%{box-shadow:0 0 0 6px #fff,0 0 0 9999px #000b,0 0 40px 10px #ffe066}}
+.gdb{position:absolute;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#1f2c5c,#121a3c);border:3px solid #ffe066;box-shadow:0 8px 24px #000c;animation:gzbZoom2 .35s cubic-bezier(.2,1.6,.4,1)}
+.gdb img{width:86px;height:86px;object-fit:contain;flex:none;margin-top:-30px;filter:drop-shadow(0 4px 6px #000a)}
+.gdb b{display:block;font-size:22px;color:#ffe066;-webkit-text-stroke:.8px #000;paint-order:stroke fill;margin-bottom:4px}
+.gdb p{margin:0;font-size:17px;line-height:1.5;color:#fff}.gdb p b{display:inline;font-size:17px;color:#7df5d6;-webkit-text-stroke:0}
+.gdb small{display:block;margin-top:8px;font-size:13px;color:#aab3d6;animation:gmPulse 1.2s ease-in-out infinite}
 `;document.head.appendChild(st)})();
