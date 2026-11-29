@@ -1348,7 +1348,7 @@ cardStar=function(sp){const c=SC[sp.t];return `<div class="fstar fst2" style="--
 // 부모 고르기: 남은 횟수순 정렬 · 선택 표시 · 자리 바꾸기
 SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.a:MIXP.b,other=isA?MIXP.b:MIXP.a;
  const sr=d=>STARS.indexOf(byId[d.sid].t);
- const L=[...S.dragons].filter(d=>byId[d.sid].t!=='7성 태초').sort((x,y)=>{if(isA){const lx=mixLeft(x)>0?1:0,ly=mixLeft(y)>0?1:0;if(lx!==ly)return ly-lx}return sr(y)-sr(x)||(y.lv||1)-(x.lv||1)});
+ const L=[...S.dragons].filter(d=>byId[d.sid].t!=='7성 태초').sort((x,y)=>{if(isA){const lx=mixLeft(x)>0?1:0,ly=mixLeft(y)>0?1:0;if(lx!==ly)return ly-lx}return sr(y)-sr(x)||G.indexOf(y.comp||y.g)-G.indexOf(x.comp||x.g)||(y.lv||1)-(x.lv||1)});
  const tag=(txt,bg,col)=>`<div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:7;padding:3px 14px;border-radius:14px;font-size:19px;font-weight:900;color:${col||'#2a1a00'};background:${bg};border:2px solid #fff;box-shadow:0 2px 8px #000a;white-space:nowrap;pointer-events:none">${txt}</div>`;
  const ring=c=>`<div style="position:absolute;inset:-4px;border-radius:20px;border:4px solid ${c};box-shadow:0 0 18px ${c};z-index:6;pointer-events:none"></div>`;
  const cards=L.map(d=>{const l=mixLeft(d);let on=`MIXP.${MIXP.pickFor}='${d.uid}';go('mix')`,add='',dim=false;

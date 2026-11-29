@@ -340,9 +340,9 @@ SCENES.resd={html(){const lv=S.lab.lv;
 <div style="position:absolute;left:60px;right:60px;top:100px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${RESD.map(([n,l,c])=>{const open=lv>=l;return `<button onclick="${open?`lockMsg('${n}은 준비 중이에요')`:`lockMsg('연구소장 Lv.${l}에 개방됩니다')`}" class="dgcard small ${open?'':'locked'}" style="--c1:${c};--c2:${c}88"><b style="font-size:26px;margin-top:30px" class="out">${n}</b><div style="margin-top:auto;margin-bottom:20px;padding:7px 20px;border-radius:20px;font-size:17px;font-weight:900;background:${open?'linear-gradient(180deg,#ffe066,#f59f00)':'#0008'};color:${open?'#3a2300':'#cfd6ff'}">${open?'입장':'🔒 Lv.'+l+' 개방'}</div></button>`}).join('')}</div>`}};
 
 // ===== 내 드래곤 =====
-let FIL={star:null,attr:null,sort:'pw'};
+let FIL={star:null,attr:null,sort:'star'};
 function listL(){let L=S.dragons.slice();if(FIL.star)L=L.filter(d=>byId[d.sid].t===FIL.star);if(FIL.attr)L=L.filter(d=>byId[d.sid].a===FIL.attr);
- const pw=d=>power(stats(d)),st=d=>STARS.indexOf(byId[d.sid].t);L.sort(FIL.sort==='pw'?(a,b)=>pw(b)-pw(a):FIL.sort==='star'?(a,b)=>st(b)-st(a)||pw(b)-pw(a):(a,b)=>G.indexOf(b.g)-G.indexOf(a.g)||st(b)-st(a)||pw(b)-pw(a));return L}
+ const pw=d=>power(stats(d)),st=d=>STARS.indexOf(byId[d.sid].t);L.sort(FIL.sort==='pw'?(a,b)=>pw(b)-pw(a):FIL.sort==='star'?(a,b)=>st(b)-st(a)||G.indexOf(b.comp||b.g)-G.indexOf(a.comp||a.g)||(b.lv||1)-(a.lv||1)||pw(b)-pw(a):(a,b)=>G.indexOf(b.g)-G.indexOf(a.g)||st(b)-st(a)||pw(b)-pw(a));return L}
 function navDetail(uid,dir){const L=listL();if(L.length<2)return;let i=L.findIndex(d=>d.uid===uid);if(i<0)i=0;const n=L[(i+dir+L.length)%L.length];go('detail',n.uid,true);const c=document.getElementById('dcardbig');if(c){c.classList.add(dir>0?'swin-r':'swin-l')}}
 SCENES.list={html(){const L=listL();
  return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,#2a3a7a,#0b1230 70%)"></div><button class="btn gray back" onclick="go('main')">←</button><div class="title out" style="font-size:30px">드래곤 둥지 <span style="font-size:18px;color:#cfd6ff">${S.dragons.length}마리</span></div>
@@ -530,7 +530,7 @@ ${op?`<button class="btn ${dn?'':'gold'}" style="padding:12px 18px;font-size:18p
 let PREP=[1,1];
 SCENES.prep={after(){prepDrag()},html(){const edit=!PREP;const [c,k]=PREP||[1,1],ch=CH[c-1];const pool=stagePool(c,k);const party=S.party.map(byUid).filter(Boolean);
  const slot=(d,i)=>{if(!d)return `<div class="pwrap"><div class="pslot empty" data-pi="${i}" onclick="lockMsg('아래 목록에서 드래곤을 눌러 넣어요')"><span>+</span></div><div class="pinfo">${i===0?'<b style="color:#ffd43b">👑 파티장 자리</b>':'빈 칸'}</div></div>`;const sp=byId[d.sid];return `<div class="pwrap">${i===0?`<div class="lcrown">👑 파티장</div>`:''}<div class="pslot ${i===0?'lead':''}" data-pi="${i}" data-uid="${d.uid}" style="--t:${SC[sp.t]}"><div class="pface" style="background-image:url(${faceImg(sp.id)})"></div><div class="pgr"><div>${gr(d.g,26)}<small>성장</small></div><div>${gr(d.comp,26)}<small>자질</small></div></div><div class="pnm">${esc(sp.n)}</div></div><div class="pinfo">${sc(sp.t)}<b>Lv.${d.lv}</b></div></div>`};
- const L=[...S.dragons].sort((a,b)=>STARS.indexOf(byId[b.sid].t)-STARS.indexOf(byId[a.sid].t)||power(stats(b))-power(stats(a)));
+ const L=[...S.dragons].sort((a,b)=>STARS.indexOf(byId[b.sid].t)-STARS.indexOf(byId[a.sid].t)||G.indexOf(b.comp||b.g)-G.indexOf(a.comp||a.g)||(b.lv||1)-(a.lv||1)||power(stats(b))-power(stats(a)));
  const tp=party.reduce((a,d)=>a+power(stats(d)),0);
  return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#3a2a1a,#140d08 70%)"></div><div class="labgrid" style="opacity:.4"></div>
 ${edit?`<button class="btn gray back" onclick="go('main')">←</button><div class="title out" style="font-size:28px">파티 편성</div>`:`<button class="btn gray back" onclick="MAPPANEL=true;MAPCH=${c};go('map')">←</button><div class="title out" style="font-size:28px">${c}장 ${ch.n} <span style="font-size:20px;color:#ffe28a">· ${k===10?'보스':k===5?'5 중간보스':k+'스테이지'}</span></div>`}
