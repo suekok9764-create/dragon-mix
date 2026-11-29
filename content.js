@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300605';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300624';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2186,7 +2186,7 @@ function shTot(){return (S.mixCh||0)*SHELL_ONE+(S.shell||0)}
 function shAdd(v){S.shell=(S.shell||0)+v;S.mixCh=S.mixCh||0;while(S.shell>=SHELL_ONE&&S.mixCh<SHELL_MAXCH){S.shell-=SHELL_ONE;S.mixCh++}}
 window.shUse=function(){if(!(S.mixCh>0)){toast(`알 껍질 ${SHELL_ONE}개를 모으면 믹스 횟수를 바로 채울 수 있어요`);return}
  confirmBox(`믹스 횟수 즉시 회복을 쓸까요?<br><span style="font-size:15px;color:#aab3d6">모든 드래곤의 첫 부모 횟수가 바로 다 차요 (남은 회복 ${S.mixCh}개)</span>`,()=>{S.mixCh--;(S.dragons||[]).forEach(d=>{try{mixSync(d);d.mc=mixCap(d);d.mlock=false;d.mt=Date.now()}catch(e){}});save(true);toast('믹스 횟수를 모두 채웠어요!');go(SCENE==='mixpick'?'mixpick':SCENE)})};
-function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg" onclick="shUse()" title="알 껍질"><span class="shl">🥚 알 껍질</span><span class="shbar"><i style="width:${ch>=SHELL_MAXCH?100*sh/(SHELL_ONE-1):100*sh/SHELL_ONE}%"></i></span><span class="shn">${sh}/${SHELL_ONE}</span><span class="shc">${[0,1,2].map(k=>`<i class="${k<ch?'on':''}"></i>`).join('')}</span>${ch?'<b>즉시 회복</b>':''}</button>`}
+function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg" onclick="shUse()" title="알 껍질"><span class="shl">알 껍질</span><span class="shbar"><i style="width:${ch>=SHELL_MAXCH?100*sh/(SHELL_ONE-1):100*sh/SHELL_ONE}%"></i></span><span class="shn">${sh}/${SHELL_ONE}</span><span class="shc">${[0,1,2].map(k=>`<i class="${k<ch?'on':''}"></i>`).join('')}</span>${ch?'<b><img src="img/ui6/mixfill.webp" style="height:18px;vertical-align:middle"> 즉시 회복</b>':''}</button>`}
 {const _mx5=SCENES.mix.html;SCENES.mix.html=function(){return _mx5.apply(this,arguments)+shGauge()}}
 // 둥지 10칸 + 알 겹치기
 {const _hh5=SCENES.hatch.html;SCENES.hatch.html=function(){while(S.slots.length<10)S.slots.push(null);
@@ -2195,7 +2195,7 @@ function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg"
  const total=all.length-inSlot.size;S.eggs=keep;let h;try{h=_hh5.apply(this,arguments)}finally{S.eggs=all}
  Object.values(grp).forEach(({e,n})=>{if(n>1)h=h.replace(`onclick="putEgg('${e.eid}')">`,`onclick="putEgg('${e.eid}')"><i class="eggn">×${n}</i>`)});
  h=h.replace(/class="traytab">보관함 <b>\d+<\/b>/,`class="traytab">보관함 <b>${total}</b>`);
- h=h.replace('<button class="btn hb1" onclick="hourAll()">','<button class="btn hb1 red" onclick="eggSellPick()">🥚 알 판매</button><button class="btn hb1" onclick="hourAll()">');
+ h=h.replace('<button class="btn hb1" onclick="hourAll()">','<button class="btn hb1 red" onclick="eggSellPick()"><img class="bi4" src="img/ui6/shell.webp">알 판매</button><button class="btn hb1" onclick="hourAll()">');
  return h}}
 // 알 판매 (등급 골라서 한 번에)
 let ESEL=new Set();
@@ -2203,7 +2203,7 @@ window.eggSellPick=function(){const st=fillStore().filter(e=>SHELL[byId[e.sid].t
  const cnt={};st.forEach(e=>{const t=byId[e.sid].t;cnt[t]=(cnt[t]||0)+1});const tiers=STARS.filter(t=>SHELL[t]).reverse();ESEL=new Set([...ESEL].filter(t=>cnt[t]));
  closeModal();const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.85)';m.onclick=e=>{if(e.target===m)m.remove()};
  const draw=()=>{const L=st.filter(e=>ESEL.has(byId[e.sid].t));const sum=L.reduce((a,e)=>a+SHELL[byId[e.sid].t],0);const room=SHELL_CAP-shTot();
-  m.innerHTML=`<div class="glass pop" style="width:800px;padding:20px 24px;text-align:center"><div style="font-size:26px;font-weight:900;color:#ffe28a">🥚 어떤 알을 팔까요?</div><div style="color:#cfd6ff;font-size:16px;margin:4px 0 14px">팔면 <b style="color:#ffe28a">알 껍질</b>이 쌓여요 · ${SHELL_ONE}개마다 믹스 횟수 즉시 회복 1개 (최대 ${SHELL_MAXCH}개) · 7성 알은 못 팔아요</div>
+  m.innerHTML=`<div class="glass pop" style="width:800px;padding:20px 24px;text-align:center"><div style="font-size:26px;font-weight:900;color:#ffe28a"><img src="img/ui6/shells.webp" style="width:40px;vertical-align:middle"> 어떤 알을 팔까요?</div><div style="color:#cfd6ff;font-size:16px;margin:4px 0 14px">팔면 <b style="color:#ffe28a">알 껍질</b>이 쌓여요 · ${SHELL_ONE}개마다 믹스 횟수 즉시 회복 1개 (최대 ${SHELL_MAXCH}개) · 7성 알은 못 팔아요</div>
   <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${tiers.map(t=>{const z=!cnt[t],on=!z&&ESEL.has(t);return `<button class="fsel" ${z?'disabled':''} data-t="${t}" style="width:140px;padding:8px 6px;border-radius:16px;font-size:18px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;border:3px solid ${on?'#fff':'#fff3'};background:${on?`linear-gradient(180deg,${SC[t]},color-mix(in srgb,${SC[t]} 55%,#000))`:'#ffffff10'};opacity:${z?.3:on?1:.6}">${on?'✔ ':''}${SN[t]} ${STL[t]||''}<br><span style="font-size:14px">${cnt[t]||0}개 · 껍질 ${SHELL[t]}</span></button>`}).join('')}</div>
   <div style="margin:14px auto 4px;display:flex;justify-content:center">${shGauge()}</div>
   <div style="color:#fff;font-size:17px;margin:8px 0 12px">고른 알 <b style="color:#ffe28a">${fmt(L.length)}개</b> · 얻는 껍질 <b style="color:#7df5d6">+${fmt(Math.min(sum,Math.max(0,room)))}</b>${sum>room?` <span style="color:#ff8787">(껍질이 가득 차서 일부만 팔려요)</span>`:''}</div>
@@ -2369,3 +2369,44 @@ window.mpClr=function(){MPF.t.clear();MPF.a.clear();go('mixpick')};
 .cpe .cpi{width:80px;height:90px;display:flex;align-items:center;justify-content:center}.cpe .cpi svg,.cpe .cpi img{max-width:80px;max-height:90px}
 .cpe b{font-size:15px;color:#fff}.cpe span{font-size:13px;color:#cfd6ff;display:flex;align-items:center;gap:3px}
 `;document.head.appendChild(st)})();
+
+// ===== 6탄 그림 (190~198): 금속 등급 글자 · 금속 별 · 등급 이름판 · 속성 문장 · 창 · 버튼 · 탭 · 닫기/뒤로 · 말풍선 · 아이템틀 · 알 껍질 =====
+(function(){const P='img/ui6/';
+ try{for(let i=0;i<7;i++)UIP['ifr'+i]=P+'ifr'+i+'.webp';UIP.x_back=P+'back.webp';UIP.x_close=P+'close.webp'}catch(e){}
+ const AF={'불':'fire','물':'water','풀':'grass','바람':'wind','바위':'rock','전기':'elec','빛':'light','어둠':'dark'};
+ ai=(a,s=24)=>AF[a]?`<img class="aem" src="${P}at_${AF[a]}.webp" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle">`:'';
+ const LF={F:'F',E:'E',D:'D',C:'C','C+':'C',B:'B','B+':'B',A:'A','A+':'A',S:'S','S+':'Sp',SS:'SS','SS+':'SSp',SSS:'SSS',EX:'EX'};
+ window.gLetter=(g,s)=>`<span class="glt" style="--s:${s}px"><img src="${P}L_${LF[g]||'F'}.webp" alt="${g}"></span>`;
+ const _g6=gr;gr=function(g,s){if(!LF[g])return _g6(g,s);return gLetter(g,Math.round((s||28)*1.15))};
+ window.grw=function(g,sz=28){g=g||'F';return `<span class="glt gw" style="--s:${Math.round(sz*1.15)}px"><img src="${P}L_${LF[g]||'F'}.webp" alt="${g}"><i>▲</i></span>`};
+ window.starRow=(t,s=18)=>{const n=SNUM(t),plus=t.includes('+'),i7=t.startsWith('7');const src=k=>i7?P+'star5.webp':(STARS.indexOf(t)>=7?P+'star3.webp':(plus&&k===n-1?P+'star1.webp':P+'star0.webp'));return Array.from({length:n},(_,k)=>`<img src="${src(k)}" style="width:${s}px;height:${s}px">`).join('')};
+ cardStar=function(sp){const i=Math.max(0,STARS.indexOf(sp.t));return `<div class="fstar fst6">${ai(sp.a,26)}<span class="fsp" style="background-image:url(${P}plate${i}.webp)"><span class="fss">${starRow(sp.t,16)}</span><span class="fsl">${STL[sp.t]||''}</span></span></div>`};
+ const st=document.createElement('style');st.textContent=`
+.glt{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;height:var(--s);min-width:calc(var(--s)*.9);vertical-align:middle}
+.glt img{height:100%;width:auto;max-width:calc(var(--s)*2.2);object-fit:contain;filter:drop-shadow(0 2px 3px #000c)}
+.glt.gw i{position:absolute;right:-4px;top:-4px;font-style:normal;font-size:calc(var(--s)*.32);color:#7df5d6;text-shadow:0 0 4px #000,0 0 6px #7df5d6}
+.fst6{left:4px;top:4px;gap:4px;padding:0;background:none;box-shadow:none;z-index:3;display:flex;align-items:center}
+.fst6 .fsp{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 26px;background:center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+.fst6 .fss{display:inline-flex;gap:0}.fst6 .fsl{font-size:16px;font-weight:900;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill;white-space:nowrap}
+.btn{border-image-source:url(${P}b_navy.webp) !important;border-image-slice:60 80 60 80 fill !important}
+.btn.gold{border-image-source:url(${P}b_gold.webp) !important;color:#2a1a00 !important;-webkit-text-stroke:0 !important;text-shadow:0 1px 0 #fff6 !important}
+.btn.green{border-image-source:url(${P}b_teal.webp) !important}.btn.red{border-image-source:url(${P}b_red.webp) !important}
+.btn.gray{border-image-source:url(${P}b_taboff.webp) !important;border-image-slice:44 80 44 80 fill !important}
+.btn.back,.btn.gray.back,.btn.xbtn,.btn.gray.xbtn{border-image-source:none !important;border-image:none !important}
+.btn.back{background:url(${P}back.webp) center/contain no-repeat !important}.btn.xbtn{background:url(${P}close.webp) center/contain no-repeat !important}
+.tab{background-image:url(${P}b_taboff.webp) !important}.tab.on{background-image:url(${P}b_tabon.webp) !important;color:#2a1a00 !important;-webkit-text-stroke:0 !important;text-shadow:none !important}
+.modal .glass.pop{border-image-source:url(${P}win.webp) !important;border-image-slice:40 fill !important;border-image-width:22px !important;border-image-outset:6px !important}
+.gdtx{border-image:url(${P}bubble.webp) 40 50 60 50 fill / 20px 26px 30px 26px !important}
+.shg .shl::before{content:'';display:inline-block;width:26px;height:24px;margin-right:4px;vertical-align:middle;background:url(${P}shell.webp) center/contain no-repeat}
+`;document.head.appendChild(st)})();
+// 알 껍질 아이콘 글자 대신 그림으로
+{const _sg=window.shUse;}
+// ===== 글씨 전체 키우기: 22px보다 작은 글씨를 1.15배(최소 14px) =====
+(function(){const RATE=1.15,MIN=14,MAX=22;let tm=0;
+ const run=()=>{tm=0;const g=document.getElementById('game');if(!g)return;const L=g.querySelectorAll('*:not([data-fb])');const todo=[];
+  for(const e of L){e.dataset.fb=1;if(e.tagName==='svg'||e.closest('svg'))continue;let t=false;for(const n of e.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=true;break}}if(!t)continue;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs&&fs<MAX)todo.push([e,fs])}
+  for(const [e,fs] of todo)e.style.fontSize=Math.round(Math.max(MIN,fs*RATE)*10)/10+'px'};
+ const kick=()=>{if(!tm)tm=setTimeout(run,60)};
+ const start=()=>{const g=document.getElementById('game');if(!g){setTimeout(start,300);return}new MutationObserver(kick).observe(g,{childList:true,subtree:true});kick()};start()})();
+try{GDS.list=GDS.list.map(s=>s.q==='.fcard .fst4'?{...s,q:'.fcard .fst6'}:s.q==='.fcard .gm'?{...s,q:'.fcard .glt:not(.gw)',x:'금속 글자가 <b>자질</b>이에요. 태어날 때 정해지는 타고난 재능이고, F부터 SSS까지 있어요.'}:s.q==='.fcard .grw4'?{...s,q:'.fcard .glt.gw',x:'작은 ▲가 붙은 글자는 <b>성장 등급</b>이에요. 레벨업 할 때 능력치가 얼마나 잘 크는지 보여줘요.'}:s)}catch(e){}
+(function(){const st=document.createElement('style');st.textContent=`.fcard .glt.gw,.dcard .glt.gw{--s:30px !important}.fcard .glt:not(.gw),.dcard .glt:not(.gw){--s:26px !important}`;document.head.appendChild(st)})();
