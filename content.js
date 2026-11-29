@@ -368,7 +368,7 @@ let MIXOPT={reag:[],stone:null,sn:0,scale:false};
 window.mixInfo=function(){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(!A||!Bd)return null;const ta=byId[A.sid].t,tb=byId[Bd.sid].t;
  if(A.uid===Bd.uid)return {err:'서로 다른 두 마리를 골라 주세요'};const lo=(ta in SCODE)&&(tb in SCODE),hi=(ta in S56)&&(tb in S56);
  if(!lo&&!hi)return {err:'1~4성끼리, 5~6성끼리만 섞을 수 있어요<br>7성 태초는 믹스 결과로만 나와요'};
- {const z=mixLeft(A)<=0?A:mixLeft(Bd)<=0?Bd:null;if(z)return {err:`${esc(byId[z.sid].n)}${josa(byId[z.sid].n)} 부모 횟수를 다 썼어요<br>이 드래곤은 더 이상 믹스 부모로 쓸 수 없어요`}}
+ if(mixLeft(A)<=0)return {err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>두 번째 부모로는 계속 쓸 수 있어요`};
  const ra=STARS.indexOf(ta),rb=STARS.indexOf(tb);const [l,h]=ra<=rb?[ta,tb]:[tb,ta];let row,key,stars,p7=0;
  if(lo){key=SCODE[l]+'x'+SCODE[h];row=MIX[key].slice();stars=MIXSTAR}else{key=S56[l]+'x'+S56[h];const r=MIX56[key];p7=r[4];row=r.slice(0,4);if(MIXOPT.scale&&p7){if(key.includes('5'))row[0]=Math.max(0,row[0]-p7);else row[3]-=p7;row.push(p7)}else row.push(0);stars=STAR56}
  const hs=STARS[Math.max(ra,rb)];const nest=lo?NEST[hs]:SNUM(hs)===5?5:8;const aa=byId[A.sid].a,ab=byId[Bd.sid].a;
@@ -842,7 +842,7 @@ function mixGauge(eggs,info,multi){const pls=eggs.map(e=>gPlan(e,info));const m=
   const e=eggs[0];m.querySelector('.gbtns').innerHTML=multi?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
  m.querySelector('.gskip').onclick=fin;T.push(setTimeout(fin,end+250))}
 window.doMix=function(quiet){if(quiet)return _dm0(true);const info=mixInfo();const e=_dm0(true);if(!e)return;save(true);questCheck();mixGauge([e],info,false)};
-window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0&&mixLeft(byUid(MIXP.b))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
+window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
 
 // ================= 원화 2탄 (49~114) =================
 // 배경 스프라이트: bg2a = 49~56, bg2b = 57~64 (4×2)
@@ -960,13 +960,14 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
    else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
    b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')});
-  setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=5||allFull)finish()},620)};
+  setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=5||allFull)finish()},multi?430:620)};
  const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
   boxes.forEach((b,j)=>{const e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('glow');const h=b.querySelector('.ghint');h.className='ghint '+(sp.a==='빛'?'hl':sp.a==='어둠'?'hd':'hb');h.style.setProperty('--c',AC[sp.a]);
    setTimeout(()=>{b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b style="color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)} 알</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz},650)});
   setTimeout(()=>{save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`},800)};
  if(eggs.some(e=>!e.gz)){eggs.forEach(e=>{if(!e.gz)e.gz={p:[1,1,1,1,1],k:0,steps:[null,null,null,null,null]}})}
- m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},700)}};
+ m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},700)};
+ if(multi){m.querySelector('.gbtns').innerHTML='<div style="color:#ffe28a;font-weight:900;font-size:17px">자동 주입 중… ▶▶</div>';setTimeout(()=>{press();auto=setInterval(()=>{if(t>=5){clearInterval(auto);return}press()},500)},500)}};
 (function(){const st=document.createElement('style');st.textContent=`
 .gztitle{color:#ffe28a;font-weight:900;font-size:26px;-webkit-text-stroke:1px #0008}
 .gzsub{color:#cfd6ff;font-size:15px;margin:2px 0 12px}
@@ -1332,3 +1333,7 @@ const TFR=t=>{const i=STARS.indexOf(t);return 'ifr'+[0,1,2,3,3,4,4,5,5,6][Math.m
 .pslot.pc2 .pst{left:8px}
 .lcrown{z-index:7}
 `;document.head.appendChild(st)})();
+
+// 모래시계·둥지 무제한
+const UNLIM=99999;function unlimFill(){if(typeof S!=='undefined'&&S&&S.started){if(S.hour<UNLIM)S.hour=UNLIM;if(S.nest<UNLIM)S.nest=UNLIM}}
+setInterval(unlimFill,500);{const _gU=window.go;window.go=function(){unlimFill();return _gU.apply(this,arguments)}}
