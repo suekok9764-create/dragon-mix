@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611292152';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611292153';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1943,4 +1943,28 @@ function nqFeed(uid,cnt){const g=NQ.sel,d=byUid(uid);if(!d||!(S.fishInv[g]>0)){l
 .nqd.lvfx{animation:nqLv .8s}@keyframes nqLv{0%{box-shadow:0 0 0 0 #ffe066}40%{box-shadow:0 0 0 4px #ffe066,0 0 24px #ffe066}100%{box-shadow:inset 0 0 0 2px var(--t)}}
 .nqfl{position:absolute;right:70px;top:4px;color:#8ce99a;font-weight:900;font-size:16px;animation:nqF .9s ease-out forwards;pointer-events:none}@keyframes nqF{to{transform:translateY(-22px);opacity:0}}
 .lvpan{z-index:95 !important}
+`;document.head.appendChild(st)})();
+
+// ===== 우편함 보기 쉽게 =====
+const RWI={gold:'gold',coin:'coin',hour:'hour',nest:'nest',gnest:'gnest',reag:'reag',scale:'it_scale',catbox:'catbox',ori:'it_ori',hpiece:'it_hpiece',ess:'ess',lure:'lure',orb:'rorb',exp:'labexp'};
+const agoT=t=>{const s=(Date.now()-(t||Date.now()))/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'};
+mailOpen=function(){closeModal();const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};const L=[...(S.mail||[]).map(x=>({...x,loc:1})),...MAILDB].sort((a,b)=>(b.t||0)-(a.t||0));
+ const chip=(k,v)=>`<span class="mlc">${RWI[k]&&UIP[RWI[k]]?`<img src="${UIP[RWI[k]]}">`:'🎁'}<b>${RW[k]||k}</b><i>${fmt(v)}</i></span>`;
+ m.innerHTML=`<div class="glass pop mlp"><button class="nqx" onclick="closeModal()">✕</button><div class="mlh">${AI('mail',44)}<b>우편함</b><span>${L.length?`받을 우편 <em>${L.length}</em>개`:''}</span></div>
+ <div class="mll scroll">${L.map(x=>{const egg=!x.loc&&x.egg&&byId[x.egg.sid];const t=x.loc?x.title:x.kind==='coop'?`${esc(frName(x.from))}님과 협동 믹스한 알`:`${esc(frName(x.from))}님이 보낸 알 선물`;
+  const rw=x.loc?Object.entries(x.rw||{}).map(([k,v])=>chip(k,v)).join(''):egg?`<span class="mlc" style="--c:${SC[egg.t]}">${eggSvg(egg,'',.35)}<b>${SN[egg.t]} ${SL(egg.t)} 알</b></span>`:'';
+  return `<div class="mli"><div class="mlic">${x.loc?(x.egg?'🥚':'🎁'):'💌'}</div><div class="mlb"><div class="mlt"><b>${t}</b><small>${agoT(x.t)}</small></div><div class="mlr">${rw}${x.loc&&x.egg?'<span class="mlc">🥚<b>알 1개</b></span>':''}</div></div><button class="btn gold" onclick="mailGet('${x.id}',${x.loc?1:0})">받기</button></div>`}).join('')||`<div class="mle">${AI('mail',80)}<b>새 우편이 없어요</b><span>레벨업 보상·친구 선물이 여기로 와요</span></div>`}</div>
+ ${L.length?`<div class="mlf"><button class="btn gold" onclick="mailAll()">📬 모두 받기 (${L.length})</button></div>`:''}</div>`;$('#game').appendChild(m)};
+(function(){const st=document.createElement('style');st.textContent=`
+.mlp{position:relative;width:760px;max-height:660px;padding:20px 24px;display:flex;flex-direction:column}
+.mlh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mlh b{font-size:30px;color:#ffe28a;-webkit-text-stroke:1px #000;paint-order:stroke fill}.mlh span{font-size:17px;color:#cfd6ff;margin-left:6px}.mlh em{font-style:normal;color:#ff8787;font-weight:900;font-size:20px}
+.mll{flex:1;min-height:0;max-height:470px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.mli{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,#1b2550,#121a3c);box-shadow:inset 0 0 0 2px #ffffff18}
+.mlic{width:56px;height:56px;flex:none;border-radius:14px;background:#ffd43b22;display:flex;align-items:center;justify-content:center;font-size:32px}
+.mlb{flex:1;min-width:0}.mlt{display:flex;align-items:baseline;gap:8px}.mlt b{font-size:19px;color:#fff}.mlt small{color:#8b93b8;font-size:13px}
+.mlr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mlc{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:12px;background:#0007;box-shadow:inset 0 0 0 1.5px #ffe28a55}.mlc img{width:28px;height:28px;object-fit:contain}.mlc b{font-size:14px;color:#cfd6ff}.mlc i{font-style:normal;font-size:17px;font-weight:900;color:#ffe28a}
+.mli .btn{font-size:19px !important;padding:10px 22px !important}
+.mle{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px;color:#aab3d6}.mle b{font-size:22px;color:#fff}.mle .aico{opacity:.6}
+.mlf{display:flex;justify-content:center;margin-top:12px}.mlf .btn{font-size:22px !important;padding:12px 40px !important}
 `;document.head.appendChild(st)})();
