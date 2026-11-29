@@ -501,7 +501,7 @@ function mixPanel(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const tabs=[['pro
   body=`<div class="spgrid">${L.slice(0,40).map(([sp,p])=>{const own=!!S.dex[sp.id];return `<div class="spc" style="--t:${SC[sp.t]}" title="${esc(sp.n)}"><div class="spf" style="background-image:url(${faceImg(sp.id)});${own?'':'filter:brightness(0) opacity(.75)'}"></div><b>${p>=1?p.toFixed(1):p.toFixed(2)}%</b><span>${own?esc(sp.n):'???'}</span></div>`}).join('')}</div><div style="font-size:12px;color:#aab3d6;margin-top:4px">도감에 등록한 종만 이름과 색이 보여요 · 높은 확률 순 ${Math.min(40,L.length)}종</div>`}
  else body=`<div style="display:flex;gap:6px">${info.row.map((p,i)=>{const T=info.stars[i];return p?`<div style="flex:1;min-width:0;overflow:hidden;border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,${SC[T]}55,${SC[T]}22);box-shadow:inset 0 0 0 2px ${SC[T]};text-align:center"><div style="font-size:14px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;white-space:nowrap">${SN[T]} ${SL(T)}</div><b style="font-size:22px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill">${+p.toFixed(2)}%</b></div>`:''}).join('')}${info.hi&&info.p7&&!(MIXOPT.scale&&IT('태고의 비늘')>0)?`<div style="flex:1;min-width:0;overflow:hidden;border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,#7df5d644,#7df5d611);box-shadow:inset 0 0 0 2px #7df5d6;text-align:center;opacity:.9"><div style="font-size:13px;font-weight:900;color:#7df5d6">★7 태초</div><b style="font-size:20px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill">${+info.p7}%</b><div style="font-size:11px;color:#7df5d6;font-weight:900">태고의 비늘 필요</div></div>`:''}</div>
 <div style="margin:10px 0 6px;font-weight:900">🔮 속성 확률</div><div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(info.attr).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<div style="display:flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border-radius:20px;background:${AC[a]}${p>=30?'55':'22'};box-shadow:inset 0 0 0 2px ${AC[a]}${p>=30?'':'88'}">${ai(a,24)}<b style="font-size:${p>=30?20:17}px">${+p.toFixed(1)}%</b></div>`).join('')}</div>`;
- return `<div style="display:flex;gap:6px;margin-bottom:8px">${tabs.map(([k,t])=>`<button class="tab ${MIXTAB===k?'on':''}" style="font-size:17px;padding:8px 16px" onclick="MIXTAB='${k}';go('mix',undefined,true)">${t}</button>`).join('')}</div>${body}`}
+ return `<div style="display:flex;gap:6px;margin-bottom:8px">${tabs.map(([k,t])=>`<button class="tab ${MIXTAB===k?'on':''}" style="font-size:17px;padding:8px 16px" onclick="MIXTAB='${k}';go('mix',undefined,true)">${t}</button>`).join('')}<button class="mxtbl" onclick="mixTable()">📋 확률표</button></div><div class="mxbody">${body}</div>`}
 {const _mh=SCENES.mix.html;SCENES.mix.html=function(){let h=_mh();if(!MIXOK())return h;const info=mixInfo();
  if(info&&!info.err){const a=h.indexOf('<div class="glass" style="position:absolute;left:350px;right:350px;top:318px;height:272px;');if(a>=0){const st=h.indexOf('>',a)+1;const end=h.indexOf('</div>\n<div style="position:absolute;left:356px;right:356px;bottom:14px',st);if(end>0)h=h.slice(0,st)+mixPanel(info)+h.slice(end)}}
  if(MIXP.a&&MIXP.b)h+=`<button class="mixswap" onclick="mixSwap()">⇄ 부모 바꾸기</button>`;return h}}
@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291655';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291700';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1774,3 +1774,36 @@ window.couponUse=function(){const m=document.createElement('div');m.className='m
  (document.getElementById('game')||document.body).appendChild(m);
  m.querySelector('#cpgo').onclick=()=>{const c=(m.querySelector('#cpin').value||'').trim().toUpperCase();const cp=COUPONS[c];const msg=t=>m.querySelector('#cpmsg').textContent=t;if(!cp)return msg('없는 쿠폰이에요');S.cpn=S.cpn||{};if(S.cpn[c])return msg('이미 받은 쿠폰이에요');const r=cp.give();S.cpn[c]=Date.now();save(true);document.querySelectorAll('.modal').forEach(x=>x.remove());toast('🎁 '+r+' 받았어요! 부화소 보관함을 보세요');go('hatch')}};
 window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){try{_o.apply(this,arguments)}catch(e){console.warn(e)}const g=document.querySelector('.modal:last-child .glass');if(g)g.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px" onclick="couponUse()">🎁 쿠폰 입력</button>`)}});
+
+// 조합 확률표 (전체 화면)
+window.mixTable=function(){const nm=t=>`${SN[t]} ${SL(t)}`;const pc=v=>v?(v>=1?+v.toFixed(2):+v.toFixed(3))+'%':'';
+ const lab=k=>k.split('x').map(x=>'★'+x).join(' × ');
+ const S1=['1성 일반','2성 고급','3성 희귀','4성 영웅','4성 영웅+','5성 전설'];const S2=['5성 전설','5성 전설+','6성 신화','6성 신화+','7성 태초'];
+ const tbl=(title,sub,rows,stars)=>`<div class="mtb"><div class="mtbh"><b>${title}</b><span>${sub}</span></div><table><tr><th>부모 조합</th>${stars.map(t=>`<th style="--c:${SC[t]}"><i>${nm(t)}</i></th>`).join('')}</tr>${rows.map(([k,r])=>{const mx=Math.max(...r.slice(0,stars.length-(stars===S2?1:0)));return `<tr><td class="mk">${lab(k)}</td>${stars.map((t,i)=>{const v=r[i];return `<td class="${v?'':'z'} ${v===mx?'top':''}" style="--c:${SC[t]}">${v?`<b>${pc(v)}</b><u style="width:${Math.min(100,Math.max(4,Math.sqrt(v)*10))}%"></u>`:'·'}</td>`}).join('')}</tr>`}).join('')}</table></div>`;
+ const m=document.createElement('div');m.className='modal mxfull';m.style.zIndex=150;
+ m.innerHTML=`<button class="mxx" onclick="this.closest('.modal').remove()">✕</button><div class="mxin"><div class="mxt">📋 믹스 조합 확률표</div><div class="mxs">두 부모의 별 등급으로 정해져요 · 유전자 주입 7번을 어떻게 하든 최종 확률은 이 표 그대로예요</div>
+ ${tbl('🥚 1~4성+ 믹스','1~4성끼리만 섞을 수 있어요',Object.entries(MIX),S1)}
+ ${tbl('🐉 5~6성+ 믹스','5~6성끼리만 섞을 수 있어요 · 7성은 태고의 비늘을 넣을 때만',Object.entries(MIX56),S2)}
+ <div class="mxs" style="margin-top:6px">⏳ 첫 부모만 횟수가 줄어요 · 다 쓰면 5분 뒤 전부 회복 · 두 번째 부모는 횟수가 안 줄어요</div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m)};
+(function(){const st=document.createElement('style');st.textContent=`
+.mxbody{max-height:206px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+.mxtbl{margin-left:auto;flex:none;padding:6px 12px;border-radius:12px;border:2px solid #ffe28a;background:#ffe28a22;color:#ffe28a;font-weight:900;font-size:15px}
+.mxfull{background:#05070ff7 !important;display:block !important;overflow:hidden}
+.mxx{position:absolute;right:18px;top:14px;z-index:3;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:#e03131;color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 12px #000a}
+.mxin{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 90px 40px 40px}
+.mxt{font-size:34px;font-weight:900;color:#ffe28a;-webkit-text-stroke:1px #000;paint-order:stroke fill}
+.mxs{font-size:16px;color:#cfd6ff;margin:4px 0 14px}
+.mtb{margin-bottom:22px;border-radius:18px;background:#0b1230;box-shadow:inset 0 0 0 2px #ffffff22;padding:14px 16px}
+.mtbh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.mtbh b{font-size:24px;color:#fff}.mtbh span{font-size:15px;color:#aab3d6}
+.mtb table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.mtb th{font-size:15px;padding:6px 2px}.mtb th i{font-style:normal;display:inline-block;padding:3px 10px;border-radius:10px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;white-space:nowrap}
+.mtb th:first-child{width:150px}
+.mtb td{position:relative;text-align:center;padding:8px 2px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#121a3c);font-size:18px;overflow:hidden}
+.mtb td b{position:relative;z-index:1;color:#fff;font-weight:900}
+.mtb td u{position:absolute;left:0;bottom:0;height:4px;background:var(--c);text-decoration:none}
+.mtb td.z{background:#ffffff06;color:#ffffff33}
+.mtb td.top{box-shadow:inset 0 0 0 2px var(--c)}
+.mtb td.mk{background:#ffffff10;font-weight:900;color:#ffe28a;font-size:17px;white-space:nowrap}
+.mtb tr:hover td{filter:brightness(1.15)}
+`;document.head.appendChild(st)})();
