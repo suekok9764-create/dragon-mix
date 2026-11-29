@@ -1337,3 +1337,10 @@ const TFR=t=>{const i=STARS.indexOf(t);return 'ifr'+[0,1,2,3,3,4,4,5,5,6][Math.m
 // 모래시계·둥지 무제한
 const UNLIM=99999;function unlimFill(){if(typeof S!=='undefined'&&S&&S.started){if(S.hour<UNLIM)S.hour=UNLIM;if(S.nest<UNLIM)S.nest=UNLIM}}
 setInterval(unlimFill,500);{const _gU=window.go;window.go=function(){unlimFill();return _gU.apply(this,arguments)}}
+
+// 카드 별 등급 배지 크게
+cardStar=function(sp){const c=SC[sp.t];return `<div class="fstar fst2" style="--c:${c}">${ai(sp.a,24)}<span class="fsn">★${SNUM(sp.t)}</span><span class="fsl">${STL[sp.t]||''}</span></div>`};
+(function(){const st=document.createElement('style');st.textContent=`
+.fstar.fst2{left:6px;top:6px;gap:3px;padding:2px 9px 2px 3px;border-radius:14px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 2px #000a,0 2px 6px #000a;text-shadow:none;z-index:3}
+.fst2 .fsn{font-size:26px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;letter-spacing:-.5px}
+.fst2 .fsl{font-size:18px;font-weight:900;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill}`;document.head.appendChild(st)})();
