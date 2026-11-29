@@ -1287,3 +1287,11 @@ SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.l
 .hb1{flex:1;font-size:18px !important}.hb2{flex:1.5;font-size:25px !important}.hb2 em{font-style:normal;background:#c92a2a;color:#fff;border-radius:12px;padding:0 9px;font-size:18px}
 .hb2.on{animation:tutgold 1s ease-in-out infinite alternate}
 `;document.head.appendChild(st)})();
+// 메인 화면 겹침 정리
+(function(){const st=document.createElement('style');st.textContent=`
+.mguide.tutq ~ .mchat,.mchat{bottom:124px !important}
+.mguide.tutq div{min-width:0}.mguide.tutq div div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.mgbell{right:-10px !important;top:-14px !important;width:34px !important;height:34px !important}
+.pedit{font-size:14px !important;padding:6px 18px !important;border-radius:16px !important;box-shadow:0 3px 0 #a86800,0 4px 10px #0007 !important}
+.mib span{font-size:14px !important;padding:1px 7px !important}
+`;document.head.appendChild(st)})();
