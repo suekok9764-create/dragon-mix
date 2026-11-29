@@ -10,7 +10,7 @@ function askName(){try{const n=localStorage.getItem('dmxName');if(n&&n.trim().le
  m.querySelector('#nmok').onclick=()=>{const v=(i.value||'').trim();if(v.length<2){i.style.boxShadow='0 0 0 3px #ff6b6b';return}m.remove();res(v)}})}
 function init(){if(ready)return ready;ready=(async()=>{firebase.initializeApp(cfg);const auth=firebase.auth();const db=firebase.firestore();
  if(!auth.currentUser){await new Promise(r=>{const u=auth.onAuthStateChanged(x=>{u();r(x)})})}
- try{await auth.getRedirectResult()}catch(e){if(e.code==='auth/credential-already-in-use'&&e.credential){await auth.signInWithCredential(e.credential);clearLocal();location.reload();await new Promise(()=>{})}}
+ try{await auth.getRedirectResult()}catch(e){if(e.code==='auth/credential-already-in-use'&&e.credential){await auth.signInWithCredential(e.credential);clearLocal();localStorage.setItem('dmPull','1');location.reload();await new Promise(()=>{})}}
  if(!auth.currentUser)await auth.signInAnonymously();const uid=auth.currentUser.uid;
  let member=false;try{member=(await db.doc('members/'+uid).get()).exists}catch(e){}
  if(!member)await askGate(db,uid);
@@ -28,10 +28,10 @@ function askGate(db,uid){return new Promise(res=>{const m=document.createElement
  m.querySelector('#gtgo').onclick=async()=>{const c=(m.querySelector('#gtcode').value||'').trim().toLowerCase();if(!c)return msg('코드를 넣어 주세요');msg('확인하는 중…');
   try{await db.doc('members/'+uid).set({code:c,t:Date.now()});m.remove();res()}catch(e){msg('코드가 맞지 않아요')}}})}
 window.acctGoogle=async function(){const auth=firebase.auth(),p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=auth.currentUser;
- const done=async()=>{const e=(auth.currentUser.email||'');localStorage.setItem('dmid',e);try{if(window.pushSave){dirty=true;await pushSave()}}catch(x){}location.reload()};
+ const done=async()=>{const e=(auth.currentUser.email||'');localStorage.setItem('dmid',e);localStorage.setItem('dmPull','1');try{if(window.pushSave){dirty=true;await pushSave()}}catch(x){}location.reload()};
  try{if(u&&u.isAnonymous){await u.linkWithPopup(p)}else{await auth.signInWithPopup(p)}await done()}
  catch(e){const c=e.code||'';
-  if(c==='auth/credential-already-in-use'&&e.credential){await auth.signInWithCredential(e.credential);clearLocal();location.reload();return}
+  if(c==='auth/credential-already-in-use'&&e.credential){await auth.signInWithCredential(e.credential);clearLocal();localStorage.setItem('dmPull','1');location.reload();return}
   if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){if(u&&u.isAnonymous)return u.linkWithRedirect(p);return auth.signInWithRedirect(p)}
   if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   alert('구글 로그인이 안 됐어요 ('+c+')')}};
@@ -45,7 +45,7 @@ function acctForm(title,sub,btn,onGo){const m=document.createElement('div');m.cl
  (document.getElementById('game')||document.body).appendChild(m);const msg=t=>m.querySelector('#acmsg').textContent=t;
  m.querySelector('#acgo').onclick=async()=>{const id=m.querySelector('#acid').value.trim().toLowerCase(),pw=m.querySelector('#acpw').value;if(!okId(id))return msg('아이디는 영어 소문자·숫자 4~12자예요');if(pw.length<6)return msg('비밀번호는 6자 이상이에요');msg('잠깐만요…');try{await onGo(id,pw)}catch(e){const c=e.code||'';msg(c.includes('email-already')?'이미 있는 아이디예요':c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')?'아이디나 비밀번호가 맞지 않아요':c.includes('too-many')?'너무 많이 시도했어요. 잠시 뒤에 다시':'안 됐어요 ('+c+')')}}}
 window.acctMake=function(){acctForm('아이디 만들기','지금 기록이 이 아이디에 그대로 저장돼요.<br>폰을 바꿔도 아이디로 로그인하면 이어서 할 수 있어요.<br><b style="color:#ffd43b">비밀번호는 찾을 수 없으니 꼭 기억해 주세요</b>','아이디 만들기',async(id,pw)=>{const u=firebase.auth().currentUser;await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(EM(id),pw));localStorage.setItem('dmid',id);document.querySelectorAll('.modal').forEach(x=>x.remove());if(window.toast)toast('아이디 '+id+' 로 기록을 지켰어요')})};
-window.acctLogin=function(){acctForm('아이디로 로그인','다른 폰이나 데이터를 지운 뒤에도 기록을 이어서 해요.<br>지금 이 기기의 게스트 기록은 그 아이디 기록으로 바뀌어요.','로그인',async(id,pw)=>{try{if(window.pushSave){dirty=true;await pushSave()}}catch(e){}await firebase.auth().signInWithEmailAndPassword(EM(id),pw);localStorage.setItem('dmid',id);localStorage.removeItem('dml2');localStorage.removeItem('dmname');location.reload()})};
+window.acctLogin=function(){acctForm('아이디로 로그인','다른 폰이나 데이터를 지운 뒤에도 기록을 이어서 해요.<br>지금 이 기기의 게스트 기록은 그 아이디 기록으로 바뀌어요.','로그인',async(id,pw)=>{try{if(window.pushSave){dirty=true;await pushSave()}}catch(e){}await firebase.auth().signInWithEmailAndPassword(EM(id),pw);localStorage.setItem('dmid',id);localStorage.setItem('dmPull','1');localStorage.removeItem('dml2');localStorage.removeItem('dmname');location.reload()})};
 window.acctLogout=async function(){try{if(window.pushSave){dirty=true;await pushSave()}}catch(e){}await firebase.auth().signOut();['dmid','dml2','dmname'].forEach(k=>localStorage.removeItem(k));location.reload()};
 function acctRow(){if(typeof firebase==='undefined')return '';const u=firebase.apps.length&&firebase.auth().currentUser;if(!u)return '';const id=(u.email||'').endsWith('@dragon-mix.id')?u.email.split('@')[0]:(u.email||localStorage.getItem('dmid')||'');
  return `<div style="margin-top:14px;padding:12px;border-radius:12px;background:#0b1230aa"><b>계정</b> ${u.isAnonymous?'<span style="color:#ffb020">게스트 (이 기기에만 연결)</span><div style="font-size:14px;color:#aab3d6;margin:6px 0">구글 계정을 연결하면 폰을 바꿔도 이어서 할 수 있어요</div><button class="btn gold" style="width:100%" onclick="acctGoogle()">구글 계정으로 기록 지키기</button><div style="display:flex;gap:8px;margin-top:8px"><button class="btn gray" style="flex:1" onclick="acctMake()">아이디 만들기</button><button class="btn gray" style="flex:1" onclick="acctLogin()">아이디 로그인</button></div>':`<span style="color:#8ce99a">${id}</span><button class="btn gray" style="margin-left:10px;padding:4px 12px" onclick="acctLogout()">로그아웃</button>`}</div>`}
