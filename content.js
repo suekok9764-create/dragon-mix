@@ -1142,6 +1142,9 @@ ${tutSec('📋','할 일','<img class="tutbox" src="'+UI('egg_box')+'"><div clas
 {const _hh2=SCENES.hatch.html;SCENES.hatch.html=function(){let h=_hh2.apply(this,arguments);
  h=h.replace('<div style="position:absolute;right:16px;top:14px;display:flex;gap:8px;align-items:center">','<div class="hbar">');
  h=h.replace(/top:310px;bottom:20px;padding:14px 16px/,'top:310px;bottom:86px;padding:12px 16px');
+ h=h.replace(/top:310px;bottom:86px;padding:12px 16px/,'top:388px;bottom:84px;padding:10px 16px').replace(/flex:1;height:210px;/g,'flex:1;height:296px;')
+  .replace(/<div style="width:84px;height:24px;border-radius:50%;background:#ffffff18"><\/div>/g,`<img src="${UI('nestc')}" style="width:120px;opacity:.55">`)
+  .replace('<i class="ico" style="background:radial-gradient(circle at 35% 30%,#fff8,#ff9f43 55%,#ff9f4388)"></i>',`<img src="${UI('hour')}" style="width:30px;height:30px;vertical-align:-8px;margin-right:4px">`);
  h=h.replace('<div class="scroll" style="display:flex;flex-wrap:wrap;gap:10px;max-height:310px">','<div class="hstore">');
  return h}}
 {const _ha=SCENES.hatch.after;SCENES.hatch.after=function(){const r=_ha&&_ha.apply(this,arguments);const el=document.querySelector('.hstore');if(el){el.scrollLeft=window._hsl||0;el.onscroll=()=>{window._hsl=el.scrollLeft}}return r}}
@@ -1154,7 +1157,7 @@ ${tutSec('📋','할 일','<img class="tutbox" src="'+UI('egg_box')+'"><div clas
 .hstore>button{flex:none}
 .tutx{position:absolute;top:14px;right:14px}
 `;document.head.appendChild(st)})();
-(function(){const st=document.createElement('style');st.textContent=`.hstore>button{width:156px !important;height:188px !important}.hstore>button>div:first-child{transform:scale(1.15);transform-origin:bottom center;margin-bottom:6px}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.hstore>button{width:150px !important;height:186px !important}.hstore>button>div:first-child{transform:scale(1.15);transform-origin:bottom center;margin-bottom:6px}`;document.head.appendChild(st)})();
 
 // ================= 레이드 종류: 협동 레이드 · 흑월 토벌전 =================
 let RAIDTAB='coop';
