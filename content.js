@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291815';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291821';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1709,7 +1709,7 @@ window.saveExport=function(){try{save(true)}catch(e){}const raw=JSON.stringify(S
  m.querySelector('#excp').onclick=async()=>{ta.focus();ta.select();ta.setSelectionRange(0,code.length);let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}m.querySelector('#exmsg').textContent=ok?'복사됐어요! 옮길 곳에서 붙여 넣으세요':'자동 복사가 막혔어요 · 코드 칸을 길게 눌러 전체 선택 후 복사해 주세요'}};
 window.saveImport=function(){const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
  m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">📥 기록 가져오기</b><div style="color:#ffb3b3;margin:8px 0 12px;line-height:1.5"><b>지금 이 화면의 기록은 가져온 기록으로 바뀌어요.</b><br>내보내기에서 복사한 코드를 붙여 넣으세요.</div>
- <textarea id="imta" placeholder="여기에 코드 붙여 넣기 (DMX1:로 시작)" style="width:100%;height:110px;font-size:12px;border-radius:10px;padding:8px;word-break:break-all"></textarea>
+ <textarea id="imta" placeholder="복사한 코드나 링크를 여기에 붙여 넣기" style="width:100%;height:110px;font-size:12px;border-radius:10px;padding:8px;word-break:break-all"></textarea>
  <div id="immsg" style="color:#ff8787;min-height:22px;margin:6px 0"></div><div style="display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="imgo">가져오기</button></div></div>`;
  (document.getElementById('game')||document.body).appendChild(m);const msg=t=>m.querySelector('#immsg').textContent=t;
  m.querySelector('#imgo').onclick=()=>{let c=(m.querySelector('#imta').value||'').trim().replace(/\s+/g,'');if(!c.startsWith('DMX1:'))return msg('코드가 맞지 않아요 (DMX1:로 시작해야 해요)');
@@ -1726,7 +1726,7 @@ const ONGH=/github\.io$/.test(location.hostname);
 const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 async function dmxPack(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));if(typeof CompressionStream!=='undefined'){try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));const u=new Uint8Array(await new Response(cs).arrayBuffer());return 'DMX2:'+b64u(u)}catch(e){}}return 'DMX3:'+b64u(raw)}
-async function dmxUnpack(code){code=code.trim().replace(/\s+/g,'');if(code.startsWith('DMX1:'))return JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
+async function dmxUnpack(code){code=code.trim().replace(/\s+/g,'');{const i=code.indexOf('dmx=');if(i>=0){code=decodeURIComponent(code.slice(i+4).split('&')[0])}}if(code.startsWith('DMX1:'))return JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
  if(code.startsWith('DMX3:'))return JSON.parse(new TextDecoder().decode(ub64(code.slice(5))));
  if(code.startsWith('DMX2:')){const ds=new Blob([ub64(code.slice(5))]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(ds).text())}throw new Error('bad')}
 window.ghMove=async function(){try{save(true)}catch(e){}const code=await dmxPack(S);let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const link=GHURL+'#dmx='+code+(nm?'&nm='+encodeURIComponent(nm):'');
