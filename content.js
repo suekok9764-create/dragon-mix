@@ -1364,7 +1364,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291536';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291540';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1549,4 +1549,21 @@ Object.assign(MIX56,{"5x5": [98.95, 1, 0.05, 0, 0], "5x5+": [97.92, 2, 0.08, 0, 
 .pod.empty span{font-size:15px !important}
 .hstore>button{width:160px !important}
 .mixchips span{font-size:16px}
+`;document.head.appendChild(st)})();
+// 아이폰 가벼운 모드: 무거운 필터·블렌드·무한 필터 애니메이션 끄기 (흰 화면 방지)
+(function(){const st=document.createElement('style');st.textContent=`
+.gm,.gm.ga,.gm.gs,.gm.gss,.gm.gx{filter:none !important;animation:none !important}
+.gm.ga b{text-shadow:0 0 6px #4dabf7,0 1px 2px #000}
+.gm.gs b{text-shadow:0 0 8px #ff922b,0 1px 2px #000}
+.gm.gss b,.gm.gx b{text-shadow:0 0 8px #ffd43b,0 0 14px #ff6b6b,0 1px 2px #000}
+.gm.gs::after,.gm.gss::after,.gm.gx::after{mix-blend-mode:normal !important;opacity:.55}
+.fcard .gm::after,.fcard .gm::before{display:none !important}
+.fcard .fart img{filter:drop-shadow(0 4px 6px #000a) !important}
+.fcard .fin{box-shadow:inset 0 0 24px color-mix(in srgb,var(--sc) 45%,transparent) !important}
+.fcard .fin::after{display:none}
+.fpers,.fpers.pt-복합,.fpers.pt-삼중,.fpers.pt-유일{animation:none !important;box-shadow:0 2px 6px #000a !important}
+.gzflash{mix-blend-mode:normal !important}
+.gzm .gbox.tense{filter:none !important;box-shadow:0 0 18px var(--lvc,#ff922b);border-radius:18px}
+.gzbe{filter:drop-shadow(0 0 30px var(--c)) !important}
+.dpers::after{animation-duration:3.5s}
 `;document.head.appendChild(st)})();
