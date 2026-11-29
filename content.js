@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300723';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300726';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2576,4 +2576,59 @@ window.feedHold=function(ev,uid,g){ev.preventDefault();const d=byUid(uid);if(!d)
 .rw9{display:flex;flex-direction:column;align-items:center;width:104px;padding:8px 4px;border-radius:14px;background:#0b1230;box-shadow:inset 0 0 0 2px #ffd43b55}
 .rw9 img{width:52px;height:52px;object-fit:contain}.rw9 b{font-size:20px;color:#ffe066}.rw9 span{font-size:14px;color:#cfd6ff;white-space:nowrap}
 .vb9{display:flex;gap:12px;justify-content:center;margin-top:14px}.vb9 .btn{min-width:170px;min-height:56px;font-size:20px !important}
+`;document.head.appendChild(st)})();
+
+// ======================= 대개편 4: 둥지 성장률 배지 · 간편 보기 · 도감 · 우편 · 메인 단상 =======================
+{const _dc9=dcard;dcard=function(d){const h=_dc9.apply(this,arguments);let p;try{p=Math.round(gInfo(d).fivePct)}catch(e){return h}return h.replace(/(<div class="dcard[^>]*>)/,`$1<div class="gpb9 ${p>=100?'hi':''}">${p}%</div>`)}}
+let LCOMP=false,LCS='pct';
+{const _ls9=SCENES.list.html;SCENES.list.html=function(){let h=_ls9.apply(this,arguments);
+ h=h.replace('<button class="btn red" style="padding:10px 16px;font-size:16px;margin-left:6px" onclick="openBulk()">',`<button class="tab lg ${LCOMP?'on':''}" style="font-size:17px;padding:9px 16px" onclick="LCOMP=!LCOMP;go('list')">${LCOMP?'▦ 카드 보기':'☰ 간편 보기'}</button><button class="btn red" style="padding:10px 16px;font-size:16px;margin-left:6px" onclick="openBulk()">`);
+ if(!LCOMP)return h;const ids=[...new Set([...h.matchAll(/go\('detail','([^']+)'\)/g)].map(x=>x[1]))];let L=ids.map(byUid).filter(Boolean).map(d=>({d,I:gInfo(d)}));
+ if(LCS==='pct')L.sort((a,b)=>b.I.fivePct-a.I.fivePct);else if(LCS==='lv')L.sort((a,b)=>b.d.lv-a.d.lv);
+ const hd=(k,t)=>`<button class="lch ${LCS===k?'on':''}" onclick="LCS='${k}';go('list')">${t}${LCS===k?' ▼':''}</button>`;
+ const rows=L.map(({d,I})=>{const sp=byId[d.sid];return `<button class="lcr" onclick="go('detail','${d.uid}')"><img src="${imgT(sp.id)}"><span class="n"><b>${esc(sp.n)}</b><small>${starRow(sp.t,13)} ${STL[sp.t]||''}${d.pers?` · ${d.pers}`:''}</small></span><span class="lv">Lv.${d.lv}</span><span class="g">${gLetter(d.comp||'F',30)}</span><span class="g">${gLetter(I.fiveNow,30)}</span><span class="p ${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</span></button>`}).join('');
+ return h+`<div class="lc9"><div class="lchd"><span></span><span>드래곤</span>${hd('lv','레벨')}<span>자질</span><span>지금</span>${hd('pct','성장률')}</div><div class="lcb scroll">${rows||'<div class="lce">조건에 맞는 드래곤이 없어요</div>'}</div></div>`}}
+// 도감: 없는 드래곤은 실루엣
+(function(){const st=document.createElement('style');st.textContent=`
+.gpb9{position:absolute;right:8px;top:58px;z-index:6;padding:1px 8px;border-radius:9px;background:#0b1230dd;color:#cfd6ff;font-size:15px;font-weight:900;box-shadow:inset 0 0 0 1px #ffffff33}.gpb9.hi{color:#ffe066;box-shadow:inset 0 0 0 1.5px #ffd43b;text-shadow:0 0 6px #f59f00}
+.lc9{position:absolute;left:18px;right:18px;top:118px;bottom:10px;z-index:8;display:flex;flex-direction:column;border-radius:18px;background:#0c1431f2;box-shadow:inset 0 0 0 2px #ffd43b55}
+.lchd,.lcr{display:grid;grid-template-columns:76px 1fr 90px 90px 90px 110px;align-items:center;gap:8px;padding:0 14px}
+.lchd{height:40px;font-size:16px;color:#aab3d6;text-align:center;border-bottom:1px solid #ffffff1a}.lch{border:0;background:none;color:#aab3d6;font-family:inherit;font-size:16px;font-weight:900}.lch.on{color:#ffe066}
+.lcb{flex:1;overflow-y:auto}.lcr{width:100%;height:68px;border:0;border-bottom:1px solid #ffffff10;background:none;color:#fff;font-family:inherit;cursor:pointer;text-align:center}
+.lcr img{width:60px;height:60px;object-fit:contain}.lcr .n{text-align:left;display:flex;flex-direction:column;gap:2px;white-space:nowrap;overflow:hidden}.lcr .n b{font-size:20px}.lcr .n small{font-size:13px;color:#cfd6ff;display:flex;align-items:center;gap:1px}
+.lcr .lv{font-size:19px;font-weight:900}.lcr .g{display:flex;justify-content:center}.lcr .p{font-size:22px;font-weight:900;color:#cfd6ff}.lcr .p.hi{color:#ffe066;text-shadow:0 0 8px #f59f00}.lce{text-align:center;color:#aab3d6;padding:40px}
+`;document.head.appendChild(st)})();
+{const _mn9=SCENES.main.html;SCENES.main.html=function(){let h=_mn9.apply(this,arguments);return h.replace(/(class="pdr[^"]*" style="position:absolute;left:\d+px;top:)374px;transform:translate\(-50%,-100%\)/,'$1384px;transform:translate(-50%,-100%) scale(.8);transform-origin:50% 100%').replace(/(class="pdr[^"]*" style="position:absolute;left:\d+px;top:)520px;/g,'$1548px;')}}
+// 도감: 실루엣 · 알 보기 · Lv.1 막대 비교
+let DXEGG=false;
+{const _dxc=dexCard;dexCard=function(sid,friend,keep){const sp=byId[sid];const r0=(friend?DEXOF.dex:S.dex)[sid];const un=!r0;const rr=r0&&r0.r||ST.map(()=>1);
+ closeModal();const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.9)';m.onclick=e=>{if(e.target===m)m.remove()};
+ const my=ST.map((_,i)=>sp.l[i]*rr[i]),bs=sp.l.slice();const mx=Math.max(...my.slice(1),...bs.slice(1));const s5=a=>a.slice(1).reduce((x,y)=>x+y,0);
+ const row=(s,i)=>`<div class="dxr"><b style="color:${STC[s]}">${s}</b><span class="dxb"><i style="width:${Math.min(100,my[i]/(i?mx:Math.max(my[0],bs[0]))*100)}%;background:${STC[s]}"></i><em style="left:${Math.min(100,bs[i]/(i?mx:Math.max(my[0],bs[0]))*100)}%"></em></span><span class="v">${Math.round(my[i])}</span><span class="v s">${Math.round(bs[i])}</span><span class="v g">${sp.g[i].toFixed(2)}</span></div>`;
+ m.innerHTML=`<div class="glass pop dx9"><button class="btn xbtn" onclick="closeModal()"></button>
+ <div class="dxl"><div class="dxi ${un?'un':''}">${DXEGG?eggSvg(sp,'',1.3):`<img src="${img(sp.id)}">`}</div><button class="egb4 dxe" onclick="event.stopPropagation();DXEGG=!DXEGG;dexCard('${sid}',${friend?'true':'false'})">${DXEGG?'🐉 드래곤':'🥚 알 보기'}</button>
+  <div class="dxn">${ai(sp.a,26)}<b>${un?'???':esc(sp.n)}</b></div><div class="dxs">${starRow(sp.t,18)}<span>${STL[sp.t]||''}</span></div><div class="dxst ${un?'':'on'}">${un?'미등록':'등록 완료'}</div></div>
+ <div class="dxp"><div class="dxt">Lv.1 능력치 <small>${un?'평균 개체 기준':'내 대표 개체'} · 흰 선 = B급 기준</small></div>
+  <div class="dxr hd"><span></span><span></span><span>${un?'평균':'내 것'}</span><span>B급</span><span>레벨당 성장<small>B급</small></span></div>${ST.map(row).join('')}
+  <div class="dxr tot"><b>종합</b><span class="v w">체력 ${Math.round(my[0])} / 다섯 합 ${Math.round(s5(my))}</span><span class="v s">${Math.round(bs[0])} / ${Math.round(s5(bs))}</span><span class="v g">${s5(sp.g).toFixed(1)}</span></div>
+  ${un?'':`<div class="dxf">${r0.comp?`자질 ${gLetter(r0.comp,30)}`:''}${r0.pers?`<span class="dxpp" style="--aura:url(${auraN(r0.pers)})">${r0.pers}</span>`:''}<span>최고 기록 Lv.${r0.lv} · 전투력 ${fmt(r0.pw||0)}</span></div>`}
+  <button class="btn" onclick="event.stopPropagation();(${_dxc.name?'':''}window._dxOld)('${sid}',${friend?'true':'false'})">📖 스킬 · 이야기 보기</button></div></div>`;$('#game').appendChild(m)};window._dxOld=_dxc}
+(function(){const st=document.createElement('style');st.textContent=`
+.mlr .mlc{display:inline-flex !important;flex-direction:column;align-items:center;justify-content:center;width:98px;min-height:86px;padding:6px 4px !important;border-radius:12px !important;background:#0b1230 !important;box-shadow:inset 0 0 0 1.5px #ffd43b55 !important;font-size:14px !important;gap:2px}
+.mlr .mlc img{width:46px !important;height:46px !important;object-fit:contain}.mlr .mlc b{font-size:16px !important;white-space:nowrap;color:#ffe066}
+.fcard.un .fart img,.fcard.un img.fimg,.fcard.un .fart{filter:brightness(0) drop-shadow(0 0 1.5px #9aa3c8) drop-shadow(0 0 1px #9aa3c8) !important;opacity:.85}
+.fcard .fname.dim{justify-content:center !important;text-align:center !important}
+.dx9{width:1100px;max-width:96%;display:flex;gap:20px;padding:20px 24px;position:relative}.dx9 .xbtn{position:absolute;right:10px;top:10px;width:46px;height:46px}
+.dxl{width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}.dxi{width:320px;height:300px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:radial-gradient(circle,#ffffff12,transparent 70%)}
+.dxi img{max-width:100%;max-height:100%;object-fit:contain}.dxi.un img,.dxi.un svg{filter:brightness(0) drop-shadow(0 0 2px #9aa3c8)}.dxe{left:8px;top:258px;bottom:auto}
+.dxn{display:flex;align-items:center;gap:6px}.dxn b{font-size:26px}.dxs{display:flex;align-items:center;gap:2px}.dxs span{margin-left:6px;font-size:16px;color:#cfd6ff}
+.dxst{padding:4px 18px;border-radius:12px;background:#ffffff14;color:#aab3d6;font-size:16px;font-weight:900;text-align:center}.dxst.on{background:#2b8a3e;color:#fff}
+.dxp{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center}.dxt{text-align:center;font-size:22px;font-weight:900;color:#ffe066}.dxt small{display:block;font-size:14px;color:#aab3d6;font-weight:400}
+.dxr{display:grid;grid-template-columns:60px 1fr 70px 70px 100px;align-items:center;gap:10px;font-size:19px;white-space:nowrap}.dxr>b{text-align:center}
+.dxr.hd{font-size:14px;color:#aab3d6;text-align:center}.dxr.hd small{display:block;font-size:11px}
+.dxb{position:relative;height:14px;border-radius:7px;background:#ffffff14}.dxb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.dxb em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 4px #fff}
+.dxr .v{text-align:center;font-weight:900}.dxr .v.s{color:#aab3d6}.dxr .v.g{color:#cfd6ff}
+.dxr.tot{grid-template-columns:60px 1fr 140px 100px;background:linear-gradient(90deg,#3b2a0a,#1b1530);box-shadow:inset 0 0 0 2px #ffd43b66;border-radius:10px;padding:6px 0;margin-top:4px}.dxr.tot>b{color:#ffe066}.dxr.tot .w{color:#ffe066}
+.dxf{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;color:#cfd6ff;margin-top:4px}.dxpp{padding:6px 24px;background:var(--aura) center/100% 100% no-repeat;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+.dxp>.btn{align-self:center;min-width:240px;min-height:50px;font-size:18px !important;margin-top:4px}
 `;document.head.appendChild(st)})();
