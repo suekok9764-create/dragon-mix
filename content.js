@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291710';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291734';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1820,3 +1820,8 @@ window.mixTable=function(){const nm=t=>`${SN[t]} ${SL(t)}`;const pc=v=>v?(v>=1?+
 .bprep.go{background:transparent;animation:gzbOut .6s ease-in forwards}.bprep.go .bpsp{display:none}.bprep.go b{font-size:64px;color:#ffd43b;animation:gzbZoom2 .4s cubic-bezier(.2,1.6,.4,1)}
 .tbadge{display:inline-block;width:84px;text-align:center;font-size:13px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;padding:2px 0;border-radius:10px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));border:1.5px solid #fff8;flex:none}
 `;document.head.appendChild(st)})();
+
+// 지금 어느 링크인지 표시 (깃허브 / 2채널)
+(function(){const gh=/github\.io$/.test(location.hostname),loc=/^localhost$|^127\./.test(location.hostname);const b=document.createElement('div');b.id='chtag';b.className=gh?'gh':loc?'lc':'c2';b.textContent=gh?'🟢 깃허브':loc?'🧪 테스트':'🟣 2채널';
+ const put=()=>{const g=document.getElementById('game');if(g&&!document.getElementById('chtag'))g.appendChild(b)};put();setInterval(put,1500);
+ const st=document.createElement('style');st.textContent=`#chtag{position:absolute;left:6px;bottom:1px;z-index:9000;pointer-events:none;font-size:13px;font-weight:900;padding:1px 10px;border-radius:9px;color:#fff;-webkit-text-stroke:.4px #000;paint-order:stroke fill;opacity:.85}#chtag.gh{background:#2b8a3ecc}#chtag.c2{background:#7048e8cc}#chtag.lc{background:#495057cc}`;document.head.appendChild(st)})();
