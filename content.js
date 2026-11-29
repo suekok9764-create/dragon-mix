@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300024';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300039';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2274,3 +2274,30 @@ GDS.map=[{t:'지역 고르기',x:'지도에서 <b>불이 켜진 지역</b>이 �
 .bki.off{opacity:.4;border-color:#ffffff33}.bki.off .bkck{background:#0008;box-shadow:inset 0 0 0 2px #fff6}
 .bkf{display:flex;align-items:center;gap:10px}.bkf span{flex:1;font-size:17px}.bkf b{color:#ffe28a}
 `;document.head.appendChild(st)})();
+
+// ===== 2026-11-30 밤: 선명하게(확대 대신 zoom) · 홈 화면 앱 아래 빈칸 · 시작 로딩 화면 · 쿠폰 · 골라 넣기 속성 =====
+(function(){const fit4=()=>{const w=document.getElementById('wrap'),g=document.getElementById('game');if(!w||!g)return;
+  const sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+  const vw=Math.max(document.documentElement.clientWidth,innerWidth),vh0=Math.max(document.documentElement.clientHeight,innerHeight,(window.visualViewport&&visualViewport.height)||0);
+  const portRaw=vh0>vw*1.1;const vh=(sa&&portRaw&&screen.height>vh0&&screen.height<vh0*1.2)?screen.height:vh0;
+  w.style.cssText=`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 6px) 0 0 0`;
+  const cs=getComputedStyle(w);const W=vw,H=vh-parseFloat(cs.paddingTop);if(W<50||H<50)return;
+  const port=H>W*1.1;const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
+  g.style.width=gw+'px';if('zoom' in g.style){g.style.zoom=k;g.style.transform=port?'rotate(90deg)':'none'}else{g.style.zoom='';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}};
+ window.fit3=fit4;fit4();addEventListener('resize',()=>{fit4();setTimeout(fit4,300)});addEventListener('orientationchange',()=>setTimeout(fit4,400));setTimeout(fit4,800);setTimeout(fit4,2000)})();
+COUPONS['LDEGG10']={name:'빛·어둠 3성 랜덤 알 10개 (2탄)',give:()=>{const P=DR.filter(d=>d.t==='3성 희귀'&&(d.a==='빛'||d.a==='어둠'));for(let k=0;k<10;k++){const sp=P[Math.floor(Math.random()*P.length)];S.eggs.push(makeEgg(sp.id))}return '빛·어둠 3성 랜덤 알 10개'}};
+// 골라 넣기: 속성도 고르기 (안 고르면 모든 속성)
+let FATT=new Set();
+{const _fs4=fillSel;window.fillSel=function(now){const o=window.fillStore;if(FATT.size)window.fillStore=()=>o().filter(e=>FATT.has(byId[e.sid].a));try{return _fs4(now)}finally{window.fillStore=o}}}
+{const _fp4=fillPick;window.fillPick=function(){const o=window.fillStore;
+ if(FATT.size&&!o().some(e=>FATT.has(byId[e.sid].a))){FATT.clear();toast('고른 속성의 알이 없어서 속성 고르기를 풀었어요')}
+ if(FATT.size)window.fillStore=()=>o().filter(e=>FATT.has(byId[e.sid].a));try{_fp4()}finally{window.fillStore=o}
+ const m=document.querySelector('#game .modal:last-child');if(!m||!m.querySelector('.fsel'))return;
+ const cnt={};o().forEach(e=>{const a=byId[e.sid].a;cnt[a]=(cnt[a]||0)+1});
+ const row=()=>`<div class="fattr"><em>속성</em>${ATTRS.map(a=>`<button class="bkc ${FATT.has(a)?'on':''}" ${cnt[a]?'':'disabled'} data-fa="${a}" style="--c:${AC[a]||'#888'}">${ai(a,18)}${a}<small>${cnt[a]||0}</small></button>`).join('')}<small style="color:#aab3d6">안 고르면 모든 속성</small></div>`;
+ const inj=()=>{if(m.querySelector('.fattr'))return;const g=m.querySelector('.glass');const anchor=g&&g.children[1];if(!anchor)return;anchor.insertAdjacentHTML('afterend',row());m.querySelectorAll('[data-fa]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.fa;FATT.has(a)?FATT.delete(a):FATT.add(a);fillPick()})};
+ inj();new MutationObserver(inj).observe(m,{childList:true,subtree:false});
+ const gl=m.querySelector('.glass');if(gl)new MutationObserver(inj).observe(gl.parentNode,{childList:true})}}
+(function(){const st=document.createElement('style');st.textContent=`.fattr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0 0 12px}.fattr em{font-style:normal;font-weight:900;color:#cfd6ff;margin-right:4px}`;document.head.appendChild(st)})();
+// 시작 로딩 화면 닫기 (최소 1.2초는 보여줘서 새로 켜진 걸 알 수 있게)
+(function(){const done=()=>{const b=document.getElementById('boot');if(!b)return;const e=document.getElementById('bootbar'),tx=document.getElementById('boottx');if(e)e.style.width='100%';if(tx)tx.textContent='준비 완료!';const wait=Math.max(300,1200-(Date.now()-(window.BOOT0||0)));setTimeout(()=>{b.style.opacity='0';setTimeout(()=>b.remove(),550)},wait)};if(document.readyState==='complete')done();else addEventListener('load',done)})();
