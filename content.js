@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300624';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300721';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2410,3 +2410,116 @@ window.mpClr=function(){MPF.t.clear();MPF.a.clear();go('mixpick')};
  const start=()=>{const g=document.getElementById('game');if(!g){setTimeout(start,300);return}new MutationObserver(kick).observe(g,{childList:true,subtree:true});kick()};start()})();
 try{GDS.list=GDS.list.map(s=>s.q==='.fcard .fst4'?{...s,q:'.fcard .fst6'}:s.q==='.fcard .gm'?{...s,q:'.fcard .glt:not(.gw)',x:'금속 글자가 <b>자질</b>이에요. 태어날 때 정해지는 타고난 재능이고, F부터 SSS까지 있어요.'}:s.q==='.fcard .grw4'?{...s,q:'.fcard .glt.gw',x:'작은 ▲가 붙은 글자는 <b>성장 등급</b>이에요. 레벨업 할 때 능력치가 얼마나 잘 크는지 보여줘요.'}:s)}catch(e){}
 (function(){const st=document.createElement('style');st.textContent=`.fcard .glt.gw,.dcard .glt.gw{--s:30px !important}.fcard .glt:not(.gw),.dcard .glt:not(.gw){--s:26px !important}`;document.head.appendChild(st)})();
+
+// ======================= 2026-11-30 대개편 1: 능력치 규칙 · 성장률 · 드래곤 상세 =======================
+// 성장률: B급(종 표준) 성장치를 100%로
+const AURA_ORDER=['강인한','예리한','굳건한','영리한','의연한','날렵한','매서운','영악한','저돌적인','기민한','용맹한','치밀한','끈질긴','차분한','빈틈없는','침착한','온화한','우직한','폭력적인','소심한','담대한','거침없는','초연한'];
+const auraN=p=>{const i=AURA_ORDER.indexOf(p);return i<0?null:`img/aura/n${i}.webp`},auraD=p=>{const i=AURA_ORDER.indexOf(p);return i<0?null:`img/aura/d${i}.webp`};
+window.gInfo=function(d){const sp=byId[d.sid];ensureAcc(d);const lv=d.lv||1;const exp=growth(d);const m=lv>1?d.acc.map(a=>a/(lv-1)):exp.slice();const base=baseStats(d);
+ const thr=topThr(sp);const sval=ST.map((_,i)=>stdAt(sp,i,lv)*thr);const pct=m.map((v,i)=>v/sp.g[i]*100);
+ const pbx=persBonus(d.pers);const noP=ST.map((s,i)=>exp[i]-sp.g[i]*(pbx[s]||0)/100*(1+.02*(d.aw||0)));const req=m.map((v,i)=>d.r[i]*(1+(v/noP[i]-1)/2));const born=ST.map((_,i)=>statGrade(d.r[i]));const now=req.map(v=>statGrade(v));
+ const s5=a=>a.slice(1).reduce((p,q)=>p+q,0);
+ return {sp,lv,exp,m,base,sval,pct,born,now,hpPct:pct[0],fivePct:s5(m)/s5(sp.g)*100,hpNow:now[0],fiveNow:statGrade(s5(req)/5),req,noP,fiveBase:s5(base),fiveS:s5(sval),expFive:s5(exp),mFive:s5(m)}};
+// 레벨업: 정수로 오르기 (소수점만큼 확률 · 한 칸 위/아래 각 4% · 운은 기대치의 ±7% 안에서 멈춤)
+{const _lu9=levelUp;levelUp=function(d){if(!d||!d.uid)return _lu9.apply(this,arguments);ensureAcc(d);const a0=d.acc.slice(),lv0=d.lv;const r=_lu9.apply(this,arguments);if(d.lv!==lv0+1)return r;
+ const e=growth(d);d.acc=a0.map((a,i)=>{const g=e[i],fl=Math.floor(g),f=g-fl;let A=fl>=1?.04:0,Bp=.04,C=f+A-2*Bp;if(C<0){Bp=Math.max(0,(f+A)/2);C=f+A-2*Bp}let L=1-A-Bp-C;if(L<0){C+=L;L=0}
+  const luck=lv0>1?a/(g*(lv0-1)):1;let v;const x=Math.random();
+  if(luck>=1.07)v=fl;else if(luck<=0.93)v=Math.ceil(g);else v=x<A?fl-1:x<A+L?fl:x<A+L+C?fl+1:fl+2;return a+Math.max(0,v)});d.accLv=d.lv;return r}}
+// --- 드래곤 상세 ---
+let DEGG=false;
+window.persPop=function(uid){const d=byUid(uid);if(!d||!d.pers)return;const sp=byId[d.sid],pb=persBonus(d.pers),P=PERS.find(q=>q[0]===d.pers);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2),bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);
+ const rows=ST.map((s,i)=>{if(!pb[s])return '';const add=sp.g[i]*pb[s]/100;return `<tr><td style="color:${STC[s]}">${s}</td><td>${sG(i).toFixed(2)}</td><td>${bG(i).toFixed(2)}</td><td style="color:${STC[s]}">+${add.toFixed(2)} <small>(+${pb[s]}%)</small></td><td><b>${(bG(i)+add).toFixed(2)}</b></td></tr>`}).join('');
+ const m=document.createElement('div');m.className='modal';m.onclick=()=>m.remove();
+ m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
+ <table class="pt4"><tr><th></th><th>S급 성장치</th><th>내 기본 성장치<small>자질로 정해진 값</small></th><th>성격 보너스</th><th>최종 성장치</th></tr>${rows}</table></div>`;$('#game').appendChild(m)};
+function statPanel(d){const I=gInfo(d),sp=I.sp,pb=persBonus(d.pers);const big=v=>Math.round(v);const df=(v,s)=>{const x=Math.round(v-s);return `<i class="${x>=0?'up':'dn'}">(${x>=0?'+':''}${x})</i>`};
+ const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mark=(100-60)/(130-60)*100;return `<span class="sb4"><i style="width:${w}%;background:${c}${p>100?`;box-shadow:0 0 10px ${c}`:''}"></i><em style="left:${mark}%"></em></span>`};
+ const rows=ST.map((s,i)=>{const up=G.indexOf(I.now[i])>G.indexOf(I.born[i]),dn=G.indexOf(I.now[i])<G.indexOf(I.born[i]);return `<div class="sr4"><b style="color:${STC[s]}">${s}</b><span class="v">${big(I.base[i])} ${df(I.base[i],I.sval[i])}</span>${bar(I.pct[i],STC[s])}<span class="p ${I.pct[i]>=100?'hi':''}" style="${I.pct[i]>=100?`color:${STC[s]}`:''}">${Math.round(I.pct[i])}%</span><span class="pb">${pb[s]?`<i style="color:${STC[s]}">성격 +${pb[s]}%</i>`:''}</span><span class="g">${gLetter(I.now[i],30)}${up?'<i class="up">▲</i>':dn?'<i class="dn">▼</i>':''}</span></div>`}).join('');
+ const tot=`<div class="sr4 tot"><b>종합</b><span class="v">${big(I.base[0])} ${df(I.base[0],I.sval[0])} / ${big(I.fiveBase)} ${df(I.fiveBase,I.fiveS)}</span>${bar(I.fivePct,'linear-gradient(90deg,#f59f00,#ffe066)')}<span class="p hi" style="color:#ffe066">${Math.round(I.fivePct)}%</span><span class="pb"><i>체력 ${Math.round(I.hpPct)}%</i></span><span class="g">${gLetter(I.hpNow,34)}<em>/</em>${gLetter(I.fiveNow,40)}</span></div>`;
+ return `<div class="sp4"><div class="sh4"><span></span><span>능력치 <small>(S급과 차이)</small></span><span>성장률 <small>B급 = 100%</small></span><span></span><span>지금 등급</span></div>${rows}${tot}
+ <div class="sf4">레벨마다 · 체력 <b>${I.m[0].toFixed(1)}</b> · 다섯 합 <b>${I.mFive.toFixed(1)}</b> <small>(기준 ${I.expFive.toFixed(1)})</small> 씩 크는 중</div></div>`}
+function gradeTable(d){const I=gInfo(d),sp=I.sp;const Gs=G.filter(g=>GM[g]!==undefined).slice().reverse();const ratio5=I.mFive/(sp.g.slice(1).reduce((a,b)=>a+b,0)),eratio=I.expFive/(sp.g.slice(1).reduce((a,b)=>a+b,0));
+ const row=(lab,vals,cls)=>`<tr class="${cls||''}"><td>${lab}</td>${vals.map((v,i)=>`<td>${v}</td>`).join('')}</tr>`;let out=[],putN=false,putE=false;
+ const nowRow=row('▶ 지금 내 성장치',I.m.map((v,i)=>{const e=I.exp[i];return `${v.toFixed(2)}${v>e*1.005?'<i class="up">▲</i>':v<e*.995?'<i class="dn">▼</i>':''}`}),'me now');
+ const expRow=row('▷ 타고난 성장치',I.exp.map(v=>v.toFixed(2)),'me');
+ const thr=g=>{const k=G.indexOf(g);return PER_BAND[k]?PER_BAND[k][0]:1.3};const gv=(g,i)=>sp.g[i]*GM[d.g]*(1+(thr(g)-1)/2)+(I.exp[i]-I.noP[i]);const r5=I.req.slice(1).reduce((a,b)=>a+b,0)/5,e5=d.r.slice(1).reduce((a,b)=>a+b,0)/5;
+ for(const g of G.slice().reverse()){if(!putN&&r5>=thr(g)){out.push(nowRow);putN=true}if(!putE&&e5>=thr(g)){out.push(expRow);putE=true}out.push(row(gLetter(g,26),ST.map((_,i)=>gv(g,i).toFixed(2))))}
+ if(!putN)out.push(nowRow);if(!putE)out.push(expRow);
+ return `<div class="gt4"><div class="gtx">이 드래곤이 자질 등급별로 레벨마다 크는 양이에요 · 내 드래곤이 어디쯤인지 끼워 보여줘요</div><table><tr><th>등급</th>${ST.map(s=>`<th style="color:${STC[s]}">${s}</th>`).join('')}</tr>${out.join('')}</table></div>`}
+window.statBig=function(uid){const d=byUid(uid);if(!d)return;const I=gInfo(d),sp=I.sp,pb=persBonus(d.pers);const bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2);
+ const ups=ST.filter((s,i)=>G.indexOf(I.now[i])>G.indexOf(I.born[i]));const low=ST.map((s,i)=>[s,I.base[i]-I.sval[i]]).sort((a,b)=>a[1]-b[1])[0];
+ const sum=`${d.pers&&ST.some(s=>pb[s])?`${d.pers} 성격으로 ${ST.filter(s=>pb[s]).join('·')} 성장 +` :''}${ups.length?` · ${ups.join('·')}이(가) 자질보다 올랐어요 ▲`:''} · 종합 성장률 <b>${Math.round(I.fivePct)}%</b> · ${low[0]}이(가) S급보다 제일 모자라요 (${Math.round(low[1])})`;
+ const rows=ST.map((s,i)=>{const up=G.indexOf(I.now[i])>G.indexOf(I.born[i]),dn=G.indexOf(I.now[i])<G.indexOf(I.born[i]);return `<tr><td style="color:${STC[s]}">${s}</td><td>${Math.round(I.base[i])} <i class="${I.base[i]>=I.sval[i]?'up':'dn'}">(${Math.round(I.base[i]-I.sval[i])>=0?'+':''}${Math.round(I.base[i]-I.sval[i])})</i></td><td>${bG(i).toFixed(2)}</td><td style="color:${STC[s]}">${pb[s]?'+'+pb[s]+'%':''}</td><td>${I.m[i].toFixed(2)} <small>/ ${sG(i).toFixed(2)}</small></td><td style="${I.pct[i]>=100?`color:${STC[s]}`:''}"><b>${Math.round(I.pct[i])}%</b></td><td>${gLetter(I.born[i],26)}<span class="ar">→</span>${gLetter(I.now[i],30)}${up?'<i class="up">▲</i>':dn?'<i class="dn">▼</i>':''}</td></tr>`}).join('');
+ const m=document.createElement('div');m.className='modal sbm';m.onclick=()=>m.remove();
+ m.innerHTML=`<div class="sbw"><button class="btn xbtn" onclick="closeModal()"></button><div class="sbt"><img src="${imgT(sp.id)}"><b>${esc(sp.n)}</b><span>Lv.${d.lv}</span></div><div class="sbs">${sum.replace(/^ · /,'')}</div>
+ <table class="sbtb"><tr><th></th><th>능력치<small>(S급과 차이)</small></th><th>타고난 성장<small>자질로 정해진 값</small></th><th>성격</th><th>실제 성장 / S급<small>레벨업으로 실제 오른 평균</small></th><th>성장률<small>B급 = 100%</small></th><th>자질 → 지금</th></tr>${rows}</table>
+ <div class="sbg"><span>종합 자질</span>${gLetter(d.comp||'F',54)}<span class="ar">→</span><span>지금 성장 등급</span>${gLetter(I.hpNow,46)}<em>/</em>${gLetter(I.fiveNow,58)}<b>${Math.round(I.fivePct)}%</b></div></div>`;$('#game').appendChild(m)};
+window.moreMenu=function(uid){const d=byUid(uid);if(!d)return;const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop mm4"><b>더보기</b><button class="btn" onclick="closeModal();MIXP.a='${uid}';go('mix')">믹스 첫 부모로</button><button class="btn" onclick="closeModal();toggleTrip('${uid}')">견학 ${S.trip===uid?'끄기':'보내기'}</button><button class="btn" onclick="closeModal();registerDex('${uid}')">도감 기록 바꾸기</button><button class="btn red" onclick="closeModal();release('${uid}')">놓아주기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`;$('#game').appendChild(m)};
+window.setMain=function(uid){S.main=uid;save();toast('대표 파트너로 정했어요');go('detail',uid,true)};
+{const _dt9=SCENES.detail.html;SCENES.detail.html=function(uid){let h=_dt9.apply(this,arguments);const d=byUid(uid);if(!d)return h;const sp=byId[d.sid];
+ if(!S.dex[d.sid]){S.dex[d.sid]={uid,lv:d.lv,g:d.g,comp:d.comp,pers:d.pers,pw:Math.round(power(stats(d))),r:d.r,t:Date.now()};S.cnt.reg=(S.cnt.reg||0)+1}
+ const T=document.createElement('template');T.innerHTML=h;const R=T.content;const I=gInfo(d);
+ R.querySelectorAll('.tab').forEach(b=>{if(b.textContent.trim()==='성장표')b.textContent='등급표'});
+ const sc=R.querySelector('.glass .scroll');
+ if(sc&&DTAB==='stat')sc.innerHTML=statPanel(d);
+ if(sc&&DTAB==='grow')sc.innerHTML=gradeTable(d);
+ // 위 등급 머리: 종합 자질 / 지금 성장 등급 / 성장률
+ const dhb=R.querySelectorAll('.dhb');if(dhb.length){const p=dhb[0].parentNode;const pw=p.querySelector('b');const pwv=pw?pw.textContent:'';p.innerHTML=`<div class="hd4"><span><small>종합 자질</small>${gLetter(d.comp||'F',40)}</span><span><small>지금 성장 등급</small>${gLetter(I.hpNow,32)}<em>/</em>${gLetter(I.fiveNow,40)}</span><span><small>성장률</small><b class="pc">${Math.round(I.fivePct)}%</b></span><span><small>전투력</small><b class="pw">${pwv}</b></span></div>`}
+ // 왼쪽 카드: 큰 '성장 등급' 네모 → 성장률
+ R.querySelectorAll('div.out').forEach(x=>{if(x.textContent.trim()==='성장 등급'){const box=x.parentNode;box.innerHTML=`<div class="gb4"><b>${Math.round(I.fivePct)}%</b><span>성장률</span></div>`;box.removeAttribute('style');box.className='gbw4'}});
+ // 성격 이름표 → 오라
+ const dp=R.querySelector('.dpers');if(dp&&d.pers){const n=document.createElement('button');n.className='dpers4';n.setAttribute('onclick',`event.stopPropagation();persPop('${uid}')`);n.style.setProperty('--aura',`url(${auraN(d.pers)})`);const P=PERS.find(q=>q[0]===d.pers);n.innerHTML=`<i class="sh"></i><small>성격</small><b>${d.pers}</b><em>${P?P[1]:''} ›</em>`;dp.replaceWith(n)}
+ // 드래곤 그림: 성격 오라 + 알 보기 + 잠금/대표
+ const im=R.querySelector('img.breath');if(im){const box=im.parentNode;box.classList.add('dimg4');if(DEGG){im.outerHTML=`<div class="degg4">${eggSvg(sp,'',1.25)}</div>`}else if(d.pers&&auraD(d.pers)){box.insertAdjacentHTML('afterbegin',`<img class="daura4" src="${auraD(d.pers)}">`)}
+  box.insertAdjacentHTML('beforeend',`<button class="egb4" onclick="event.stopPropagation();DEGG=!DEGG;go('detail','${uid}',true)">${DEGG?'🐉 드래곤':'🥚 알 보기'}</button><button class="lkb4 ${d.lock?'on':''}" onclick="event.stopPropagation();toggleLock('${uid}')">${d.lock?'🔒':'🔓'}</button>`)}
+ const nm=R.querySelector('b.out');if(nm&&nm.parentNode)nm.insertAdjacentHTML('afterend',`<button class="stb4 ${S.main===uid?'on':''}" onclick="event.stopPropagation();setMain('${uid}')" title="대표 파트너">${S.main===uid?'★':'☆'}</button>`);
+ // 아래 버튼 정리
+ const rb=[...R.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').startsWith('registerDex('));if(rb){const row=rb.parentNode;const aw=[...row.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').startsWith('awakenOpen('));row.className='bb4';row.removeAttribute('style');
+  row.innerHTML=`<button class="btn gold" onclick="statBig('${uid}')">📊 능력치 상세 보기</button>${aw?aw.outerHTML:''}<button class="btn" onclick="moreMenu('${uid}')">⋯ 더보기</button>`}
+ return T.innerHTML}}
+(function(){const st=document.createElement('style');st.textContent=`
+.sp4{display:flex;flex-direction:column;gap:4px;padding:2px 4px}
+.sh4,.sr4{display:grid;grid-template-columns:62px 150px 1fr 62px 96px 92px;align-items:center;gap:8px;white-space:nowrap}
+.sh4{font-size:14px;color:#aab3d6;padding:0 4px}.sh4 small{font-size:11px;color:#7f8ab3}
+.sr4{background:#ffffff08;border-radius:10px;padding:3px 6px;min-height:40px}.sr4>b{font-size:19px;text-align:center}
+.sr4 .v{font-size:19px;font-weight:900;text-align:center}.sr4 .v i{font-style:normal;font-size:14px}
+i.up{color:#69db7c;font-style:normal}i.dn{color:#ff8787;font-style:normal}
+.sb4{position:relative;height:14px;border-radius:7px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;overflow:visible}
+.sb4 i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.sb4 em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 4px #fff;border-radius:1px}
+.sr4 .p{font-size:20px;font-weight:900;text-align:center;color:#cfd6ff}.sr4 .p.hi{text-shadow:0 0 8px currentColor}
+.sr4 .pb{font-size:13px;text-align:center}.sr4 .pb i{font-style:normal;font-weight:900}
+.sr4 .g{display:flex;align-items:center;justify-content:center;gap:2px}.sr4 .g i{font-size:16px}.sr4 .g em{font-style:normal;color:#aab3d6;font-size:22px;margin:0 2px}
+.sr4.tot{background:linear-gradient(90deg,#3b2a0a,#1b1530);box-shadow:inset 0 0 0 2px #ffd43b66;min-height:50px;margin-top:2px}.sr4.tot>b{color:#ffe066}.sr4.tot .v{font-size:17px}
+.sf4{text-align:center;font-size:16px;color:#cfd6ff;margin-top:4px;white-space:nowrap}.sf4 b{color:#ffe066;font-size:18px}
+.gt4{padding:2px 4px}.gtx{text-align:center;color:#aab3d6;font-size:14px;margin-bottom:4px}
+.gt4 table{width:100%;border-collapse:collapse;text-align:center;font-size:16px}.gt4 th{font-size:15px;padding:3px}.gt4 td{padding:2px 4px;border-bottom:1px solid #ffffff10}
+.gt4 tr.me td{background:#1f3a5a;font-weight:900;color:#fff}.gt4 tr.me.now td{background:#2b5a2b}.gt4 tr.me td:first-child{white-space:nowrap;font-size:14px}
+.hd4{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;width:100%}
+.hd4>span{display:flex;align-items:center;gap:4px;flex-direction:row}.hd4 small{font-size:13px;color:#aab3d6;writing-mode:horizontal-tb;margin-right:4px}.hd4 em{font-style:normal;color:#aab3d6;font-size:22px}
+.hd4 .pc{font-size:30px;color:#ffe066;text-shadow:0 0 10px #f59f00}.hd4 .pw{font-size:28px;color:#ffe066}
+.gbw4{position:absolute;right:14px;top:10px;z-index:4}.gb4{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:14px;background:#0b1230d8;box-shadow:inset 0 0 0 2px #ffd43b88}
+.gb4 b{font-size:32px;color:#ffe066;line-height:1;text-shadow:0 0 10px #f59f00}.gb4 span{font-size:13px;color:#cfd6ff}
+.dpers4{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 26px;border:0;cursor:pointer;font-family:inherit;color:#fff;background:var(--aura) center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #000a)}
+.dpers4 small{font-size:13px;color:#e9ecff}.dpers4 b{font-size:24px;-webkit-text-stroke:1px #000;paint-order:stroke fill}.dpers4 em{font-style:normal;font-size:13px;color:#fff;background:#0007;padding:1px 8px;border-radius:8px}
+.dpers4 .sh{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--aura) center/100% 100% no-repeat;mask:var(--aura) center/100% 100% no-repeat;background:linear-gradient(110deg,transparent 30%,#ffffffcc 50%,transparent 70%) -200% 0/200% 100% no-repeat;animation:pshine 2.6s ease-in-out infinite}
+@keyframes pshine{0%{background-position:-200% 0}60%,100%{background-position:200% 0}}
+.dimg4{position:relative}.daura4{position:absolute;left:50%;bottom:-6%;width:92%;transform:translateX(-50%);z-index:0;pointer-events:none;opacity:.95}.dimg4 img.breath{position:relative;z-index:1}
+.degg4{display:flex;align-items:center;justify-content:center;height:100%}
+.egb4,.lkb4{position:absolute;z-index:5;border:0;font-family:inherit;font-weight:900;cursor:pointer;color:#fff;background:#0b1230e0;box-shadow:inset 0 0 0 2px #ffffff44;border-radius:12px}
+.egb4{left:6px;bottom:6px;font-size:15px;padding:6px 10px}.lkb4{right:6px;bottom:6px;font-size:20px;padding:4px 8px}.lkb4.on{box-shadow:inset 0 0 0 2px #ffd43b}
+.stb4{border:0;background:none;font-size:26px;color:#aab3d6;cursor:pointer;padding:0 4px;line-height:1}.stb4.on{color:#ffd43b;text-shadow:0 0 8px #f59f00}
+.bb4{display:flex;gap:10px;justify-content:center;padding:6px 0 0}.bb4 .btn{flex:1;min-height:52px;font-size:19px !important;white-space:nowrap}
+.mm4{width:420px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}.mm4>b{font-size:22px;color:#ffe066}.mm4 .btn{min-height:50px;font-size:19px !important}
+.pp4{width:760px;max-width:95%;padding:20px 24px;text-align:center;position:relative}.pp4 .xbtn{position:absolute;right:10px;top:10px;width:44px;height:44px}
+.pph{display:inline-flex;align-items:center;gap:10px;padding:10px 44px;background:var(--aura) center/100% 100% no-repeat}.pph b{font-size:30px;-webkit-text-stroke:1px #000;paint-order:stroke fill}.pph span{font-size:15px;color:#fff;background:#0007;padding:2px 10px;border-radius:8px}
+.ppx{font-size:18px;color:#cfd6ff;margin:8px 0 12px}
+.pt4{width:100%;border-collapse:collapse;font-size:19px;text-align:center}.pt4 th{font-size:15px;color:#aab3d6;padding:4px}.pt4 th small{display:block;font-size:11px}.pt4 td{padding:7px 4px;border-top:1px solid #ffffff14}.pt4 td b{font-size:22px;color:#ffe066}
+.sbm{background:rgba(3,4,12,.94) !important}.sbw{position:absolute;inset:16px 24px;display:flex;flex-direction:column;gap:10px;padding:16px 24px;border-radius:20px;background:#0e1736;box-shadow:inset 0 0 0 2px #ffd43b66,0 10px 30px #000}
+.sbw .xbtn{position:absolute;right:12px;top:12px;width:48px;height:48px}
+.sbt{display:flex;align-items:center;justify-content:center;gap:12px}.sbt img{width:56px;height:56px;object-fit:contain}.sbt b{font-size:26px}.sbt span{font-size:18px;color:#cfd6ff}
+.sbs{text-align:center;font-size:18px;color:#e9ecff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbs b{color:#ffe066}
+.sbtb{width:100%;border-collapse:collapse;text-align:center;font-size:21px}.sbtb th{font-size:15px;color:#aab3d6;padding:4px;white-space:nowrap}.sbtb th small{display:block;font-size:11px;color:#7f8ab3}
+.sbtb td{padding:6px;border-top:1px solid #ffffff14;white-space:nowrap}.sbtb td i{font-style:normal;font-size:16px}.sbtb td small{font-size:15px;color:#aab3d6}.sbtb .ar{color:#aab3d6;margin:0 4px}
+.sbg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto}.sbg span{font-size:16px;color:#aab3d6}.sbg em{font-style:normal;font-size:30px;color:#aab3d6}.sbg b{font-size:40px;color:#ffe066;text-shadow:0 0 12px #f59f00;margin-left:12px}.sbg .ar{font-size:26px}
+`;document.head.appendChild(st)})();
