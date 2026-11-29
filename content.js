@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300045';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611300605';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2319,3 +2319,53 @@ window.fitAdj=function(){closeModal();const m=document.createElement('div');m.cl
 
 {const _go7=go;go=function(){const r=_go7.apply(this,arguments);if(window.NEWVER&&!document.getElementById('newver'))document.getElementById('game').appendChild(window.NEWVER);return r}}
 (function(){const st=document.createElement('style');st.textContent=`#newver{animation:nvP 1.2s ease-in-out infinite;font-size:20px !important;padding:12px 26px !important;border:3px solid #fff}@keyframes nvP{0%,100%{box-shadow:0 4px 14px #000a,0 0 0 0 #ffd43b99}50%{box-shadow:0 4px 14px #000a,0 0 0 10px #ffd43b00}}`;document.head.appendChild(st)})();
+
+// ===== 2026-11-30 아침: 쿠폰 받은 알 창 · 부화소 보관함 등급/속성 거르기 · 버튼 잘림 · 믹스 부모 거르기 · 믹스 나가면 부모 비우기 =====
+// 1) 쿠폰: 무엇을 받았는지 창 + 확인 / 부화소로 가기
+window.couponUse=function(){const m=document.createElement('div');m.className='modal';m.style.zIndex=130;m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="glass pop" style="width:440px;padding:22px;text-align:center"><b style="font-size:24px;color:#ffe28a">🎁 쿠폰 입력</b><input id="cpin" placeholder="쿠폰 코드" autocapitalize="characters" style="width:100%;font-size:22px;padding:10px;border-radius:12px;border:0;margin:14px 0 6px;text-align:center;font-family:inherit"><div id="cpmsg" style="color:#ff8787;min-height:22px"></div><div style="display:flex;gap:10px;justify-content:center;margin-top:6px"><button class="btn gray" onclick="this.closest('.modal').remove()">닫기</button><button class="btn gold" id="cpgo">받기</button></div></div>`;
+ (document.getElementById('game')||document.body).appendChild(m);
+ m.querySelector('#cpgo').onclick=()=>{const c=(m.querySelector('#cpin').value||'').trim().toUpperCase();const cp=COUPONS[c];const msg=t=>m.querySelector('#cpmsg').textContent=t;if(!cp)return msg('없는 쿠폰이에요');S.cpn=S.cpn||{};if(S.cpn[c])return msg('이미 받은 쿠폰이에요');
+  const before=new Set(S.eggs.map(e=>e.eid));const r=cp.give();S.cpn[c]=Date.now();save(true);document.querySelectorAll('.modal').forEach(x=>x.remove());const got=S.eggs.filter(e=>!before.has(e.eid));cpShow(r,got)}};
+function cpShow(r,got){const m=document.createElement('div');m.className='modal';m.style.zIndex=130;const sr=e=>STARS.indexOf(byId[e.sid].t);got.sort((a,b)=>sr(b)-sr(a));
+ const tiles=got.map(e=>{const sp=byId[e.sid];return `<div class="cpe" style="--c:${SC[sp.t]}"><div class="cpi">${eggSvg(sp,'',.6)}</div><b>${SN[sp.t]} ${STL[sp.t]||''}</b><span>${ai(sp.a,16)}${sp.a}</span></div>`}).join('');
+ m.innerHTML=`<div class="glass pop" style="width:900px;max-width:96%;padding:22px;text-align:center"><b style="font-size:26px;color:#ffe28a">🎁 쿠폰 보상을 받았어요!</b><div style="color:#cfd6ff;font-size:17px;margin:6px 0 14px">${esc(r||'')}${got.length?` · 알 ${got.length}개가 부화소 보관함에 들어갔어요`:''}</div>${got.length?`<div class="cpg">${tiles}</div>`:''}
+ <div style="display:flex;gap:12px;justify-content:center;margin-top:16px"><button class="btn gray" onclick="closeModal()">확인</button>${got.length?`<button class="btn gold" onclick="closeModal();go('hatch')">🥚 부화소로 가기</button>`:''}</div></div>`;
+ $('#game').appendChild(m)}
+// 2) 부화소: 둥지 조금 위로, 버튼 안 잘리게, 보관함에서 등급·속성 눌러 거르기
+let HF={t:new Set(),a:new Set()};
+window.hfTog=function(k,v){HF[k].has(v)?HF[k].delete(v):HF[k].add(v);go('hatch',null,true)};
+window.hfClr=function(){HF.t.clear();HF.a.clear();go('hatch',null,true)};
+{const _hh6=SCENES.hatch.html;SCENES.hatch.html=function(){const inSlot=new Set(S.slots.filter(Boolean).map(x=>x.eid));const store=S.eggs.filter(e=>!inSlot.has(e.eid));
+ const ct={},ca={};store.forEach(e=>{const sp=byId[e.sid];ct[sp.t]=(ct[sp.t]||0)+1;ca[sp.a]=(ca[sp.a]||0)+1});
+ [...HF.t].forEach(t=>{if(!ct[t])HF.t.delete(t)});[...HF.a].forEach(a=>{if(!ca[a])HF.a.delete(a)});
+ const all=S.eggs;const pass=e=>inSlot.has(e.eid)||((!HF.t.size||HF.t.has(byId[e.sid].t))&&(!HF.a.size||HF.a.has(byId[e.sid].a)));
+ S.eggs=all.filter(pass);let h;try{h=_hh6.apply(this,arguments)}finally{S.eggs=all}
+ const chips=`<div class="hfrow">${STARS.slice().reverse().filter(t=>ct[t]).map(t=>`<button class="hfc ${HF.t.has(t)?'on':''}" style="--c:${SC[t]}" onclick="hfTog('t','${t}')">${SN[t]}<small>${ct[t]}</small></button>`).join('')}<i class="hfsep"></i>${ATTRS.filter(a=>ca[a]).map(a=>`<button class="hfc ${HF.a.has(a)?'on':''}" style="--c:${AC[a]||'#888'}" onclick="hfTog('a','${a}')">${ai(a,16)}<small>${ca[a]}</small></button>`).join('')}${HF.t.size||HF.a.size?'<button class="hfc clr" onclick="hfClr()">✕ 모두 보기</button>':''}</div>`;
+ return h.replace(/(<div class="tray"[^>]*>)/,'$1'+chips)}}
+// 4) 믹스 부모 고르기: 등급·속성 거르기
+let MPF={t:new Set(),a:new Set()};
+window.mpTog=function(k,v){MPF[k].has(v)?MPF[k].delete(v):MPF[k].add(v);go('mixpick')};
+window.mpClr=function(){MPF.t.clear();MPF.a.clear();go('mixpick')};
+{const _mp6=SCENES.mixpick.html;SCENES.mixpick.html=function(){const all=S.dragons;const keep=new Set([MIXP.a,MIXP.b].filter(Boolean));const base=all.filter(d=>byId[d.sid].t!=='7성 태초');
+ const ct={},ca={};base.forEach(d=>{const sp=byId[d.sid];ct[sp.t]=(ct[sp.t]||0)+1;ca[sp.a]=(ca[sp.a]||0)+1});
+ S.dragons=all.filter(d=>keep.has(d.uid)||((!MPF.t.size||MPF.t.has(byId[d.sid].t))&&(!MPF.a.size||MPF.a.has(byId[d.sid].a))));let h;try{h=_mp6.apply(this,arguments)}finally{S.dragons=all}
+ const chips=`<div class="hfrow mpf">${STARS.slice().reverse().filter(t=>ct[t]).map(t=>`<button class="hfc ${MPF.t.has(t)?'on':''}" style="--c:${SC[t]}" onclick="mpTog('t','${t}')">${SN[t]}<small>${ct[t]}</small></button>`).join('')}<i class="hfsep"></i>${ATTRS.filter(a=>ca[a]).map(a=>`<button class="hfc ${MPF.a.has(a)?'on':''}" style="--c:${AC[a]||'#888'}" onclick="mpTog('a','${a}')">${ai(a,16)}<small>${ca[a]}</small></button>`).join('')}${MPF.t.size||MPF.a.size?'<button class="hfc clr" onclick="mpClr()">✕ 모두 보기</button>':''}</div>`;
+ return h+chips}}
+// 5) 믹스 화면을 나가면 골라둔 부모 비우기
+{const _go8=go;go=function(sc){if(sc!=='mix'&&sc!=='mixpick'&&(SCENE==='mix'||SCENE==='mixpick')){MIXP.a=null;MIXP.b=null;MIXP.pickFor=null}return _go8.apply(this,arguments)}}
+(function(){const st=document.createElement('style');st.textContent=`
+.pods{top:62px !important;height:300px !important}.pods>*{max-height:300px}
+.tray{top:378px !important;padding-top:50px !important}
+.hacts{top:378px !important;gap:8px !important}.hacts .btn{min-height:54px !important;font-size:20px !important;padding:4px 10px !important}.hacts img{width:32px !important;height:32px !important}
+.hfrow{position:absolute;left:110px;right:12px;top:10px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;z-index:3}
+.hfrow::-webkit-scrollbar{display:none}
+.hfrow.mpf{left:300px;right:16px;top:12px;z-index:30}
+.hfc{flex:none;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 10px;border-radius:10px;border:2px solid #ffffff30;background:#0b1230d8;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.hfc small{font-size:11px;color:#aab3d6}.hfc.on{background:color-mix(in srgb,var(--c) 70%,#000);border-color:#fff}.hfc.on small{color:#fff}
+.hfc.clr{background:#5c1f1f;border-color:#ff878799}.hfsep{flex:none;width:2px;height:22px;background:#ffffff30;margin:0 2px}
+.cpg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-height:330px;overflow-y:auto}
+.cpe{width:130px;padding:8px 4px;border-radius:14px;background:#0b1230;border:2px solid var(--c);display:flex;flex-direction:column;align-items:center;gap:2px}
+.cpe .cpi{width:80px;height:90px;display:flex;align-items:center;justify-content:center}.cpe .cpi svg,.cpe .cpi img{max-width:80px;max-height:90px}
+.cpe b{font-size:15px;color:#fff}.cpe span{font-size:13px;color:#cfd6ff;display:flex;align-items:center;gap:3px}
+`;document.head.appendChild(st)})();
