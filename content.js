@@ -966,8 +966,10 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
   boxes.forEach((b,j)=>{const sp=byId[eggs[j].sid];b.classList.remove('tense');b.classList.add('gzend');b.style.setProperty('--c',SC[sp.t])});
   const floor=info&&info.row?info.stars[info.row.findIndex(x=>x>0)]:null;
   const Q=[];eggs.forEach((e,j)=>{const pl=rvPlan(e,floor);if(pl)Q.push([j,pl])});
-  const end=()=>{save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
-  setTimeout(()=>{eggs.forEach((e,j)=>{if(!Q.some(q=>q[0]===j))showBox(j)});if(!Q.length){setTimeout(end,300);return}rvRun(m,Q,eggs,showBox,end)},650)};
+  const end=()=>{eggs.forEach(e=>{delete e.gz});save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
+  setTimeout(()=>{eggs.forEach((e,j)=>{const q=Q.find(q=>q[0]===j);if(!q){showBox(j);return}const b=boxes[j];b.classList.add('rvwait');b.style.setProperty('--wc',SC[STARS[q[1].start]]);
+    b.querySelector('.gres').innerHTML='<b class="rvhint">✨ 눌러서 확인!</b>';b.onclick=()=>{if(!b.classList.contains('rvwait'))return;b.classList.remove('rvwait');b.onclick=null;rvOne(m,eggs[j],q[1],()=>showBox(j),()=>showBox(j,true))}});
+   setTimeout(end,300)},650)};
  if(eggs.some(e=>!e.gz)){eggs.forEach(e=>{if(!e.gz)e.gz={p:[1,1,1,1,1],k:0,steps:[null,null,null,null,null]}})}
  m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},700)};
  if(multi){m.querySelector('.gbtns').innerHTML='<div style="color:#ffe28a;font-weight:900;font-size:17px">자동 주입 중… ▶▶</div>';setTimeout(()=>{press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},500)},500)}};
@@ -1367,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611291613';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611291631';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.body.appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1652,4 +1654,47 @@ window.rvRun=function(m,Q,eggs,showBox,end){let qi=0;let o=null;
 .rvs b.rvfin{font-size:50px;text-shadow:0 0 22px currentColor}
 .rvs em{display:block;font-style:normal;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
 .rvs.rvpop{animation:gzbZoom2 .5s cubic-bezier(.2,1.6,.4,1)}
+`;document.head.appendChild(st)})();
+
+// 알 하나 가운데로 불러와 깨기 (눌렀을 때만) · 7성은 웅장하게
+window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.start,ups=pl.ups,fake=pl.fake,busy=false,cracked=false;const seven=sp.t==='7성 태초';
+ const o=document.createElement('div');o.className='rvl'+(seven?' rv7':'');m.appendChild(o);
+ const T=()=>STARS[cur];
+ o.innerHTML=`<button class="rvskip">건너뛰기 ▶▶</button><div class="rvrays"></div>${seven?'<div class="rv7p"></div>':''}<div class="rvc"><div class="rvn"></div><div class="rvegg"><img src="${UIP.egg0||''}"></div><div class="rvt">눌러서 깨기!</div><div class="rvs"></div></div>`;
+ const set=()=>{o.style.setProperty('--c',SC[T()]);o.dataset.t=SNUM(T())};set();
+ const close=()=>{o.classList.add('rvout');setTimeout(()=>o.remove(),280)};
+ o.querySelector('.rvskip').onclick=ev=>{ev.stopPropagation();onSkip();close()};
+ const eg=o.querySelector('.rvegg'),tx=o.querySelector('.rvt'),ss=o.querySelector('.rvs');
+ const burst=(n,c,d0=120)=>{for(let k=0;k<n;k++){const p=document.createElement('i');p.className='gzsp';const a=Math.random()*Math.PI*2,d=d0+Math.random()*240;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--c:${k%3?c:'#fff'};--s:${8+Math.random()*12}px;left:50%;top:46%;animation-duration:1.1s`;o.appendChild(p);setTimeout(()=>p.remove(),1200)}};
+ const flash=(c,ms=500)=>{const f=document.createElement('div');f.className='gzflash';f.style.cssText=`--c:${c};z-index:5;animation-duration:${ms}ms`;o.appendChild(f);setTimeout(()=>f.remove(),ms+50)};
+ const re=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+ const vib=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(x){}};
+ o.onclick=()=>{if(busy)return;if(cracked){close();return}busy=true;
+  if(ups>0){ups--;cur++;re(eg,'rvup');flash(SC[T()]);if(seven&&cur>=7){re(o,'rvshk')}
+   setTimeout(()=>{set();burst(14+cur*3,SC[T()]);ss.innerHTML=`<b>등급 상승!</b>`;re(ss,'rvpop');tx.textContent=ups>0||fake?'한 번 더!':'눌러서 깨기!';if(cur>=7)re(o,'rvshk');busy=false},350);vib(50);return}
+  if(fake){fake=false;re(eg,'rvfake');o.classList.add('rvswell');ss.innerHTML='';tx.textContent='…!?';setTimeout(()=>{o.classList.remove('rvswell');ss.innerHTML='<b class="dim">피식…</b>';re(ss,'rvpop');tx.textContent='눌러서 깨기!';busy=false},1100);return}
+  if(seven){o.classList.add('rv7go');tx.textContent='';ss.innerHTML='<b class="rv7w">…</b>';vib([60,80,60,80,200]);
+   setTimeout(()=>{re(o,'rvshk');flash('#fff',1400);re(eg,'rvcrack')},900);
+   setTimeout(()=>{eg.innerHTML=eggSvg(sp,'pop',2.6);burst(70,'#7df5d6',160);burst(30,'#ffd43b',100);ss.innerHTML=`<b class="rvfin rv7t">✦ 7성 태초 ✦</b><em>전설이 깨어났어요</em>`;re(ss,'rvpop');onCrack();cracked=true;setTimeout(()=>{tx.textContent='눌러서 닫기';busy=false},900)},1500);return}
+  re(eg,'rvcrack');flash('#fff');if(cur>=7)re(o,'rvshk');vib(cur>=7?[80,50,160]:60);
+  setTimeout(()=>{eg.innerHTML=eggSvg(sp,'pop',2.4);burst(cur>=5?30:16,SC[sp.t]);tx.textContent='';ss.innerHTML=`<b class="rvfin" style="color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)} 알!</b>${SNUM(sp.t)>=6?'<em>🔥 대박!! 🔥</em>':SNUM(sp.t)>=5?'<em>✨ 대박! ✨</em>':''}`;re(ss,'rvpop');onCrack();cracked=true;
+   setTimeout(()=>{tx.textContent='눌러서 닫기';busy=false},500)},420)}};
+{const _rp=rvPlan;rvPlan=function(e,floor){const pl=_rp(e,floor);if(!pl)return null;if(byId[e.sid].t==='7성 태초')return pl;return (pl.ups>0||pl.fake)?pl:null}}
+(function(){const st=document.createElement('style');st.textContent=`
+.gbox.rvwait{cursor:pointer;animation:rvBox 1.4s ease-in-out infinite}
+.gbox.rvwait .gegg{position:relative}
+.gbox.rvwait .gegg::after{content:'';position:absolute;inset:-10% 5%;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--wc) 35%,transparent 70%);opacity:.85;animation:rvCov 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes rvBox{0%,100%{box-shadow:0 0 0 3px var(--wc),0 0 18px var(--wc)}50%{box-shadow:0 0 0 3px #fff,0 0 34px var(--wc)}}
+@keyframes rvCov{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+.rvhint{font-size:20px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;animation:gmPulse 1s ease-in-out infinite;display:inline-block}
+.gbox.sm .rvhint{font-size:16px}
+.rvl.rvout{animation:gzbOut .28s ease-in forwards}
+.rv7{background:radial-gradient(circle at 50% 46%,#7df5d655,transparent 60%),#020308f8}
+.rv7 .rvrays{opacity:1 !important;animation-duration:3s;background:repeating-conic-gradient(from 0deg,#7df5d666 0 6deg,transparent 6deg 14deg,#ffd43b44 14deg 18deg,transparent 18deg 26deg)}
+.rv7p{position:absolute;inset:0;background:linear-gradient(90deg,transparent 46%,#7df5d6aa 50%,transparent 54%),linear-gradient(90deg,transparent 20%,#7df5d633 22%,transparent 24%,transparent 76%,#7df5d633 78%,transparent 80%);animation:rv7P 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes rv7P{0%,100%{opacity:.5}50%{opacity:1}}
+.rv7.rv7go .rvegg{animation:rv7Q .9s linear}
+@keyframes rv7Q{0%{transform:translate(0,0)}10%{transform:translate(-4px,2px)}20%{transform:translate(4px,-2px)}30%{transform:translate(-6px,3px) scale(1.05)}50%{transform:translate(6px,-3px) scale(1.1)}70%{transform:translate(-8px,4px) scale(1.15)}90%{transform:translate(8px,-4px) scale(1.2)}100%{transform:scale(1.25)}}
+.rv7w{font-size:60px !important;color:#7df5d6 !important}
+.rv7t{font-size:62px !important;color:#7df5d6 !important;text-shadow:0 0 20px #7df5d6,0 0 40px #fff !important;letter-spacing:4px}
 `;document.head.appendChild(st)})();
