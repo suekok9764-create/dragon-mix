@@ -235,7 +235,7 @@ function hresShow7(){document.querySelectorAll('#game .modal.hatres').forEach(m=
  <div class="hbtn"><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button></div></div>`;$('#game').appendChild(m);
  if(n>=5)m.querySelector('.hr7').classList.add('shake7')}
 window.hresOpen7=function(uid){window.REOPEN7=()=>hresShow7();document.querySelectorAll('#game .modal').forEach(x=>x.remove());go('detail',uid)};
-{const _ha7=hatchAll;hatchAll=function(){const before=new Set(S.dragons.map(d=>d.uid));const r=_ha7.apply(this,arguments);const nw=S.dragons.filter(d=>!before.has(d.uid)).map(d=>d.uid);if(nw.length>1){HRES7=nw;setTimeout(hresShow7,20)}return r}}
+{const _ha7=hatchAll;hatchAll=function(){const before=new Set(S.dragons.map(d=>d.uid));const r=_ha7.apply(this,arguments);const nw=S.dragons.filter(d=>!before.has(d.uid)).map(d=>d.uid);if(nw.length){HRES7=nw;setTimeout(hresShow7,20)}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
 .modal.h7{background:rgba(3,4,12,.92) !important}
 .hr7{width:calc(100% - 60px);max-width:1400px;height:690px;display:flex;flex-direction:column;align-items:center;gap:10px}
