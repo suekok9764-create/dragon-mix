@@ -143,7 +143,7 @@ css8(`#game .scene .grid5{grid-template-columns:repeat(4,1fr) !important;column-
  if(LCS==='pct')L.sort((a,b)=>b.I.fivePct-a.I.fivePct);else if(LCS==='lv')L.sort((a,b)=>b.d.lv-a.d.lv);
  const hd=(k,t)=>`<button class="lch ${LCS===k?'on':''}" onclick="LCS='${k}';go('list',undefined,true)">${t}${LCS===k?' ▼':''}</button>`;
  const rows=L.map(({d,I})=>{const sp=byId[d.sid];return `<button class="lr8" style="--sc:${SC[sp.t]}" onclick="go('detail','${d.uid}')"><span class="fc"><img src="${faceImg(sp.id)}"></span>
-  <span class="nm"><span class="t1">${pchip8(d.pers,14)}<b>${esc(d.nick||sp.n)}</b></span><span class="t2">${collectionStars(sp.t,16,d.p3)}</span></span>
+  <span class="nm"><span class="t1">${pchip8(d.pers,14)}<b>${esc(d.nick||sp.n)}</b></span><span class="t2">${collectionStars(sp.t,16,d.p3)}${leaderBadge(sp,false)}</span></span>
   <span class="at">${ai(sp.a,30)}<small>${sp.a}</small></span><span class="lv">Lv.<b>${d.lv}</b></span><span class="g">${gLetter(d.comp||'F',32)}</span><span class="g">${grw(d.g||'F',28)}</span>
   <span class="ss">${ST.map((s,k)=>`<span><small style="color:${STC[s]}">${s}</small>${gLetter(I.now[k],24)}</span>`).join('')}</span><span class="p ${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</span></button>`}).join('');
  return h.slice(0,i)+`<div class="lc9 lc8"><div class="lh8"><span></span><span>드래곤</span><span>속성</span>${hd('lv','레벨')}<span>자질</span><span>성장</span><span>능력치별 지금 등급</span>${hd('pct','성장률')}</div><div class="lcb">${rows||'<div class="lce">조건에 맞는 드래곤이 없어요</div>'}</div></div>`}}
@@ -215,6 +215,7 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
   if(bonus && d.pers==='초연한')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
   identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
  }
+ if(cb && sp.ld)cb.querySelector('.dimg4')?.insertAdjacentHTML('afterbegin',leaderBadge(sp));
  const panel=sc.querySelector('.hd4')?.closest('.glass');
  if(panel){
    panel.classList.add('detail-stats-panel');
@@ -275,7 +276,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  else body=story8(d);
  m.innerHTML=`<div class="glass pop dp8" style="--sc:${SC[sp.t]}"><button class="x7" onclick="closeModal7('dp8')">✕</button>
  <div class="dpt8"><div class="dpf8"><img src="${faceImg(sp.id)}"><span class="a">${ai(sp.a,34)}</span></div>
-  <div class="dpi8"><div class="l1">${starRow(sp.t,18)}<em>${STL[sp.t]||''}</em><span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
+  <div class="dpi8"><div class="l1">${leaderBadge(sp)}${collectionStars(sp.t,18,d.p3)}<span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
   <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>성장 ${grw(d.g||'F',29)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
  <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>
  <div class="dpb8">${body}</div></div>`}
@@ -325,7 +326,7 @@ css8(`.np8{display:flex;align-items:center;gap:6px;margin-top:2px;padding:2px 10
 {const _vc8=vcard7;vcard7=function(x){let h=_vc8(x);const d=x.d,sp=byId[d.sid];
  h=h.replace(/<div class="vn"><b>([^<]*)<\/b>/,`<div class="vn">${d.pers?pchip8(d.pers,15):''}<b>$1</b>`).replace(/<span class="vp">[^<]*<\/span>/,'').replace(/<span class="vp tr">견학<\/span>/,'');
  h=h.replace(/<div class="vb">/,`<div class="vb">${ai(sp.a,22)}`);
- h=h.replace(sc(sp.t),`<span class="vs8" style="--sc:${SC[sp.t]}">${SN[sp.t]} ${STL[sp.t]||''}</span>`);
+ h=h.replace(sc(sp.t),`${collectionStars(sp.t,16,d.p3)}`);
  h=h.replace(/<div class="vc7 ([^"]*)"/,`<div class="vc7 $1" onclick="dragonPop8('${d.uid}','stat')"`);
  if(x.trip)h=h.replace('<div class="vc7 ','<div class="vc7 tr8 ');return h}}
 window.fitTxt8=(root,sel,min)=>{(root||document).querySelectorAll(sel).forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);const box=e.parentElement;let n=0;while(n++<12&&f>min&&box.scrollWidth>box.clientWidth+1){f-=1;e.style.fontSize=f+'px'}})};
@@ -335,10 +336,20 @@ const IC8={home:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 15 
  next:'<svg viewBox="0 0 32 32" width="34" height="34"><path d="M7 5l13 11L7 27z" fill="#5a3a00"/><path d="M17 5l13 11-13 11z" fill="#5a3a00"/></svg>'};
 {const _eb8=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k,auto=S.auto;const r=_eb8.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('endm');if(!m||m.dataset.v8)return;m.dataset.v8=1;
  m.querySelectorAll('.rs7').forEach(c=>{if(/경험치/.test(c.textContent))c.remove()});fitTxt8(m,'.vc7 .vn b',14);
- const vb=m.querySelector('.vbt');if(vb){const nx=win&&bk<10;const custom=!bc||typeof bc!=='number';
+ const vb=m.querySelector('.vbt');if(vb){const nx=win&&bk<10;
   vb.className='vbt8';vb.innerHTML=`${nx?`<button class="btn gold vbn8" onclick="closeModal();startBattle(${bc},${bk+1},${auto})">${IC8.next}다음 스테이지</button>`:''}
   <div class="vbs8"><button class="btn vbr8" onclick="closeModal();startBattle(${bc},${bk},${auto})">${IC8.re}다시 도전</button><button class="btn vbm8" onclick="closeModal();MAPPANEL=true;MAPCH=${bc};go('map')">${IC8.map}스테이지 고르기</button><button class="btn gray vbh8" onclick="closeModal();go('main')">${IC8.home}홈</button></div>`;
-  if(custom)vb.innerHTML=vb.innerHTML}},140);return r}}
+  const panel=m.querySelector('.v7');
+  panel.appendChild(vb);
+  const next=vb.querySelector('.vbn8');
+  if(next)vb.appendChild(next);
+  const cards=panel.querySelector('.vcards');
+  if(cards){
+    const toggle=document.createElement('button');
+    toggle.className='btn result-toggle';toggle.textContent='성장 내역';toggle.setAttribute('aria-expanded','false');
+    toggle.onclick=()=>{const open=cards.classList.toggle('expanded');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'요약 보기':'성장 내역'};
+    vb.prepend(toggle);
+  }}},140);return r}}
 css8(`.vc7 .vn{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}.vc7 .vn b{font-size:22px}.vc7 .vb{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .vc7.tr8{box-shadow:inset 0 0 0 3px #51cf66,0 0 14px #51cf6688,0 6px 14px #0008 !important}
 .vc7 .vsum{white-space:nowrap}.vc7 .vsum .mid{font-size:15px !important;white-space:nowrap}.vc7 .vsum span{white-space:nowrap}
@@ -486,3 +497,14 @@ css8(`#game .pc2 .pgr{height:32px !important;bottom:8px !important;gap:6px !impo
 
 post7('mix',()=>{if(MIXOK())document.querySelector('#game .scene')?.classList.add('mix-lab-scene')});
 post7('dex',()=>document.querySelector('#game .scene')?.classList.add('collection-dex'));
+
+post7('prep',()=>{
+ const scene=document.querySelector('#game .scene');
+ scene.querySelectorAll('.pc2[data-uid],.pick[data-lp]').forEach(card=>{
+   const d=byUid(card.dataset.uid || card.dataset.lp);if(!d)return;
+   const sp=byId[d.sid],head=card.querySelector('.pst');
+   if(head)head.innerHTML=collectionStars(sp.t,13,d.p3);
+   card.parentElement.querySelector('.pinfo .sc')?.remove();
+   if(sp.ld)card.insertAdjacentHTML('beforeend',leaderBadge(sp,false));
+ });
+});

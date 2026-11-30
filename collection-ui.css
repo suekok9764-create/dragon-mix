@@ -134,3 +134,61 @@
 #game #dcardbig .dimg4{position:relative!important;inset:auto!important;grid-row:1;height:100%!important;min-height:0}
 #game #dcardbig .detail-identity{position:relative!important;inset:auto!important;grid-row:2}
 #game #dcardbig .lk7{top:8px!important;bottom:auto!important;right:12px!important;pointer-events:auto}
+
+#game .leader-badge{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:46px;min-height:48px;padding:3px;border:1px solid #e6bd68;border-radius:10px;background:#19253a;color:#ffe39a;line-height:1;z-index:4;pointer-events:auto}
+#game button.leader-badge{cursor:pointer}
+#game .leader-badge small{font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap}
+#game .leader-badge .skart{border-radius:6px}
+#game .roster-card>.leader-badge{position:absolute;left:13px;top:92px}
+#game .roster-card:has(>.leader-badge) .c8art{margin-left:48px}
+#game .dimg4>.leader-badge{position:absolute;left:16px;top:15px}
+#game .dimg4:has(>.leader-badge) .breath{max-width:74%}
+#game .dpi8 .leader-badge,#game .lr8 .leader-badge{flex-direction:row;width:auto;min-height:0;padding:3px 6px}
+#game .lr8 .leader-badge .skart{width:20px!important;height:20px!important}
+#game .pc2>.leader-badge{position:absolute;left:7px;top:40px;width:31px;min-height:0;padding:2px;z-index:5}
+#game .pc2>.leader-badge .skart{width:22px!important;height:22px!important}
+#game .pc2>.leader-badge small{font-size:10px}
+#game .pc2::after{background:none;border:2px solid var(--t);border-radius:14px;inset:0}
+#game .pslot.pc2.lead,#game .pick.pc2.on{box-shadow:0 0 0 2px #ffe08b!important}
+#game .lcrown{box-shadow:none;font-size:13px}
+#game .ldl9.battle-lead{left:24px;top:62px;transform:none;max-width:340px;padding:3px 10px 3px 4px;gap:6px;box-shadow:none;border:1px solid #af8a50}
+#game .ldl9.battle-lead .ld{display:none}
+#game .ldl9.battle-lead .lk,#game .ldl9.battle-lead .ln{font-size:15px}
+#game .np8{padding:3px 7px;gap:4px;box-shadow:inset 0 0 0 1px var(--tc)}
+#game #skillbar{zoom:1.12}
+#game .bprep.go .bpin{visibility:hidden}
+#game .wscroll,#game .wscroll.dim{font-family:inherit;font-variant-numeric:tabular-nums;color:#eef6ff;background:#13233aee;border:1px solid #7995b2;border-radius:10px;padding:5px 11px;box-shadow:0 2px 5px #0b15284d}
+#game .wscroll b{font:inherit;font-size:18px;font-weight:700}
+#game .wscroll span{font-size:14px;color:#9be6c7}
+#game .wscroll::before,#game .wscroll::after{display:none}
+#game .strow{padding:10px 12px;gap:12px;border-radius:12px}
+#game #endm .v7{overflow:auto;gap:12px;padding:18px 24px 16px}
+#game #endm .vtop{display:grid;grid-template-columns:230px minmax(0,1fr);margin:0;height:auto;min-height:90px;gap:24px}
+#game #endm .vtt{grid-column:1;grid-row:1}
+#game #endm .vtt img{height:66px}
+#game #endm .vrw{grid-column:2;grid-row:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow:visible}
+#game #endm .rs7{width:auto;min-width:106px;height:58px;padding:5px 12px;display:grid;grid-template-columns:30px auto;grid-template-rows:1fr 1fr;align-items:center;justify-content:start;column-gap:9px;border:1px solid #586a83;border-radius:10px;background:#18253d;text-align:left}
+#game #endm .rs7 img,#game #endm .rs7 svg{width:30px;height:30px;grid-row:1/3}
+#game #endm .rs7 span{grid-column:2;grid-row:1;font-size:14px}
+#game #endm .rs7 b{grid-column:2;grid-row:2;font-size:19px}
+#game #endm .vcards{align-items:stretch;min-height:0;overflow-y:auto;padding:4px}
+#game #endm .vc7{min-height:min-content;gap:8px;padding:12px}
+#game #endm .vh{min-height:78px}
+#game #endm .vf{width:54px;height:54px}
+#game #endm .vn{align-items:flex-start;flex-direction:column-reverse;gap:3px}
+#game #endm .vlu{top:0;left:3px;transform:none;height:16px}
+#game #endm .vcards:not(.expanded) .sg{display:none}
+#game #endm .vt td{height:29px}
+#game #endm .vbt8{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;width:100%;margin-top:auto;padding-top:8px;border-top:1px solid #677d9d66}
+#game #endm .vbs8{display:flex;gap:10px}
+#game #endm .vbt8 .btn{min-width:92px!important;height:52px;min-height:52px;padding:0 17px!important;font-size:18px!important}
+#game #endm .vbt8 .vbn8{min-width:184px!important}
+#game #endm .result-toggle{margin-right:auto}
+#game #endm .lose .vtop{display:flex;justify-content:center}
+#game .modal.ldm9{z-index:950}
+#game .wavebn{top:19%;padding:3px 18px;gap:6px;border-radius:10px;background:#122039e6;flex-wrap:nowrap;white-space:nowrap}
+#game .wavebn b{font-size:22px;line-height:1.25;font-style:normal;text-shadow:none}
+#game .wavebn span,#game .wavebn i{width:auto;font-size:16px}
+
+#game .compare-meta .leader-badge{flex-direction:row;min-height:0;width:auto;padding:2px 5px}
+#game .compare-meta .leader-badge .skart{width:18px!important;height:18px!important}

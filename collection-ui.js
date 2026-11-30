@@ -11,6 +11,14 @@ function collectionStars(t, size = 19, inherited = false) {
     style="font-size:${size}px;width:${n + 0.12}em;background-position:0 -${Math.max(0,row)*1.2}em"></span>`;
 }
 
+function leaderBadge(sp, interactive=true) {
+  if (!sp.ld) return '';
+  const label=esc('리더 스킬 · '+sp.ld[0]);
+  const icon=skArt(sp.id,'l',32) || '<img width="32" height="32" src="img/ui7/i_crown.webp" alt="">';
+  const content=icon+'<small>리더</small>';
+  return interactive ? `<button type="button" class="leader-badge" aria-label="${label}" title="${label}" onclick="event.stopPropagation();skPopLd(byId['${sp.id}'])">${content}</button>` : `<span class="leader-badge" title="${label}">${content}</span>`;
+}
+
 function collectionGrades(d) {
   return `<span>자질 ${gLetter(d.comp || d.g || 'F',36)}</span><span>성장 ${grw(d.g || 'F',31)}</span>`;
 }
@@ -29,6 +37,7 @@ function collectionCard(sp, record, action, options = {}) {
     <div class="c8top"><span class="c8at">${ai(sp.a,25)}</span>${collectionStars(sp.t,19,record?.p3)}
     ${Number.isFinite(pct) ? `<span class="c8gp ${pct>=100?'hi':''}"><small>성장률</small>${pct}%</span>` : ''}</div>
     ${options.badges ? `<div class="c8bd">${options.badges}</div>` : ''}
+    ${known?leaderBadge(sp):''}
     ${collectionArt(sp,record?.pers)}
     <div class="roster-identity"><b>${esc(record?.nick || sp.n)}</b>${known ? `<span>Lv. <strong>${record.lv || 1}</strong></span>` : ''}</div>
     <div class="roster-personality">${known && record.pers ? pchip8(record.pers,16) : ''}</div>
@@ -63,7 +72,7 @@ function openOwnedComparison(initialUid) {
       const options = roster.map(other => `<option value="${esc(other.uid)}" ${other.uid===d.uid?'selected':''} ${other.uid===pair[1-i].uid?'disabled':''}>${esc(labels.get(other.uid))}</option>`).join('');
       return `<section style="--sc:${SC[sp.t]}"><img class="compare-face" src="${faceImg(sp.id)}" alt="">
         <div><label>${i ? '비교 드래곤' : '기준 드래곤'}<select data-side="${i}">${options}</select></label>
-        <div class="compare-meta">${collectionStars(sp.t,16,d.p3)} ${d.pers ? pchip8(d.pers,14) : ''}</div></div>
+        <div class="compare-meta">${leaderBadge(sp)}${collectionStars(sp.t,16,d.p3)} ${d.pers ? pchip8(d.pers,14) : ''}</div></div>
         <div class="compare-grades">${collectionGrades(d)}</div></section>`;
     }).join('');
     const values = pair.map(d => { const st = stats(d); return [...st, power(st)].map(Math.round); });
