@@ -240,11 +240,11 @@ function hresShow7(animate=false,scrollTop=0){
  modal.className='modal hatres h7 hatch-reveal';
  modal.setAttribute('role','dialog');modal.setAttribute('aria-label','부화 결과');
  const cards=dragons.map((d,i)=>{
-  const sp=byId[d.sid],tier=d.pers?persTier(d.pers):'',aura=d.pers&&auraD(d.pers);
+  const sp=byId[d.sid],tier=d.pers?persTier(d.pers):'';
   const bonus=d.pers?Object.entries(persBonus(d.pers)).map(([stat,v])=>stat+' +'+v+'%').join(' · '):'';
   return `<button type="button" class="hc7" data-uid="${d.uid}" style="--t:${rarityColor(sp.t,d.p3)};--delay:${Math.min(i,7)*65}ms">
     <span class="hatch-stage"><span class="hatch-shell">${shellPieces(eggSvg(sp,'',1))}</span>
-    <span class="hatch-creature">${aura?`<img class="hatch-aura" alt="" src="${aura}">`:''}<img class="him" src="${imgT(sp.id)}" alt=""></span>
+    <span class="hatch-creature">${traitPortrait(sp,d.pers) || `<img class="him" src="${imgT(sp.id)}" alt="">`}</span>
     <span class="hat">${ai(sp.a,26)} ${sp.a}</span></span>
     <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong>${collectionStars(sp.t,20,d.p3)}</span>
     <span class="hatch-grades">${collectionGrades(d)}</span>

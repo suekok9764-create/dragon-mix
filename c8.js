@@ -195,7 +195,7 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
  if(identity){
   const footer=identity.parentNode; footer.classList.add('detail-identity');
   const bonus=footer.querySelector('.dpb');
-  if(bonus && d.pers==='초연한')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
+  if(bonus && persTier(d.pers)==='유일')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
   identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
  }
  if(cb && sp.ld)cb.querySelector('.dn8b')?.insertAdjacentHTML('beforeend',leaderBadge(sp));
@@ -258,7 +258,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  else if(DP8.tab==='skill')body=`<div class="dpk8">${skills8(d)}</div>`;
  else body=story8(d);
  m.innerHTML=`<div class="glass pop dp8" style="--sc:${SC[sp.t]}"><button class="x7" onclick="closeModal7('dp8')">✕</button>
- <div class="dpt8"><div class="dpf8"><img src="${faceImg(sp.id)}"><span class="a">${ai(sp.a,34)}</span></div>
+ <div class="dpt8"><div class="dpf8">${traitPortrait(sp,d.pers) || `<img src="${faceImg(sp.id)}" alt="">`}<span class="a">${ai(sp.a,34)}</span></div>
   <div class="dpi8"><div class="l1">${leaderBadge(sp)}${collectionStars(sp.t,18,d.p3)}<span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
   <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>성장 ${grw(d.g||'F',29)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
  <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}${mixParentButton(d)}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>

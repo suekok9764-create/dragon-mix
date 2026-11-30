@@ -1446,7 +1446,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612010038';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612010230';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2453,8 +2453,14 @@ try{GDS.list=GDS.list.map(s=>s.q==='.fcard .fst4'?{...s,q:'.fcard .fst6'}:s.q===
 
 // ======================= 2026-11-30 대개편 1: 능력치 규칙 · 성장률 · 드래곤 상세 =======================
 // 성장률: B급(종 표준) 성장치를 100%로
-const AURA_ORDER=['강인한','예리한','굳건한','영리한','의연한','날렵한','매서운','영악한','저돌적인','기민한','용맹한','치밀한','끈질긴','차분한','빈틈없는','침착한','온화한','우직한','폭력적인','소심한','담대한','거침없는','초연한'];
-const auraN=p=>{const i=AURA_ORDER.indexOf(p);return i<0?null:`img/aura/n${i}.webp`},auraD=p=>{const i=AURA_ORDER.indexOf(p);return i<0?null:`img/aura/d${i}.webp`};
+const LEGACY_TRAIT_BADGES=['강인한','예리한','굳건한','영리한','의연한','날렵한','매서운','영악한','저돌적인','기민한','용맹한','치밀한','끈질긴','차분한','빈틈없는','침착한','온화한','우직한','폭력적인','소심한','담대한','거침없는','초연한'];
+// Vintage name-plate textures are keyed by their original (pre-expansion) indices.
+function auraN(name){
+ const index=LEGACY_TRAIT_BADGES.indexOf(name);
+ if(index>=0)return `img/aura/n${index}.webp`;
+ const fallback={단일:0,복합:6,삼중:20,유일:22};
+ return `img/aura/n${fallback[persTier(name)] ?? 0}.webp`;
+}
 window.gInfo=function(d){const sp=byId[d.sid];ensureAcc(d);const lv=d.lv||1;const exp=growth(d);const m=lv>1?d.acc.map(a=>a/(lv-1)):exp.slice();const base=baseStats(d);
  const thr=topThr(sp);const sval=ST.map((_,i)=>stdAt(sp,i,lv)*thr);const pct=m.map((v,i)=>v/sp.g[i]*100);
  const pbx=persBonus(d.pers);const noP=ST.map((s,i)=>exp[i]-sp.g[i]*(pbx[s]||0)/100*(1+.02*(d.aw||0)));const req=m.map((v,i)=>d.r[i]*(1+(v/noP[i]-1)/2));const born=ST.map((_,i)=>statGrade(d.r[i]));const now=req.map(v=>statGrade(v));
@@ -2470,7 +2476,7 @@ let DEGG=false;
 window.persPop=function(uid){const d=byUid(uid);if(!d||!d.pers)return;const sp=byId[d.sid],pb=persBonus(d.pers),P=PERS.find(q=>q[0]===d.pers);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2),bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);
  const rows=ST.map((s,i)=>{if(!pb[s])return '';const add=sp.g[i]*pb[s]/100;return `<tr><td style="color:${STC[s]}">${s}</td><td>${sG(i).toFixed(2)}</td><td>${bG(i).toFixed(2)}</td><td style="color:${STC[s]}">+${add.toFixed(2)} <small>(+${pb[s]}%)</small></td><td><b>${(bG(i)+add).toFixed(2)}</b></td></tr>`}).join('');
  const m=document.createElement('div');m.className='modal';m.onclick=()=>m.remove();
- m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><button class="btn aura-entry" onclick="event.stopPropagation();openAuraGuide()">오라 23종</button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
+ m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><button class="btn aura-entry" onclick="event.stopPropagation();openAuraGuide()">오라 ${TRAIT_ART.size}종</button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
  <table class="pt4"><tr><th></th><th>S급 성장치</th><th>내 기본 성장치<small>자질로 정해진 값</small></th><th>성격 보너스</th><th>최종 성장치</th></tr>${rows}</table></div>`;$('#game').appendChild(m)};
 function statPanel(d){const I=gInfo(d),sp=I.sp,pb=persBonus(d.pers);const big=v=>Math.round(v);const df=(v,s)=>{const x=Math.round(v-s);return `<i class="${x>=0?'up':'dn'}">(${x>=0?'+':''}${x})</i>`};
  const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mark=(100-60)/(130-60)*100;return `<span class="sb4"><i style="width:${w}%;background:${c}${p>100?`;box-shadow:0 0 10px ${c}`:''}"></i><em style="left:${mark}%"></em></span>`};
@@ -2511,7 +2517,7 @@ window.setMain=function(uid){S.main=uid;save();toast('대표 파트너로 정했
  // 성격 이름표 → 오라
  const dp=R.querySelector('.dpers');if(dp&&d.pers){const n=document.createElement('button');n.className='dpers4';n.setAttribute('onclick',`event.stopPropagation();persPop('${uid}')`);n.style.setProperty('--aura',`url(${auraN(d.pers)})`);const P=PERS.find(q=>q[0]===d.pers);n.innerHTML=`<i class="sh"></i><small>성격</small><b>${d.pers}</b><em>${P?P[1]:''} ›</em>`;dp.replaceWith(n)}
  // 드래곤 그림: 성격 오라 + 알 보기 + 잠금/대표
- const im=R.querySelector('img.breath');if(im){const box=im.parentNode;box.classList.add('dimg4');if(DEGG){im.outerHTML=`<div class="degg4">${eggSvg(sp,'',1.25)}</div>`}else if(d.pers&&auraD(d.pers)){box.insertAdjacentHTML('afterbegin',`<img class="daura4" src="${auraD(d.pers)}">`)}
+ const im=R.querySelector('img.breath');if(im){const box=im.parentNode;box.classList.add('dimg4');if(DEGG){im.outerHTML=`<div class="degg4">${eggSvg(sp,'',1.25)}</div>`}else {const portrait=traitPortrait(sp,d.pers,{full:true});if(portrait)im.outerHTML=portrait}
   box.insertAdjacentHTML('beforeend',`<button class="egb4" onclick="event.stopPropagation();DEGG=!DEGG;go('detail','${uid}',true)">${DEGG?'🐉 드래곤':'🥚 알 보기'}</button><button class="lkb4 ${d.lock?'on':''}" onclick="event.stopPropagation();toggleLock('${uid}')">${d.lock?'🔒':'🔓'}</button>`)}
  const nm=R.querySelector('b.out');if(nm&&nm.parentNode)nm.insertAdjacentHTML('afterend',`<button class="stb4 ${S.main===uid?'on':''}" onclick="event.stopPropagation();setMain('${uid}')" title="대표 파트너">${S.main===uid?'★':'☆'}</button>`);
  // 아래 버튼 정리

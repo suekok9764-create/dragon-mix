@@ -1,0 +1,65 @@
+/* A shared reference plane keeps each breed's calibrated foot and flank positions
+   aligned in the map, hatchery, collection and profile, independently of screen rotation. */
+#game .trait-stage {
+  display:block; position:absolute; inset:0; overflow:hidden; isolation:isolate;
+  container-type:size; pointer-events:none; user-select:none;
+}
+#game .trait-stage * {pointer-events:none; box-sizing:border-box}
+#game .trait-frame {
+  display:block; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+  width:min(100%,153.84615cqh); aspect-ratio:20/13; overflow:hidden;
+}
+#game .trait-frame .trait-body {
+  position:absolute!important; display:block; left:50%!important; top:auto!important;
+  bottom:3.84615%!important; transform:translateX(-50%)!important;
+  width:var(--body-w)!important; height:92.30769%!important; max-width:none!important; max-height:none!important;
+  object-fit:contain!important; object-position:center bottom!important; margin:0!important;
+  padding:0; border:0; border-radius:0; animation:none!important; filter:none!important; z-index:1;
+}
+#game .trait-floor {
+  position:absolute; left:var(--foot); bottom:0; width:80%; height:14%; transform:translateX(-50%);
+  background:radial-gradient(ellipse closest-side,var(--tint),color-mix(in srgb,var(--tint) 57%,transparent) 42%,transparent 100%);
+  opacity:.78;
+}
+#game .trait-stage[data-tier="3"] .trait-floor {width:54%;height:8%;opacity:.52}
+#game .trait-stage[data-tier="2"] .trait-floor {width:68%;height:10%;opacity:.62}
+#game .trait-glyph {
+  display:block; position:absolute; top:var(--glyph-y); width:var(--glyph-w); aspect-ratio:1;
+  transform-origin:50% 95%;
+}
+#game .trait-glyph.left {left:var(--inset)}
+#game .trait-glyph.right {right:var(--inset)}
+#game .trait-glyph.half.left {clip-path:inset(0 50% 0 0)}
+#game .trait-glyph.half.right {clip-path:inset(0 0 0 50%)}
+#game .trait-frame .trait-glyph img {
+  position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+  max-width:none!important; max-height:none!important; padding:0!important; margin:0!important;
+  object-fit:contain!important; filter:none!important; border-radius:0; animation:none!important;
+  mask-image:linear-gradient(#000 0% 78%,transparent 96%);
+}
+#game .trait-frame .trait-glyph img.mirrored {transform:scaleX(-1)}
+#game .shared-detail-art {position:relative}
+#game .shared-detail-art .trait-stage {inset:8% 4%}
+#game .home-art:has(.home-role) .trait-stage {top:28px}
+#game .roster-card:has(.c8bd) .c8art .trait-stage {top:34px}
+#game .hatch-creature .trait-stage {top:25px}
+#game #dcardbig .dimg4 .trait-stage {right:52px;left:52px}
+#game .dpf8 .trait-stage {top:28px}
+#game .hatch-stage .hat {z-index:2}
+@media (prefers-reduced-motion:no-preference) {
+  #game .revealing .trait-floor {animation:trait-ground .46s calc(.8s + var(--delay)) both}
+  #game .revealing [data-tier="3"] .trait-glyph {animation:trait-glint .32s calc(1s + var(--delay)) both}
+  #game .revealing [data-tier="2"] .trait-glyph {animation:trait-rise .46s calc(1s + var(--delay)) both}
+  #game .revealing [data-tier="1"] .trait-glyph {animation:trait-flare .58s calc(.98s + var(--delay)) both}
+  #game .revealing [data-tier="0"] .trait-glyph {animation:trait-unfold .82s calc(.98s + var(--delay)) both}
+}
+@keyframes trait-ground {from{opacity:0;scale:.66 1}to{scale:1}}
+@keyframes trait-glint {0%{opacity:0}45%{opacity:1;filter:brightness(1.45)}100%{opacity:1}}
+@keyframes trait-rise {from{opacity:0;translate:0 12%}to{opacity:1;translate:0}}
+@keyframes trait-flare {0%{opacity:0;scale:.86}46%{opacity:1;filter:brightness(1.35)}100%{scale:1}}
+@keyframes trait-unfold {0%,22%{opacity:0;scale:.73}68%{opacity:1;filter:brightness(1.36)}100%{scale:1}}
+#game .trait-currents {position:absolute;inset:0;width:100%;height:100%;fill:var(--tint)}
+#game .dex-adult-art {position:relative;display:block;width:100%;height:100%;min-height:0}
+#game .dex-adult-art>img,#game .shared-portrait>img {display:block;width:100%;height:100%;object-fit:contain}
+#game .dex-specimen.unregistered .dex-adult-art {filter:grayscale(1) brightness(.7) contrast(1.1)}
+#game .shared-portrait {position:relative;display:block;min-width:0}

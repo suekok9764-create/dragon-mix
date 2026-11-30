@@ -60,9 +60,8 @@ function collectionGrades(d) {
 }
 
 function collectionArt(sp, pers) {
-  const aura = pers && auraD(pers);
-  return `<div class="c8art">${aura ? `<img class="collection-aura" src="${aura}" loading="lazy" alt="">` : ''}
-    <img class="collection-dragon" src="${imgT(sp.id)}" loading="lazy" decoding="async" alt=""></div>`;
+  const portrait = traitPortrait(sp,pers,{lazy:true});
+  return `<div class="c8art">${portrait || `<img class="collection-dragon" src="${imgT(sp.id)}" loading="lazy" decoding="async" alt="">`}</div>`;
 }
 
 function dexArtwork(sp,record) {
@@ -70,7 +69,7 @@ function dexArtwork(sp,record) {
   return `<section class="dex-specimen ${record?'':'unregistered'}" aria-label="드래곤과 알">
     <header><div class="dex-species-name">${ai(sp.a,30)}<strong>${esc(sp.n)}</strong></div>
     <div class="dex-species-meta">${collectionStars(sp.t,19,plus)}<span>${record?'등록 완료':'미등록'}</span></div></header>
-    <div class="dex-art-pair"><figure class="dex-adult"><img src="${img(sp.id)}" alt="${esc(sp.n)}"><figcaption>드래곤</figcaption></figure>
+    <div class="dex-art-pair"><figure class="dex-adult"><span class="dex-adult-art">${traitPortrait(sp,record?.pers,{full:true}) || `<img src="${img(sp.id)}" alt="${esc(sp.n)}">`}</span><figcaption>드래곤</figcaption></figure>
     <figure class="dex-egg"><div class="dex-egg-art">${eggSvg(sp,'',1.5)}</div><figcaption>알</figcaption></figure></div>
   </section>`;
 }
@@ -137,19 +136,13 @@ function openOwnedComparison(initialUid) {
   render(); document.getElementById('game').append(modal);
 }
 
-const auraShapes = [
-  '분홍빛으로 가늘게 솟는 두 줄기','주황빛 갈고리와 금빛 불씨','황금빛 띠가 두 번 감기는 소용돌이','연보라 불꽃이 안으로 휘는 고리','하늘색 안개가 양쪽으로 피어나는 고리','민트색 바람이 겹쳐 도는 고리',
-  '주황 불길을 가로지르는 청록 띠','보랏빛 소용돌이와 떠오르는 물방울','초록·금빛 바람이 엇갈리는 띠','연두 안개 사이를 도는 보라빛 점','주황빛 불꽃이 치솟는 테두리','보라 안개를 감싸는 푸른 빛줄기','붉은 갈퀴 모양 불꽃과 작은 고리','하늘빛 물결과 보라 물방울','금빛과 연녹색 띠 사이의 빛조각','서리빛 물결이 겹쳐 퍼지는 고리','분홍 안개 속의 하늘색 불씨','살구색 불꽃에 감긴 황금 띠','붉은 불길 사이로 튀는 보라 번개','은청색 물결을 감싸는 금빛 띠',
-  '분홍빛과 하늘빛이 교차하는 넓은 불꽃','보라·초록·금빛이 휘감기는 불꽃','발밑의 은백색 고리에서 피어오르는 수정 조각'
-];
-
 function openAuraGuide() {
   const m = document.createElement('div');
   m.className = 'modal collection-modal aura-guide';
-  m.innerHTML = `<div class="collection-panel"><header><h2>성격 오라 <small>${AURA_ORDER.length}종</small></h2><button class="x7" aria-label="닫기">✕</button></header><div class="aura-grid">${AURA_ORDER.map((name,i) => {
+  m.innerHTML = `<div class="collection-panel"><header><h2>성격 오라 <small>${TRAIT_ART.size}종</small></h2><button class="x7" aria-label="닫기">✕</button></header><div class="aura-grid">${Array.from(TRAIT_ART,([name,art]) => {
     const bonus = Object.entries(persBonus(name));
     const text = bonus.length === 6 ? '모든 성장치 +'+bonus[0][1]+'%' : bonus.map(([s,n]) => s+' +'+n+'%').join(' · ');
-    return `<article><img src="${auraD(name)}" alt="${auraShapes[i]}" loading="lazy"><div><b>${name}</b> <small>${persTier(name)}</small><p>${auraShapes[i]}</p><span>${text}</span></div></article>`;
+    return `<article><img src="${art.image}" alt="${art.motif}" loading="lazy"><div><b>${name}</b> <small>${persTier(name)}</small><p>${art.motif}</p><span>${text}</span></div></article>`;
   }).join('')}</div></div>`;
   m.querySelector('.x7').onclick = () => m.remove();
   m.onclick = e => { if(e.target===m) m.remove(); };
@@ -189,7 +182,7 @@ function sharedArt(d,index){
   const sp=byId[d.sid];
   return `<button class="shared-dragon" data-dragon="${index}" style="--sc:${SC[sp.t]}" aria-label="${esc(d.nick||sp.n)} 상세">
     <span class="shared-rank">${collectionStars(sp.t,15,d.p3)}<small>${ai(sp.a,19)} ${sp.a}</small></span>
-    <img class="shared-portrait" src="${imgT(sp.id)}" alt="" loading="lazy">
+    <span class="shared-portrait">${traitPortrait(sp,d.pers,{lazy:true}) || `<img src="${imgT(sp.id)}" alt="" loading="lazy">`}</span>
     <strong>${esc(d.nick||sp.n)}</strong><small>Lv.${d.lv??'—'}　·　전투력 ${Number.isFinite(d.pw)?fmt(d.pw):'—'}</small>
     <span class="shared-grades">${sharedGrades(d)}</span></button>`;
 }
@@ -223,7 +216,7 @@ function openSharedDragon(d){
   const sp=d&&byId[d.sid];if(!sp)return;
   const modal=document.createElement('div');modal.className='modal social-detail';
   const exact=Array.isArray(d.values)&&d.values.length===6&&d.values.every(Number.isFinite);
-  modal.innerHTML=`<section class="public-panel"><div class="shared-detail-art"><img src="${img(sp.id)}" alt=""></div><div class="shared-detail-data">
+  modal.innerHTML=`<section class="public-panel"><div class="shared-detail-art">${traitPortrait(sp,d.pers,{full:true}) || `<img src="${img(sp.id)}" alt="">`}</div><div class="shared-detail-data">
     <div>${collectionStars(sp.t,23,d.p3)}　${ai(sp.a,28)} ${sp.a}</div>
     <h2>${esc(d.nick||sp.n)} <small>Lv.${d.lv??'—'}</small></h2>${d.nick&&d.nick!==sp.n?`<p>${esc(sp.n)}</p>`:''}
     <div class="shared-grades">${sharedGrades(d)}</div><p>전투력 <b>${Number.isFinite(d.pw)?fmt(d.pw):'—'}</b>${d.pers?'　·　'+esc(d.pers):''}</p>
