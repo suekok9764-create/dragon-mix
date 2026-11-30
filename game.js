@@ -152,11 +152,105 @@ function feedPick(g){if(!(S.fishInv[g]>0)){lockMsg('그 등급 물고기가 없�
 function feedDo(uid,cnt){const g=FEEDG,d=byUid(uid);if(!d||!(S.fishInv[g]>0))return;let used=0,l0=d.lv;ensureAcc(d);
  while(used<cnt&&S.fishInv[g]>0&&d.lv<100){S.fishInv[g]--;used++;d.exp+=FEXP[g];while(d.lv<100&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);levelUp(d)}}if(d.lv>=100)d.exp=0;
  save(true);closeModal();const sp=byId[d.sid];toast(`${sp.n}에게 ${g} 물고기 ${used}마리 · 경험치 +${fmt(FEXP[g]*used)}${d.lv>l0?` · Lv.${l0}→${d.lv}!`:''}`);if(SCENE==='detail'){go('detail',uid,true);feedFor(uid);return}go('fish',undefined,true);const fd=$('#fdrag');if(fd&&S.main===d.uid){fd.classList.add('eat');setTimeout(()=>fd.classList.remove('eat'),900)}if(S.fishInv[g]>0&&d.lv<100)setTimeout(()=>feedPick(g),S.main===d.uid?700:0)}
-function feedFor(uid){const d=byUid(uid);if(!d)return;fishInit();const sp=byId[d.sid];const need=needExp(d.lv);const has=FG.some(g=>S.fishInv[g]>0);
- const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
- m.innerHTML=`<div class="glass pop fpick"><div class="fph"><div class="pface" style="width:64px;height:64px;border-radius:12px;background:#0006 url(${faceImg(sp.id)}) center/cover;box-shadow:0 0 0 3px ${SC[sp.t]}"></div><div><b>${esc(sp.n)} 경험치 주기</b> <span>Lv.${d.lv}${d.lv<100?` · 다음 레벨까지 ${fmt(need-d.exp)}`:' · MAX'}</span><br><small>낚시터에서 잡은 물고기를 먹여요</small></div><button class="btn gray" onclick="closeModal()">닫기</button></div>
- ${has?`<div class="ffg">${FG.map(g=>`<div class="ffc ${S.fishInv[g]>0?'':'no'}" style="--c:${FGC[g]}">${fishIco(g,48)}<b>${g}</b><span>보유 ${S.fishInv[g]||0}</span><em>+${fmt(FEXP[g])}</em>${S.fishInv[g]>0&&d.lv<100?`<div><button class="btn gold" onclick="FEEDG='${g}';feedDo('${uid}',1)">1</button><button class="btn green" onclick="FEEDG='${g}';feedDo('${uid}',10)">10</button></div>`:''}</div>`).join('')}</div>`:`<div class="fempty">아직 물고기가 없어요<br><button class="btn gold" onclick="closeModal();go('fish')">낚시터 가기</button></div>`}</div>`;
- $('#game').appendChild(m)}
+function dragonXpMeter(d){
+ const maxed=d.lv>=100,need=needExp(d.lv);
+ const percent=maxed?100:Math.min(99,Math.floor(100*(d.exp||0)/need));
+ return `<div class="dragon-xp-meter">
+  <div class="dragon-xp-line"><b>경험치</b><strong>${maxed?'최고 레벨':percent+'%'}</strong></div>
+  <progress aria-label="드래곤 경험치" value="${maxed?need:d.exp||0}" max="${need}"></progress>
+  <small>${maxed?'Lv.100':fmt(d.exp||0)+' / '+fmt(need)}</small></div>`;
+}
+
+// Work out both the food cost and the resulting level before spending anything.
+function dragonFeedPlan(d,choice){
+ let xp=d.exp||0,lv=d.lv;
+ const single=FG.includes(choice),use={};
+ const target=single||choice==='max'?100:Math.min(100,lv+Number(choice));
+ let count=0,gain=0,needed=-xp;
+ if(!single)for(let level=lv;level<target;level++)needed+=needExp(level);
+ for(const grade of single?[choice]:FG){
+  if(lv>=100)break;
+  const stock=S.fishInv[grade]||0,unit=FEXP[grade];
+  const take=Math.min(stock,single?1:Math.max(0,Math.ceil(needed/unit)));
+  if(!take)continue;
+  use[grade]=take;count+=take;gain+=take*unit;xp+=take*unit;needed-=take*unit;
+  while(lv<100 && xp>=needExp(lv)){xp-=needExp(lv);lv++}
+  if(!single && lv>=target)break;
+ }
+ return {use,count,gain,lv,xp:lv===100?0:xp};
+}
+function feedFor(uid){
+ const d=byUid(uid);if(!d)return;
+ fishInit();
+ const modal=document.createElement('div');
+ modal.className='modal nest-feed';
+ modal.setAttribute('role','dialog');
+ modal.setAttribute('aria-label','경험치 주기');
+ const sp=byId[d.sid];
+ let choice=FG.find(g=>S.fishInv[g]>0)||FG[0];
+ const sheet=document.createElement('section');
+ sheet.className='nest-feed-sheet';
+ sheet.innerHTML=`<header><img src="${imgT(sp.id)}" alt=""><div><h2>경험치 주기</h2><b>${esc(d.nick||sp.n)} <span data-level></span></b></div><div data-meter></div></header>
+  <div class="nest-feed-body scroll"><h3>물고기 선택 <small>1마리당 경험치</small></h3>
+  <div class="nest-feed-fish">${FG.map(g=>`<button type="button" data-choice="${g}" style="--fish-color:${FGC[g]}">${fishIco(g,62)}<b>${g}</b><em>+${fmt(FEXP[g])}</em><small data-stock></small></button>`).join('')}</div>
+  <h3>자동 먹이기</h3><div class="nest-feed-targets">${[[1,'레벨 +1'],[5,'레벨 +5'],['max','가능한 만큼']].map(([k,t])=>`<button type="button" data-choice="${k}"><b>${t}</b><small></small></button>`).join('')}</div></div>
+  <footer><div class="nest-feed-preview" aria-live="polite"></div><button type="button" data-feed></button><button type="button" data-close>닫기</button></footer>`;
+ modal.appendChild(sheet);
+ const feed=sheet.querySelector('[data-feed]'),preview=sheet.querySelector('.nest-feed-preview');
+ function draw(){
+  sheet.querySelector('[data-level]').textContent='Lv.'+d.lv;
+  sheet.querySelector('[data-meter]').innerHTML=dragonXpMeter(d);
+  for(const item of sheet.querySelectorAll('[data-choice]')){
+   const key=item.dataset.choice,single=FG.includes(key),plan=dragonFeedPlan(d,key);
+   item.disabled=!plan.count;
+   item.setAttribute('aria-pressed',String(key===choice && !item.disabled));
+   item.querySelector('small').textContent=single?'보유 '+fmt(S.fishInv[key]||0):plan.count?fmt(plan.count)+'마리 · Lv.'+plan.lv:'물고기 부족';
+  }
+  const plan=dragonFeedPlan(d,choice),empty=!FG.some(g=>S.fishInv[g]>0);
+  feed.disabled=!plan.count;
+  feed.innerHTML=plan.count?fmt(plan.count)+'마리 먹이기'+(FG.includes(choice)?'<small>길게 눌러 연속</small>':''):'먹이기';
+  const projection=plan.lv===100?'최고 레벨':fmt(plan.xp)+' / '+fmt(needExp(plan.lv));
+  preview.innerHTML=plan.count?`<b>Lv.${d.lv} → Lv.${plan.lv} <em>+${fmt(plan.gain)} EXP</em></b><small>먹인 뒤 경험치 · ${projection}</small>`:
+   d.lv===100?'<b>최고 레벨에 도달했어요</b>':empty?'<b>보유한 물고기가 없어요</b><button type="button" data-fish>낚시터 가기</button>':'<b>먹일 물고기를 선택하세요</b>';
+ }
+ function give(){
+  if(!modal.isConnected)return false;
+  const plan=dragonFeedPlan(d,choice);
+  if(!plan.count)return false;
+  ensureAcc(d);
+  for(const [g,n] of Object.entries(plan.use))S.fishInv[g]-=n;
+  while(d.lv<plan.lv)levelUp(d);
+  d.exp=plan.xp;save(true);
+  draw();
+  return true;
+ }
+ let timer,held=false;
+ function stop(){clearTimeout(timer);timer=null}
+ function close(){
+  stop();modal.remove();
+  if(SCENE==='detail')go('detail',uid,true);
+ }
+ sheet.onclick=e=>{
+  const option=e.target.closest('[data-choice]');
+  if(option){choice=option.dataset.choice;draw();return}
+  if(e.target.closest('[data-close]'))close();
+  if(e.target.closest('[data-fish]')){stop();modal.remove();go('fish')}
+ };
+ modal.onclick=e=>{if(e.target===modal)close()};
+ feed.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  stop();held=false;
+  if(!FG.includes(choice))return;
+  feed.setPointerCapture(e.pointerId);
+  const repeat=()=>{held=true;if(modal.isConnected && !document.hidden && give() && !feed.disabled)timer=setTimeout(repeat,140)};
+  timer=setTimeout(repeat,430);
+ };
+ feed.onpointerup=feed.onpointercancel=feed.onlostpointercapture=stop;
+ feed.oncontextmenu=e=>e.preventDefault();
+ feed.onclick=e=>{if(e.detail===0||!held)give();held=false};
+ sheet.onkeydown=e=>{if(e.key==='Escape')close()};
+ draw();$('#game').appendChild(modal);
+}
 let FTICK=null;
 function fishGlobal(){if(!S||!S.started||!S.fish)return;if(SCENE==='fish')return;const got=fishSync();
  if(got.length){const best=got.slice().sort((a,b)=>(b[0]==='fish'?FG.indexOf(b[1]):-1)-(a[0]==='fish'?FG.indexOf(a[1]):-1))[0];fishNote(best)}
@@ -359,7 +453,7 @@ SCENES.detail={html(uid){const d=byUid(uid);if(!d)return '';const sp=byId[d.sid]
  const LG=LOWT(sp.t)?'A':'S';
  const ms=measured(d)||gw,ini=initStat(d),lgv=liveGrades(d,d.acc,d.lv);const rows=ST.map((n,i)=>{const base=sp.g[i]*GM[LG],gb=sp.g[i]*GM[d.g],mine=ms[i],diff=mine-base;return `<tr style="border-top:1px solid #ffffff14;height:48px"><td style="text-align:left;color:${STC[n]};font-weight:900;font-size:18px">${n}${pb[n]?`<span style="color:#ffd43b;font-size:13px"> ▲성격</span>`:''}</td><td style="font-weight:900;font-size:20px">${fmt(st[i])}</td><td style="color:#aab3d6;font-size:16px">${ini[i]}</td><td>${gr(statGrade(d.r[i]),26)}</td><td style="color:#aab3d6;font-size:16px">${base.toFixed(2)}</td><td style="color:#e7ebff;font-size:16px;background:#ffffff08">${gb.toFixed(2)}</td><td style="font-weight:900;font-size:18px;color:${STC[n]}"><div style="position:relative"><div style="position:absolute;left:0;right:0;bottom:-8px;height:5px;border-radius:3px;background:#0008"><div style="width:${Math.min(100,mine/base*80)}%;height:5px;border-radius:3px;background:${STC[n]}"></div><i style="position:absolute;left:80%;top:-2px;width:2px;height:9px;background:#fff"></i></div>${d.lv>1?mine.toFixed(2):'-'}</div></td><td style="color:${diff>=0?'#ff6b6b':'#4dabf7'};font-weight:900;font-size:16px">${d.lv<=1?'-':Math.abs(diff)<.005?'±0':(diff>0?'▲':'▼')+Math.abs(diff).toFixed(2)}</td><td>${lgv?gr(lgv.per[i],28):'<span style="color:#ffffff55">-</span>'}</td></tr>`}).join('');
  const pwS=a=>a[0]/4+a.slice(1).reduce((p,q)=>p+q,0);const totRow=`<tr style="border-top:2px solid #ffd43b66;height:54px;background:#ffd43b10"><td style="text-align:left;color:#ffe28a;font-weight:900;font-size:18px">종합</td><td style="font-weight:900;font-size:20px;color:#ffe14d">${fmt(power(st))}</td><td style="color:#aab3d6;font-size:16px">${fmt(pwS(ini))}</td><td>${gr(d.comp,28)}</td><td style="color:#aab3d6;font-size:16px">${(pwS(sp.g)*GM[LG]).toFixed(2)}</td><td style="font-size:16px;background:#ffffff08">${(pwS(sp.g)*GM[d.g]).toFixed(2)}</td><td style="font-weight:900;font-size:18px;color:#ffe14d">${d.lv>1?pwS(ms).toFixed(2):'-'}</td><td style="color:${pwS(ms)>=pwS(sp.g)*GM[LG]?'#ff6b6b':'#4dabf7'};font-weight:900;font-size:16px">${d.lv<=1?'-':(()=>{const df=pwS(ms)-pwS(sp.g)*GM[LG];return Math.abs(df)<.005?'±0':(df>0?'▲':'▼')+Math.abs(df).toFixed(2)})()}</td><td>${lgv?gr(lgv.tot,34):'<span style="color:#ffffff55">-</span>'}</td></tr>`;
- const need=needExp(d.lv);const reg=S.dex[d.sid]&&S.dex[d.sid].uid===d.uid;const inP=S.party.includes(d.uid);
+ const reg=S.dex[d.sid]&&S.dex[d.sid].uid===d.uid;const inP=S.party.includes(d.uid);
  const tabs=[['stat','능력치'],['cat','촉매'],['skill','스킬'],['grow','성장표'],['story','이야기']];
  let body='';
  if(DTAB==='stat')body=`<table style="width:100%;border-collapse:collapse;text-align:center"><tr style="color:#ffe28a;font-size:14px;font-weight:800;height:30px"><td style="text-align:left">능력치</td><td>현재</td><td>초기</td><td>자질</td><td>${LG}급 기준</td><td style="background:#ffffff08">내 등급${grw(d.g,18)}</td><td>실제 성장</td><td>${LG}급과 차이</td><td>성장 등급</td></tr>${rows}${totRow}</table>
@@ -386,7 +480,7 @@ ${sp.p?`<div style="margin-top:12px;padding:12px 16px;border-radius:14px;backgro
 
 <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 20px 16px;background:linear-gradient(transparent,#070b1ef2 26%)"><div style="display:flex;align-items:center;gap:10px;margin-top:0">${ai(sp.a,36)}<b class="out" style="font-size:32px">${esc(sp.n)}</b><span style="font-size:20px;color:#cfd6ff;font-weight:900">Lv.${d.lv}</span><span style="margin-left:auto;font-size:17px;font-weight:900;padding:4px 12px;border-radius:12px;background:#ffffff14;color:#e7ebff">${esc(sp.r)} · ${sp.ty==='P'?'물리':'마법'}</span></div>
 <div style="display:flex;align-items:center;gap:10px;margin-top:8px">${d.pers?`<div class="dpers pt-${persTier(d.pers)}" style="--pb:${PTC[persTier(d.pers)]}"><small>성격</small><b>${d.pers}</b><i>${persTier(d.pers)}</i></div><div class="dpb">${Object.entries(pb).map(([k,v])=>`<span>${k} <b>+${v}%</b></span>`).join('')}</div>`:'<span style="font-size:16px;color:#cfd6ff;font-weight:800">성격은 4성부터 생겨요</span>'}</div>
-<div style="margin-top:10px;height:14px;border-radius:7px;background:#0009;overflow:hidden"><div style="width:${d.lv>=100?100:d.exp/need*100}%;height:14px;border-radius:7px;background:linear-gradient(90deg,#4fd1ff,#7df5d6)"></div></div><div style="display:flex;align-items:center;margin-top:5px"><div style="font-size:15px;color:#cfd6ff">경험치 ${fmt(d.exp)} / ${fmt(need)}</div>${d.lv<100?`<button class="btn green dfeed" onclick="feedFor('${uid}')">🐟 경험치 주기</button>`:''}</div></div></div></div>
+<div class="detail-xp">${dragonXpMeter(d)}${d.lv<100?`<button class="dfeed" onclick="feedFor('${uid}')"><img src="img/ui4/i_potion.webp" alt="">경험치 주기</button>`:''}</div></div></div></div>
 <button class="navarr" style="left:6px;top:300px;width:34px" onclick="navDetail('${uid}',-1)">‹</button><button class="navarr" style="left:548px;top:300px;width:34px" onclick="navDetail('${uid}',1)">›</button>
 <div class="glass" style="position:absolute;left:584px;top:66px;right:20px;height:548px;padding:14px 18px;display:flex;flex-direction:column">
 <div style="display:flex;gap:10px;align-items:center;font-size:17px;color:#cfd6ff;font-weight:800">종합 자질${gr(d.comp,36)}<span style="margin-left:8px">성장</span>${grw(d.g,36)}<span style="margin-left:14px">전투력</span><b style="font-size:30px;color:#ffe14d">${fmt(power(st))}</b>${sp.op?`<span style="margin-left:auto;padding:4px 12px;border-radius:10px;background:${sp.op==='사기'?'#e03131':'#1c7ed6'};font-weight:900;font-size:15px;color:#fff">${sp.op==='사기'?'💥 사기':'🎯 땡잡이'}</span>`:''}</div>

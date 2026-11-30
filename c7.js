@@ -227,7 +227,7 @@ post7('mixpick',()=>{const r=document.querySelector('#game .scene .hfrow.mpf');i
 
 // ---------- 8. 일괄 부화 결과: 등급 표시 · 등급 빛 그림 · 눌러서 상세 → 닫으면 다시 결과로 ----------
 let HRES7=[];
-function hresShow7(animate=false){
+function hresShow7(animate=false,scrollTop=0){
  const dragons=HRES7.map(byUid).filter(Boolean);
  if(!dragons.length)return;
  document.querySelector('#game .h7')?.remove();
@@ -246,22 +246,24 @@ function hresShow7(animate=false){
     <span class="hatch-nature" style="--nature:${PTC[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?`<small>${esc(tier)} 성격</small><strong>${esc(d.pers)}</strong>`:'성격 없음'}</span>
     ${dragons.length===1 && bonus?`<span class="hatch-bonus">${esc(bonus)}</span>`:''}</button>`;
  }).join('');
- modal.innerHTML=`<div class="hr7" data-count="${dragons.length}"><header class="hrt"><b>${dragons.length===1?'드래곤 부화':'일괄 부화 · '+dragons.length+'마리'}</b><button class="btn reveal-skip">바로 공개</button></header>
+ modal.innerHTML=`<div class="hr7${dragons.length>5?' hatch-batch':''}" data-count="${dragons.length}"><header class="hrt"><b>${dragons.length===1?'드래곤 부화':'일괄 부화 · '+dragons.length+'마리'}</b><button class="btn reveal-skip">바로 공개</button></header>
  <div class="hgrid scroll" style="--n:${Math.min(5,dragons.length)}">${cards}</div><footer class="hbtn"><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button></footer></div>`;
  const skip=modal.querySelector('.reveal-skip');
  const settle=()=>{modal.classList.remove('revealing');skip.hidden=true;modal.dataset.ready='1'};
  skip.onclick=settle;
- modal.querySelector('.hgrid').onclick=e=>{
+ const grid=modal.querySelector('.hgrid');
+ grid.onclick=e=>{
   const card=e.target.closest('[data-uid]');if(!card)return;
-  if(!modal.dataset.ready){settle();return}hresOpen7(card.dataset.uid);
+  if(!modal.dataset.ready){settle();return}hresOpen7(card.dataset.uid,grid.scrollTop);
  };
  $('#game').appendChild(modal);
+ grid.scrollTop=scrollTop;
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   modal.classList.add('revealing');
   setTimeout(settle,2080+Math.min(dragons.length-1,7)*65);
  }else settle();
 }
-window.hresOpen7=function(uid){window.REOPEN7=()=>hresShow7();document.querySelectorAll('#game .modal').forEach(x=>x.remove());go('detail',uid)};
+window.hresOpen7=function(uid,scrollTop=0){window.REOPEN7=()=>hresShow7(false,scrollTop);document.querySelectorAll('#game .modal').forEach(x=>x.remove());go('detail',uid)};
 (function(){const st=document.createElement('style');st.textContent=`
 .modal.h7{background:rgba(3,4,12,.92) !important}
 .hr7{width:calc(100% - 60px);max-width:1400px;height:690px;display:flex;flex-direction:column;align-items:center;gap:10px}

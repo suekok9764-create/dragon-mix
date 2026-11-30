@@ -1419,7 +1419,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611302256';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612010001';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2545,17 +2545,6 @@ window.lvShow=function(){if(document.querySelector('#game .modal')){clearTimeout
   return `<div class="lvc" style="--t:${SC[sp.t]}"><div class="lvh"><img src="${imgT(sp.id)}"><div><div class="lvs">${starRow(sp.t,16)}<span>${STL[sp.t]||''}</span></div><b>${esc(sp.n)}</b><span class="lvn">Lv.${pre.lv} → <i>${d.lv}</i></span></div></div>${lines}
   <div class="lvf">체력 <b>+${gain[0]}</b> · 다섯 합 <b>+${g5}</b> <small>(기준 +${Math.round(e5)})</small></div><div class="lvm ${diff>0?'up':diff<0?'dn':''}">${diff>0?`기준보다 +${diff} 더 컸어요!`:diff<0?`기준보다 ${diff}`:'기준만큼 컸어요'}</div></div>`}).join('');
  if(!cards)return;const ov=document.createElement('div');ov.className='lvov';ov.innerHTML=`<div class="lvt">LEVEL UP!</div><div class="lvrow">${cards}</div><div class="lvx">아무 데나 눌러서 닫기</div>`;ov.onclick=()=>ov.remove();$('#game').appendChild(ov);setTimeout(()=>ov.remove(),6000)};
-// 먹이기: +1 / +5 / 최대 레벨 · 꾹 누르면 계속
-function fishPlan(d,lv){let ex=d.exp,L=d.lv;const inv={...S.fishInv};const use={};for(const g of FG){while(L<lv&&L<100&&inv[g]>0){inv[g]--;use[g]=(use[g]||0)+1;ex+=FEXP[g];while(L<100&&ex>=needExp(L)){ex-=needExp(L);L++}}}return {use,to:L}}
-window.feedLv=function(uid,add){const d=byUid(uid);if(!d)return;const target=add==='max'?100:Math.min(100,d.lv+add);const p=fishPlan(d,target);const n=Object.values(p.use).reduce((a,b)=>a+b,0);if(!n){toast('먹일 물고기가 없어요');return}
- const l0=d.lv;for(const g of FG){let k=p.use[g]||0;while(k-->0&&d.lv<target){S.fishInv[g]--;d.exp+=FEXP[g];while(d.lv<100&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);levelUp(d)}}}if(d.lv>=100)d.exp=0;save(true);closeModal();toast(`물고기 ${n}마리 · Lv.${l0} → ${d.lv}`);if(SCENE==='detail')go('detail',uid,true)};
-let FHOLD=null;
-window.feedHold=function(ev,uid,g){ev.preventDefault();const d=byUid(uid);if(!d)return;let n=0;const one=()=>{if(!(S.fishInv[g]>0)||d.lv>=100){stop();return}S.fishInv[g]--;n++;d.exp+=FEXP[g];while(d.lv<100&&d.exp>=needExp(d.lv)){d.exp-=needExp(d.lv);levelUp(d)}const c=ev.target.closest('.ffc');if(c){const s=c.querySelector('span');if(s)s.textContent='보유 '+(S.fishInv[g]||0)}const h=document.querySelector('.fph span');if(h)h.textContent=`Lv.${d.lv} · 다음 레벨까지 ${fmt(needExp(d.lv)-d.exp)}`};
- const stop=()=>{clearInterval(FHOLD);FHOLD=null;document.removeEventListener('pointerup',stop);document.removeEventListener('pointercancel',stop);if(n){save(true);toast(`${g} 물고기 ${n}마리 먹였어요`)}};one();FHOLD=setInterval(one,140);document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop)};
-{const _ff=feedFor;feedFor=function(uid){_ff.apply(this,arguments);const d=byUid(uid);const m=document.querySelector('#game .modal:last-child .fpick');if(!m||!d||d.lv>=100)return;
- const opt=a=>{const p=fishPlan(d,a==='max'?100:Math.min(100,d.lv+a));const n=Object.values(p.use).reduce((x,y)=>x+y,0);return `<button class="btn ${a==='max'?'gold':''}" ${n?'':'disabled'} onclick="feedLv('${uid}',${a==='max'?"'max'":a})">${a==='max'?'최대로':'+'+a+' 레벨'}<small>${n?`물고기 ${n}마리 → Lv.${p.to}`:'물고기 부족'}</small></button>`};
- m.querySelector('.fph').insertAdjacentHTML('afterend',`<div class="flv">${opt(1)}${opt(5)}${opt('max')}</div><div class="fhint">물고기 칸의 버튼을 꾹 누르고 있으면 계속 먹여요</div>`);
- m.querySelectorAll('.ffc').forEach(c=>{const g=c.querySelector('b')&&c.querySelector('b').textContent;const w=c.querySelector('div');if(!w||!g||!(S.fishInv[g]>0))return;w.innerHTML=`<button class="btn gold fhb" onpointerdown="feedHold(event,'${uid}','${g}')" oncontextmenu="return false">꾹 먹이기</button>`})}}
 (function(){const st=document.createElement('style');st.textContent=`
 #game,#game *{-webkit-touch-callout:none}#game img{-webkit-user-drag:none}
 .lvov{position:absolute;inset:0;z-index:150;background:rgba(3,4,12,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:fadein .25s}
@@ -2568,8 +2557,6 @@ window.feedHold=function(ev,uid,g){ev.preventDefault();const d=byUid(uid);if(!d)
 .lvl.hi{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1px var(--c)}.lvl.hi em{color:var(--c);text-shadow:0 0 8px var(--c)}
 .lvf{text-align:center;font-size:19px;margin-top:6px;white-space:nowrap}.lvf b{color:#ffe066;font-size:22px}.lvf small{color:#aab3d6;font-size:15px}
 .lvm{text-align:center;font-size:17px;font-weight:900;color:#aab3d6}.lvm.up{color:#69db7c;text-shadow:0 0 8px #2b8a3e}.lvm.dn{color:#868e96}
-.flv{display:flex;gap:10px;margin:10px 0 4px}.flv .btn{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px !important;line-height:1.2}.flv .btn small{font-size:13px;opacity:.9}
-.fpick .fph b{white-space:nowrap}.fpick .fph span{white-space:nowrap}.fpick .fph br,.fpick .fph small{display:none}.fhint{text-align:center;font-size:14px;color:#aab3d6;margin-bottom:6px}.fhb{width:100%;min-height:46px;font-size:16px !important;touch-action:none;user-select:none}
 `;document.head.appendChild(st)})();
 
 // ======================= 대개편 3: 전투 결과 창 (VICTORY · 보상 아이콘 · 홈/다시/다음) =======================

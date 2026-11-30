@@ -218,11 +218,11 @@
 #game .hatch-layout .two7 .pod{flex:0 0 130px;height:100%!important}
 #game .scene .hatch-layout .podtag .rarity-name{font-size:14px}
 #game .hatch-reveal{background:linear-gradient(160deg,#111d32f5,#091729f7)!important}
-#game .hatch-reveal .hr7{display:grid;grid-template-rows:68px minmax(0,1fr) 84px;justify-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box;padding:14px 26px;gap:8px}
+#game .hatch-reveal .hr7{display:grid;grid-template-rows:60px minmax(0,1fr) 84px;place-items:stretch;overflow:hidden;height:100%;width:100%;max-width:none;box-sizing:border-box;padding:14px 26px;gap:8px}
 #game .hatch-reveal .hrt{justify-content:center;position:relative;height:auto}
 #game .hatch-reveal .reveal-skip{position:absolute;right:0;min-height:66px}
 #game .hatch-reveal .reveal-skip[hidden]{display:none!important}
-#game .hatch-reveal .hgrid{min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;grid-template-columns:repeat(var(--n),minmax(0,246px));grid-auto-rows:344px;gap:12px;align-content:safe center;scrollbar-width:thin}
+#game .hatch-reveal .hgrid{height:100%;min-height:0;box-sizing:border-box;overscroll-behavior:contain;width:100%;overflow-y:auto;overflow-x:hidden;grid-template-columns:repeat(var(--n),minmax(0,246px));grid-auto-rows:344px;gap:12px;align-content:safe center;scrollbar-width:thin}
 #game .hatch-reveal .hc7{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:9px 11px 12px;overflow:hidden;border:2px solid var(--t);border-radius:18px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--t) 47%,#273d4f),transparent 73%),linear-gradient(155deg,color-mix(in srgb,var(--t) 30%,#152636),#142133);color:#fff;font:inherit;cursor:pointer}
 #game .hatch-stage{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:center}
 #game .hatch-shell,#game .hatch-creature{position:absolute;inset:0;display:grid;place-items:center}
@@ -236,7 +236,14 @@
 #game .hatch-reveal .hatch-grades img{height:31px!important}
 #game .hatch-nature{display:flex;gap:8px;align-items:center;justify-content:center;align-self:stretch;min-height:35px;border-radius:8px;background:color-mix(in srgb,var(--nature) 33%,#142537);color:#fff;font-size:17px}
 #game .hatch-nature small{font-size:14px;color:#e9ecf2}#game .hatch-nature strong{font-size:21px}
-#game .hatch-reveal .hbtn{justify-content:flex-end;height:auto}
+#game .hatch-reveal .hr7.hatch-batch .hgrid{grid-auto-rows:calc((100% - 12px)/2);align-content:start}
+#game .hatch-batch .hc7{gap:2px;padding:6px 10px}
+#game .hatch-batch .hatch-identity{gap:1px}
+#game .hatch-batch .hatch-identity>strong{font-size:22px}
+#game .hatch-batch .hatch-grades{padding:3px 0}
+#game .hatch-batch .hatch-nature{min-height:30px}
+#game .hatch-reveal .hbtn{position:relative;z-index:1;justify-content:flex-end;align-items:stretch;height:auto}
+#game .hatch-reveal .hbtn .dismiss-last{align-self:stretch}
 #game .hatch-reveal .hbtn .btn{margin:0!important;min-height:82px;font-size:22px}
 #game .revealing .hatch-shell{animation:hatch-shell-open 850ms var(--delay) both}
 #game .revealing :is(.hatch-creature,.hatch-identity){animation:hatch-arrival 370ms calc(800ms + var(--delay)) both}
@@ -292,3 +299,43 @@
 .dex-record-art{height:600px;width:clamp(360px,35%,540px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0}
 .dex-record-art>small{color:#c9d8de;text-align:center;font-size:17px}
 #game .dex-record>.slidein{margin-left:0!important;min-width:0}
+
+/* Nest experience meter and feeding sheet */
+#game .detail-xp{display:flex;align-items:center;gap:18px;margin-top:8px;padding:9px 0 1px;border-top:1px solid #73879c45}
+.dragon-xp-meter{min-width:0;flex:1;color:#f0f5f7;font-variant-numeric:tabular-nums;line-height:1.1}
+.dragon-xp-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.dragon-xp-line b{font-size:16px}.dragon-xp-line strong{font-size:18px;color:#8ae8d6}
+.dragon-xp-meter progress{display:block;appearance:none;-webkit-appearance:none;width:100%;height:10px;margin:5px 0 4px;border:0;border-radius:20px;background:#303f58;overflow:hidden}
+.dragon-xp-meter progress::-webkit-progress-bar{background:#303f58;border-radius:20px}
+.dragon-xp-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#42abc3,#8de8ce);border-radius:20px}
+.dragon-xp-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#42abc3,#8de8ce);border-radius:20px}
+.dragon-xp-meter small{font-size:15px;color:#c1d1de}
+#game .detail-xp .dfeed,#game .nest-feed-sheet button{font-family:inherit;cursor:pointer}
+#game .detail-xp .dfeed{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;min-height:56px;padding:6px 15px;border:1.5px solid #86cabc;border-radius:13px;background:#234b4e;color:#dcfff3;font-size:20px;font-weight:800}
+.detail-xp .dfeed img{width:32px;height:32px;object-fit:contain}
+#game .nest-feed{background:#060e20d9}
+.nest-feed-sheet{width:min(1080px,calc(100% - 64px));max-height:calc(100% - 60px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;box-sizing:border-box;border:2px solid #678496;border-radius:22px;background:#142338;color:#f1f6fb;box-shadow:0 16px 46px #0006}
+.nest-feed-sheet header{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(260px,.77fr);align-items:center;gap:16px;padding:16px 26px;background:linear-gradient(105deg,#234454,#1b3048 70%);border-bottom:1px solid #63809567}
+.nest-feed-sheet header img{width:80px;height:78px;object-fit:contain}
+.nest-feed-sheet h2,.nest-feed-sheet h3{margin:0}
+.nest-feed-sheet h2{font-size:28px;margin-bottom:5px}.nest-feed-sheet header b{font-size:20px}.nest-feed-sheet [data-level]{color:#a8e7db;margin-left:6px}
+#game .nest-feed-body{padding:14px 24px 18px;overflow:auto;min-height:0}
+.nest-feed-body h3{display:flex;align-items:baseline;gap:10px;font-size:20px;margin-bottom:8px}
+.nest-feed-body h3 small{font-size:15px;font-weight:400;color:#beccda}.nest-feed-fish+h3{margin-top:16px}
+.nest-feed-fish,.nest-feed-targets{display:grid;gap:8px}.nest-feed-fish{grid-template-columns:repeat(7,minmax(0,1fr))}.nest-feed-targets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nest-feed-sheet [data-choice]{display:grid;justify-items:center;align-content:center;gap:4px;border:1.5px solid #52677b;border-radius:13px;background:#1e3249;color:#f2f7fb;font:inherit;padding:8px;line-height:1.1}
+.nest-feed-sheet [data-choice] b{font-size:20px}.nest-feed-sheet [data-choice] small{font-size:15px;color:#c7d4de}
+.nest-feed-sheet [data-choice] em{font-size:17px;font-weight:700;font-style:normal;color:#a8ecdb}
+.nest-feed-sheet [data-choice]:disabled{opacity:.62;cursor:default}
+.nest-feed-sheet [data-choice][aria-pressed=true]{background:#274c52;border-color:#95e9d5;box-shadow:inset 0 0 0 1px #95e9d5}
+.nest-feed-targets [data-choice]{display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:8px 14px}
+.nest-feed-sheet footer{display:flex;align-items:center;gap:12px;padding:14px 24px 16px;background:#192b40;border-top:1px solid #486076}
+.nest-feed-preview{flex:1;display:grid;gap:5px;font-variant-numeric:tabular-nums}
+.nest-feed-preview b{font-size:21px}.nest-feed-preview em{color:#a7e7cf;font-style:normal;font-size:18px;margin-left:8px}.nest-feed-preview small{color:#c1d0dd;font-size:16px}
+.nest-feed-sheet footer>button{min-height:80px;min-width:150px;border-radius:14px;font-size:22px;font-weight:800;padding:8px 19px}
+.nest-feed-sheet [data-feed]{background:#9ce6d5;border:1.5px solid #caffec;color:#153d38;touch-action:none;user-select:none}
+.nest-feed-sheet [data-feed] small{display:block;margin-top:3px;color:#325c56;font-size:14px;font-weight:600}
+.nest-feed-sheet [data-feed]:disabled{opacity:.45;cursor:default}
+.nest-feed-sheet [data-close]{background:#32465b;border:1.5px solid #8194a6;color:#f3f8ff}
+.nest-feed-sheet [data-fish]{justify-self:start;padding:5px 12px;border:1px solid #78a7b8;border-radius:8px;background:#294758;color:#dbf4fb;font-size:17px}
+.nest-feed-sheet button:focus-visible,.detail-xp button:focus-visible{outline:3px solid #fff1ae;outline-offset:2px}
