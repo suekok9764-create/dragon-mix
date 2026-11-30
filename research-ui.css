@@ -181,3 +181,81 @@
 @keyframes mix-recoil{20%{transform:translateX(-5px) rotate(-4deg)}55%{transform:translateX(4px) rotate(3deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#game .gzm .gbox .geimg{animation:none!important}}
 #game .gzm .rvl .rvt{animation:none;min-height:35px}
+/* A rarity has one colour and one name everywhere the star strip is used. */
+#game .dragon-rarity{display:inline-flex;align-items:center;justify-content:center;gap:.28em;flex:0 1 auto;white-space:nowrap;vertical-align:middle;line-height:1.08}
+#game .dragon-rarity .collection-stars{flex:none}
+#game .dragon-rarity .rarity-name{color:color-mix(in srgb,var(--rarity) 66%,white);font-size:clamp(12px,var(--star-size),22px);font-style:normal;line-height:1.12;font-weight:800}
+#game .dstrip .dst .dragon-rarity{display:flex;flex-direction:column;gap:1px}
+#game .lab-options.choices-t .dragon-rarity{grid-column:1/-1}
+#game .home-trait .dragon-rarity{gap:2px}
+#game .gzm .gwrap.lab-result .gbox.done{display:flex;flex-direction:column;align-items:stretch;border:2px solid var(--c);background:radial-gradient(ellipse at 50% 29%,color-mix(in srgb,var(--c) 40%,#344254),transparent 68%),linear-gradient(160deg,color-mix(in srgb,var(--c) 45%,#192c40),color-mix(in srgb,var(--c) 16%,#101d30))!important}
+#game .gzm .gwrap.lab-result .gegg{flex:none;height:165px!important}
+#game .gzm .gwrap.lab-result .lab-result-egg{align-self:center;margin:0;height:71%}
+#game .gzm .gwrap.lab-result .lab-result-name{width:100%;text-align:center;margin:1px 0 5px;font-size:24px;color:white}
+#game .gzm .gwrap.lab-result .gres{display:flex;flex-flow:row wrap;align-content:center;gap:7px;min-height:62px}
+#game .gzm .gwrap.lab-result .mix-rank{flex-basis:100%}
+#game .gzm .gwrap.lab-result .injection-status{margin:9px 0 0;font-size:15px;min-height:20px}
+#game .gzm .gwrap.lab-result .mix-crack{z-index:3}
+#game .hatch-layout{position:absolute;inset:77px 18px 12px;display:grid;grid-template-rows:minmax(0,.84fr) minmax(0,1.16fr) 82px;gap:10px;min-width:0}
+#game .scene .hatch-layout>.pods,#game .scene .hatch-layout>.tray,#game .scene .hatch-layout>.hacts{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;min-width:0;box-sizing:border-box;transform:none!important;margin:0!important}
+#game .scene .hatch-layout>.tray{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:8px 12px!important;overflow:hidden}
+#game .hatch-storage-head{display:flex;align-items:center;gap:15px;min-width:0}
+#game .hatch-storage-head :is(.traytab,.lab-filters,.storage-sale){position:static!important;inset:auto!important;transform:none!important;margin:0!important}
+#game .hatch-storage-head .traytab{font-size:21px;white-space:nowrap}
+#game .hatch-storage-head .storage-sale{margin-left:auto!important}
+#game .hatch-storage-head :is(.lab-filter-trigger,.storage-sale){min-height:72px!important}
+#game .scene .hatch-layout .hstore.scroll{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0;max-height:none!important;padding:0 3px 3px!important;overflow-x:hidden!important;overflow-y:auto!important;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));grid-auto-rows:144px}
+#game .scene .hatch-layout .tray .etile{background:linear-gradient(155deg,color-mix(in srgb,var(--sc) 39%,#25394a),color-mix(in srgb,var(--sc) 13%,#142435))!important;border:1px solid color-mix(in srgb,var(--sc) 75%,#365169)!important}
+#game .scene .hatch-layout .pod:not(.empty){background:linear-gradient(155deg,color-mix(in srgb,var(--sc) 35%,#263646),#162338)!important}
+#game .scene .hatch-layout .podtag .dragon-rarity{gap:3px}
+#game .hatch-layout .podtag{z-index:2}
+#game .scene .hatch-layout .pods7.two7{display:flex!important;overflow-x:auto!important;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain}
+#game .hatch-layout .two7 .pod{flex:0 0 130px;height:100%!important}
+#game .scene .hatch-layout .podtag .rarity-name{font-size:14px}
+#game .hatch-reveal{background:linear-gradient(160deg,#111d32f5,#091729f7)!important}
+#game .hatch-reveal .hr7{display:grid;grid-template-rows:68px minmax(0,1fr) 84px;justify-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box;padding:14px 26px;gap:8px}
+#game .hatch-reveal .hrt{justify-content:center;position:relative;height:auto}
+#game .hatch-reveal .reveal-skip{position:absolute;right:0;min-height:66px}
+#game .hatch-reveal .reveal-skip[hidden]{display:none!important}
+#game .hatch-reveal .hgrid{min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;grid-template-columns:repeat(var(--n),minmax(0,246px));grid-auto-rows:344px;gap:12px;align-content:safe center;scrollbar-width:thin}
+#game .hatch-reveal .hc7{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:9px 11px 12px;overflow:hidden;border:2px solid var(--t);border-radius:18px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--t) 47%,#273d4f),transparent 73%),linear-gradient(155deg,color-mix(in srgb,var(--t) 30%,#152636),#142133);color:#fff;font:inherit;cursor:pointer}
+#game .hatch-stage{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:center}
+#game .hatch-shell,#game .hatch-creature{position:absolute;inset:0;display:grid;place-items:center}
+#game .hatch-stage .hat{inset:1px auto auto 0;display:flex;align-items:center;gap:4px;font-size:15px}
+#game .hatch-stage .him{position:relative;margin:0;width:92%;height:95%;object-fit:contain;z-index:1}
+#game .hatch-stage .hatch-aura{position:absolute;left:7%;bottom:1%;width:86%;height:56%;object-fit:fill}
+#game .hatch-shell{opacity:0}
+#game .hatch-identity{display:grid;justify-items:center;gap:5px}
+#game .hatch-identity>strong{font-size:25px}
+#game .hatch-reveal .hatch-grades{align-self:stretch;gap:12px;padding:6px 0;border-top:1px solid #ffffff24;line-height:1.2}
+#game .hatch-reveal .hatch-grades img{height:31px!important}
+#game .hatch-nature{display:flex;gap:8px;align-items:center;justify-content:center;align-self:stretch;min-height:35px;border-radius:8px;background:color-mix(in srgb,var(--nature) 33%,#142537);color:#fff;font-size:17px}
+#game .hatch-nature small{font-size:14px;color:#e9ecf2}#game .hatch-nature strong{font-size:21px}
+#game .hatch-reveal .hbtn{justify-content:flex-end;height:auto}
+#game .hatch-reveal .hbtn .btn{margin:0!important;min-height:82px;font-size:22px}
+#game .revealing .hatch-shell{animation:hatch-shell-open 850ms var(--delay) both}
+#game .revealing :is(.hatch-creature,.hatch-identity){animation:hatch-arrival 370ms calc(800ms + var(--delay)) both}
+#game .revealing .hatch-grades{animation:hatch-arrival 350ms calc(1240ms + var(--delay)) both}
+#game .revealing .hatch-nature{animation:hatch-arrival 430ms calc(1630ms + var(--delay)) both}
+@keyframes hatch-shell-open{0%,20%{opacity:1;transform:none}32%,60%{opacity:1;transform:rotate(-6deg)}46%,72%{opacity:1;transform:rotate(5deg)}86%{opacity:1;transform:scale(1.09);filter:brightness(1.7)}100%{opacity:0;transform:scale(.9)}}
+@keyframes hatch-arrival{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* Keep repeat, incubation, combat and exit distinguishable even in the same footer. */
+#game .lab-mix-actions button,#game .gzm .gbtns .btn,#game .lab-hatch-actions .btn,#game .lab-filter-sheet footer .btn{min-height:82px!important;min-width:152px;padding:10px 21px!important;font-size:23px!important}
+#game .gzm :is(.mix-open-all,.rvskip),#game .mix-lab-scene .lab-route{min-height:72px;padding-inline:18px}
+#game .mix-lab-scene .lab-mix-actions label{display:inline-flex;align-items:center;min-height:46px}
+#game .lab-mix-actions .btn[onclick^="doMix"],#game .gzm .btn.gzgo,#game .gzm .btn[onclick^="repeatResultMix"]{background:#ffd077!important;border-color:#ffe8a9!important;color:#402b11!important}
+#game .lab-mix-actions .btn[onclick^="mixMany"],#game .gzm .btn.gzauto{background:#c7adf4!important;color:#30204d!important;border-color:#e4d8ff!important}
+#game .gzm .btn.lab-incubate,#game .hacts .btn[onclick^="hatchAll"],#game .hatch-layout .btn.podgo{background:#78dac6!important;border-color:#b8f7df!important;color:#10392f!important}
+#game .hacts .btn[onclick^="fillPick"],#game .lab-mix-actions .btn[onclick^="mixOpt"]{background:#9ed0ee!important;border-color:#c9eaff!important;color:#19384e!important}
+#game .hacts .btn[onclick^="hourAll"]{background:#d7c3f1!important;color:#3f2a4f!important;border-color:#eddaff!important}
+#game :is(.scene,.modal) .btn:is([onclick^="PREP="],[onclick^="subRun"],[onclick*="startBattle"]){background:#f6a486!important;color:#3d211d!important;border-color:#ffcab6!important}
+#game .gzm .gbtns .btn.gray:not(.gzauto),#game .hatch-reveal .hbtn .btn.gray,#game .lab-filter-sheet footer [data-action=close]{background:#34455b!important;color:white!important;border-color:#90a2b1!important}
+#game .capture-settings .lab-filter-sheet{width:950px}
+#game .capture-settings p{font-size:21px;line-height:1.4;margin:9px 0;color:#e0ebf1}
+#game .capture-settings canvas{display:block;max-width:100%;max-height:280px;margin:auto;object-fit:contain}
+#game .capture-settings [hidden]{display:none!important}
+#game .hatch-reveal .hr7[data-count="1"] .hgrid{grid-template-columns:minmax(0,450px);grid-auto-rows:466px}
+#game .hatch-reveal .hr7:is([data-count="2"],[data-count="3"]) .hgrid{grid-template-columns:repeat(var(--n),minmax(0,300px));grid-auto-rows:400px}
+#game .hatch-reveal .hatch-bonus{font-size:16px;line-height:1.3;text-align:center;color:#f1ecdf}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-stage .him{max-width:320px}
+#game .lab-mix-actions button:disabled,#game .lab-hatch-actions button:disabled{opacity:.55!important;filter:saturate(.25)!important}

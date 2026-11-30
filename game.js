@@ -291,39 +291,15 @@ function eggSvg(sp,cls='',k=1){const c=SC[sp.t];return `<div class="${cls}" styl
 function putEgg(eid){const i=S.slots.indexOf(null);if(i<0){toast('빈 둥지가 없어요');return}S.slots[i]={eid,start:Date.now(),dur:S.eggs.find(e=>e.eid===eid).dur};save();go('hatch')}
 function skipSlot(i){if(S.hour<=0){toast('모래시계가 없어요');return}S.hour--;S.slots[i].start-=20*60000;save();go('hatch')}
 function hatchOne(i){const x=S.slots[i];const e=S.eggs.find(q=>q.eid===x.eid);S.slots[i]=null;S.eggs=S.eggs.filter(q=>q!==e);
- const d={uid:'d'+Date.now().toString(36)+Math.floor(rnd()*1e6),sid:e.sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:e.parents,born:Date.now()};if(e.once)d.once=1;
+ const d={uid:'d'+Date.now().toString(36)+Math.floor(rnd()*1e6),sid:e.sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:e.parents,born:Date.now()};if(e.p3)d.p3=true;
  S.dragons.push(d);if(S.party.length<4)S.party.push(d.uid);S.cnt.hatch++;labExp(5*(STARS.indexOf(byId[d.sid].t)+1));return d}
 function hatchSlot(i){const d=hatchOne(i);save(true);hatchShow(d)}
 const readyIdx=()=>S.slots.map((x,i)=>x&&Date.now()>=x.start+x.dur*60000?i:-1).filter(i=>i>=0);
 function fillAll(){const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid));let n=0;for(const e of store){const i=S.slots.indexOf(null);if(i<0)break;S.slots[i]={eid:e.eid,start:Date.now(),dur:e.dur};n++}if(!n){toast(S.slots.includes(null)?'넣을 알이 없어요':'빈 둥지가 없어요');return}save();go('hatch');toast(`알 ${n}개를 둥지에 넣었어요`)}
 function hourAll(){let used=0;S.slots.forEach(x=>{if(!x)return;while(S.hour>0&&Date.now()<x.start+x.dur*60000){S.hour--;used++;x.start-=20*60000}});if(!used){toast(S.hour?'기다리는 알이 없어요':'모래시계가 없어요');return}save();go('hatch');toast(`모래시계 ${used}개 사용`)}
 function hatchAll(){const idx=readyIdx();if(!idx.length){toast('다 된 알이 없어요');return}const ds=idx.map(hatchOne);save(true);questCheck();
- const HD=ds.map((d,i)=>i*.035);const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.9)';
- m.innerHTML=`<div style="text-align:center"><div class="out" style="font-size:26px;font-weight:900;margin-bottom:14px">일괄 부화 · ${ds.length}마리 <button class="btn gray" style="font-size:15px;padding:4px 14px;margin-left:10px" onclick="this.closest('.modal').querySelectorAll('.pop').forEach(e=>e.style.animationDelay='0s');this.remove()">건너뛰기 ▶▶</button></div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;max-width:1100px">${ds.map((d,k)=>{const sp=byId[d.sid],gi=G.indexOf(d.comp);return `<div class="pop" style="animation-delay:${HD[k].toFixed(2)}s;animation-fill-mode:both;width:170px;border-radius:18px;padding:3px;background:linear-gradient(135deg,${SC[sp.t]},${SC[sp.t]}44,${SC[sp.t]});${gi>=6?`box-shadow:0 0 26px ${GC[d.comp]==='rb'?'#ffd43b':GC[d.comp]}`:''}"><div style="position:relative;border-radius:15px;background:radial-gradient(ellipse at 50% 65%,${AC[sp.a]}66,#141a38 70%);padding:8px;cursor:pointer" onclick="closeModal();go('detail','${d.uid}')">
-<div style="position:absolute;right:8px;top:8px" class="slam">${gr(d.comp,32)}</div><div style="position:absolute;left:8px;top:8px">${ai(sp.a,22)}</div><img src="${imgT(sp.id)}" style="width:140px;height:120px;object-fit:contain"><div style="font-weight:900">${esc(sp.n)}</div><div style="font-size:14px;color:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</div>${d.pers?`<div style="margin-top:4px"><span style="font-size:13px;padding:1px 8px;border-radius:9px;background:${PTC[persTier(d.pers)]};font-weight:800">${d.pers}</span></div>`:'<div style="height:18px"></div>'}</div></div>`}).join('')}</div>
-<div style="margin-top:18px;display:flex;gap:10px;justify-content:center"><button class="btn gray" onclick="closeModal();go('list')">드래곤 둥지</button><button class="btn gold" onclick="closeModal();go('hatch')">확인</button></div></div>`;
- $('#game').appendChild(m)}
-function hatchShow(d){const sp=byId[d.sid],c=SC[sp.t],a=AC[sp.a],st=stats(d,1);const gi=G.indexOf(d.comp);
- const snd=gi<=0?'톡':gi<=3?'탁':gi===4?'탕':gi===5?'쾅':gi===6?'쾅!':gi<=8?'쾅!!':'쾅!!!';
- const m=document.createElement('div');m.className='modal';m.style.background='rgba(3,4,12,.92)';
- m.innerHTML=`<div id="hs" style="position:relative;width:100%;height:720px">
-<div id="h1" style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)">${eggSvg(sp,'shake',1.6)}</div></div>`;
- $('#game').appendChild(m);const H=m.querySelector('#hs');
- setTimeout(()=>{H.querySelector('#h1').firstElementChild.classList.remove('shake');void H.offsetWidth;H.querySelector('#h1').firstElementChild.classList.add('shake')},550);
- setTimeout(()=>{H.innerHTML=`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff,${c} 25%,transparent 60%);animation:fadein .3s"></div>`},1150);
- setTimeout(()=>{H.innerHTML=`<div style="position:absolute;left:50%;top:0;bottom:0;width:260px;margin-left:-130px;background:linear-gradient(0deg,${c}cc,${a}55 50%,transparent);filter:blur(14px)"></div>
-<div style="position:absolute;left:50%;top:420px;width:300px;height:70px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,${a},transparent)"></div>
-<div style="position:absolute;left:340px;width:600px;top:60px;height:400px;display:flex;align-items:flex-end;justify-content:center"><img class="pop" src="${img(sp.id)}" style="${isz(sp,240,520,380)};filter:drop-shadow(0 0 20px ${a})"></div>
-<div class="slidein" style="position:absolute;left:50%;top:470px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px">
-<div style="display:flex;gap:6px">${ai(sp.a,28)}${collectionStars(sp.t,24,d.p3)}</div><div style="font-size:32px;font-weight:900" class="out">${esc(sp.n)}</div>
-<div style="color:#cfd6ff;font-size:14px;max-width:520px;text-align:center">${esc(sp.ds)}</div></div>
-<div id="stamp" style="position:absolute;left:820px;top:150px"></div><div id="pers" style="position:absolute;left:820px;top:330px"></div>
-<div id="hst" class="glass" style="position:absolute;left:60px;top:150px;width:300px;padding:14px;opacity:0"></div>
-<div style="position:absolute;right:32px;bottom:24px;display:flex;gap:10px"><button class="btn gray" onclick="closeModal();go('detail','${d.uid}')">자세히 보기</button><button class="btn gold" onclick="closeModal();go('hatch')">닫기</button></div>`},1550);
- setTimeout(()=>{const s=H.querySelector('#stamp');s.innerHTML=`<div class="hatch-grades single">${collectionGrades(d)}</div>`;if(gi>=7)m.classList.add('screenshake')},2300);
- setTimeout(()=>{if(d.pers)H.querySelector('#pers').innerHTML=`<div class="slidein" style="padding:8px 18px;border-radius:16px;background:${PTC[persTier(d.pers)]};font-weight:900;font-size:20px;box-shadow:0 4px 14px #0008">${d.pers} <span style="font-size:15px">· ${persTier(d.pers)}</span></div><div style="font-size:15px;color:#ffe28a;margin-top:6px">${Object.entries(persBonus(d.pers)).map(([k,v])=>`${k} +${v}%`).join(' · ')} 성장</div>`;
-  const t=H.querySelector('#hst');t.style.opacity=1;t.classList.add('slidein');t.innerHTML=`<div style="font-weight:900;margin-bottom:6px">Lv.1 능력치</div>`+ST.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><b style="width:36px;color:${STC[s]}">${s}</b>${gr(statGrade(d.r[i]),22)}<div style="flex:1;height:9px;border-radius:5px;background:#0008"><div style="width:${Math.min(100,(d.r[i]-.7)/.6*100)}%;height:9px;border-radius:5px;background:${STC[s]}"></div></div><b style="width:34px;text-align:right">${Math.round(st[i])}</b></div>`).join('')},2900);
- questCheck()}
+ HRES7=ds.map(d=>d.uid);hresShow7(true)}
+function hatchShow(d){HRES7=[d.uid];hresShow7(true);questCheck()}
 function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.remove())}
 
 
@@ -433,7 +409,7 @@ let BULK={star:1,g:3};
 function bulkTargets(){return S.dragons.filter(d=>!S.party.includes(d.uid)&&!(S.dex[d.sid]&&S.dex[d.sid].uid===d.uid)&&STARS.indexOf(byId[d.sid].t)<BULK.star&&G.indexOf(d.comp)<=BULK.g&&!d.lock)}
 function openBulk(){closeModal();const L=bulkTargets();const gold=L.reduce((a,d)=>a+({'1성 일반':50,'2성 고급':120,'3성 희귀':300,'4성 영웅':1000,'4성 영웅+':1500}[byId[d.sid].t]||4000),0);const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="glass pop" style="width:620px;padding:22px"><div style="display:flex;align-items:center"><b style="font-size:21px">일괄 놓아주기</b><button class="btn gray" style="margin-left:auto;padding:6px 12px" onclick="closeModal()">닫기</button></div>
-<div style="margin:14px 0 6px;font-weight:800">별 등급 (이하)</div><div style="display:flex;gap:6px">${STARS.slice(0,5).map((t,i)=>`<button class="chip ${BULK.star===i+1?'on':''}" style="color:${BULK.star===i+1?'#111':SC[t]}" onclick="BULK.star=${i+1};openBulk()">${SN[t]} 이하</button>`).join('')}</div>
+<div style="margin:14px 0 6px;font-weight:800">별 등급 (이하)</div><div style="display:flex;gap:6px">${STARS.slice(0,5).map((t,i)=>`<button class="chip ${BULK.star===i+1?'on':''}" style="color:${BULK.star===i+1?'#111':SC[t]}" onclick="BULK.star=${i+1};openBulk()">${compactRarity(t)} 이하</button>`).join('')}</div>
 <div style="margin:12px 0 6px;font-weight:800">자질 (이하)</div><div style="display:flex;gap:4px;flex-wrap:wrap">${G.slice(0,7).map((g,i)=>`<button class="chip ${BULK.g===i?'on':''}" onclick="BULK.g=${i};openBulk()">${g} 이하</button>`).join('')}</div>
 <div style="font-size:14px;color:#aab3d6;margin-top:10px">파티 · 도감 등록 개체는 빠져요</div>
 <div class="scroll" style="display:flex;gap:6px;flex-wrap:wrap;max-height:150px;margin:10px 0">${L.map(d=>{const sp=byId[d.sid];return `<div style="display:flex;align-items:center;gap:4px;background:#0b1230aa;border-radius:10px;padding:3px 8px 3px 3px;font-size:14px"><img src="${imgT(sp.id)}" style="width:30px;height:26px;object-fit:contain">${esc(sp.n)} ${gr(d.comp,18)}</div>`}).join('')||'<span style="color:#aab3d6">해당하는 드래곤이 없어요</span>'}</div>
@@ -444,7 +420,6 @@ function confirmBox(t,ok){const m=document.createElement('div');m.className='mod
 // ===== 믹스 =====
 let MIXP={a:null,b:null,pickFor:null};
 const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'은':'는'};function mixCap(d){
- if(d.once)return 1;
  const stars=SNUM(byId[d.sid].t);
  if(stars<=2)return stars;
  if(stars===3)return d.p3?5:3;
@@ -452,7 +427,12 @@ const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%2
 }
 const MIXRG=5*60000;
 function mixSync(d){const cap=mixCap(d),now=Date.now();
- if(d.once){d.mc=Math.min(cap,Math.max(0,d.mc??cap));return}
+ if(d.once){
+  // Early light/dark reward dragons had one lifetime charge. Carry its use forward.
+  const spent=d.mc===0||d.mlock?1:0;
+  d.mc=cap-spent;d.mlock=d.mc===0;d.mt=d.mt||now;d.mv=4;
+  delete d.once;
+ }
  if(d.mc==null){d.mc=cap;d.mv=4;d.mt=now}if(d.mv!==4){d.mv=4;if(d.mc<=0){d.mlock=true;d.mt=now}}
  if(d.mc>cap)d.mc=cap;if(d.mc<0)d.mc=0;
  if(d.mc>0)d.mlock=false;
@@ -460,7 +440,7 @@ function mixSync(d){const cap=mixCap(d),now=Date.now();
  if(d.mlock&&now-(d.mt||now)>=MIXRG){d.mc=cap;d.mlock=false}
  if(d.mc>=cap){d.mc=cap;d.mlock=false}}
 function mixLeft(d){mixSync(d);return d.mlock?0:d.mc}
-function mixNext(d){mixSync(d);if(d.once&&mixLeft(d)===0)return '첫 부모 1회 사용 완료';if(!d.mlock)return '';const ms=MIXRG-(Date.now()-d.mt);const f=x=>{x=Math.max(0,Math.ceil(x/1000));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};return `충전 중 · ${f(ms)} 뒤 ${mixCap(d)}회 모두 회복`}
+function mixNext(d){mixSync(d);if(!d.mlock)return '';const ms=MIXRG-(Date.now()-d.mt);const f=x=>{x=Math.max(0,Math.ceil(x/1000));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};return `충전 중 · ${f(ms)} 뒤 ${mixCap(d)}회 모두 회복`}
 function mixInfo(){const A=byUid(MIXP.a),B=byUid(MIXP.b);if(!A||!B)return null;const ta=byId[A.sid].t,tb=byId[B.sid].t;
  if(!(ta in SCODE)||!(tb in SCODE))return {err:'2채널 1차는 1~4성 믹스만 돼요'};
  if(A.uid===B.uid)return {err:'서로 다른 두 마리를 골라 주세요'};
@@ -677,7 +657,7 @@ function endBattle(win){if(B.over)return;B.over=true;stopBattle();const key=`${B
   if(!S.prog[key]||B.t<S.prog[key])S.prog[key]=B.t;S.cnt.clear++;
   const cap=rnd()<(B.k===10?.01:.03);html=`<div style="color:#ffe14d;font-size:34px;font-weight:900" class="pop">승리!</div><div style="margin:8px 0;color:#cfd6ff">${tclock(B.t)} · ${got.join(' · ')}</div>
 <div style="display:flex;gap:10px;justify-content:center;margin:10px 0 4px">${B.res.map((x,i)=>resRow(x,i)).join('')}</div>`;
-  if(cap){const ens=B.enemies;html+=`<div style="margin-top:6px;font-weight:900;color:#8ce99a">포획 기회! 한 마리를 골라요</div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${ens.map(u=>`<button class="glass" style="padding:6px;width:110px" onclick="tryCapture('${u.sid}')"><img src="${imgT(u.sid)}" style="width:90px;height:70px;object-fit:contain"><div style="font-size:14px;font-weight:900">${SN[u.sp.t]} ${esc(u.sp.n)}</div><div style="font-size:13px;color:#aab3d6">성공 ${capRate(u.sp.t)}%</div></button>`).join('')}</div>`}
+  if(cap){const ens=B.enemies;html+=`<div style="margin-top:6px;font-weight:900;color:#8ce99a">포획 기회! 한 마리를 골라요</div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${ens.map(u=>`<button class="glass" style="padding:6px;width:110px" onclick="tryCapture('${u.sid}')"><img src="${imgT(u.sid)}" style="width:90px;height:70px;object-fit:contain"><div style="font-size:14px;font-weight:900">${compactRarity(u.sp.t)} ${esc(u.sp.n)}</div><div style="font-size:13px;color:#aab3d6">성공 ${capRate(u.sp.t)}%</div></button>`).join('')}</div>`}
  }else html=`<div style="color:#ff8787;font-size:34px;font-weight:900">패배…</div><div style="margin:8px 0;color:#cfd6ff">드래곤을 키우거나 상성이 유리한 속성을 데려가 보자</div>`;
  save(true);questCheck();setTimeout(()=>win&&animRes(),50);
  const m=document.createElement('div');m.className='modal';m.id='endm';m.innerHTML=`<div class="glass pop scroll" style="padding:26px 22px 18px;text-align:center;width:${win?1250:560}px;max-height:690px">${html}<div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn gray" onclick="closeModal();MAPPANEL=true;MAPCH=${B.c};go('map')">지도로</button><button class="btn gold" onclick="closeModal();startBattle(${B.c},${win&&B.k<10&&!S.auto?B.k+1:B.k},${S.auto})">${win&&B.k<10&&!S.auto?'다음 스테이지':'다시'}</button></div><div id="autoc" style="font-size:14px;color:#aab3d6;margin-top:8px"></div></div>`;$('#game').appendChild(m);

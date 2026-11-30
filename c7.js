@@ -227,13 +227,41 @@ post7('mixpick',()=>{const r=document.querySelector('#game .scene .hfrow.mpf');i
 
 // ---------- 8. 일괄 부화 결과: 등급 표시 · 등급 빛 그림 · 눌러서 상세 → 닫으면 다시 결과로 ----------
 let HRES7=[];
-function hresShow7(){document.querySelectorAll('#game .modal.hatres').forEach(m=>m.remove());const L=HRES7.map(byUid).filter(Boolean);if(!L.length)return;
- const m=document.createElement('div');m.className='modal hatres h7';m.innerHTML=`<div class="hr7"><div class="hrt"><b>일괄 부화 · ${L.length}마리</b></div>
- <div class="hgrid" style="--n:${Math.min(5,L.length)}">${L.map((d,i)=>{const sp=byId[d.sid];const k=+sp.t[0];const bst=k>=7?7:k>=6?6:k>=5?5:0;return `<div class="hc7 pop" style="animation-delay:${(i* .035).toFixed(2)}s;--t:${SC[sp.t]}" onclick="hresOpen7('${d.uid}')">${bst?`<img class="hb7" src="img/ui7/burst${bst}.webp">`:''}<div class="hin"><div class="hat">${ai(sp.a,26)}</div><img class="him" src="${imgT(sp.id)}"><b>${esc(sp.n)}</b><div class="hst">${collectionStars(sp.t,18,d.p3)}</div><div class="hatch-grades">${collectionGrades(d)}</div>${d.pers?`<span class="hpe">${esc(d.pers)}</span>`:'<span class="hpe no"></span>'}</div></div>`}).join('')}</div>
- <div class="hbtn"><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button></div></div>`;$('#game').appendChild(m);
+function hresShow7(animate=false){
+ const dragons=HRES7.map(byUid).filter(Boolean);
+ if(!dragons.length)return;
+ document.querySelector('#game .h7')?.remove();
+ const modal=document.createElement('div');
+ modal.className='modal hatres h7 hatch-reveal';
+ modal.setAttribute('role','dialog');modal.setAttribute('aria-label','부화 결과');
+ const cards=dragons.map((d,i)=>{
+  const sp=byId[d.sid],tier=d.pers?persTier(d.pers):'',aura=d.pers&&auraD(d.pers);
+  const bonus=d.pers?Object.entries(persBonus(d.pers)).map(([stat,v])=>stat+' +'+v+'%').join(' · '):'';
+  return `<button type="button" class="hc7" data-uid="${d.uid}" style="--t:${rarityColor(sp.t,d.p3)};--delay:${Math.min(i,7)*65}ms">
+    <span class="hatch-stage"><span class="hatch-shell">${eggSvg(sp,'',1)}</span>
+    <span class="hatch-creature">${aura?`<img class="hatch-aura" alt="" src="${aura}">`:''}<img class="him" src="${imgT(sp.id)}" alt=""></span>
+    <span class="hat">${ai(sp.a,26)} ${sp.a}</span></span>
+    <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong>${collectionStars(sp.t,20,d.p3)}</span>
+    <span class="hatch-grades">${collectionGrades(d)}</span>
+    <span class="hatch-nature" style="--nature:${PTC[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?`<small>${esc(tier)} 성격</small><strong>${esc(d.pers)}</strong>`:'성격 없음'}</span>
+    ${dragons.length===1 && bonus?`<span class="hatch-bonus">${esc(bonus)}</span>`:''}</button>`;
+ }).join('');
+ modal.innerHTML=`<div class="hr7" data-count="${dragons.length}"><header class="hrt"><b>${dragons.length===1?'드래곤 부화':'일괄 부화 · '+dragons.length+'마리'}</b><button class="btn reveal-skip">바로 공개</button></header>
+ <div class="hgrid scroll" style="--n:${Math.min(5,dragons.length)}">${cards}</div><footer class="hbtn"><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button></footer></div>`;
+ const skip=modal.querySelector('.reveal-skip');
+ const settle=()=>{modal.classList.remove('revealing');skip.hidden=true;modal.dataset.ready='1'};
+ skip.onclick=settle;
+ modal.querySelector('.hgrid').onclick=e=>{
+  const card=e.target.closest('[data-uid]');if(!card)return;
+  if(!modal.dataset.ready){settle();return}hresOpen7(card.dataset.uid);
+ };
+ $('#game').appendChild(modal);
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  modal.classList.add('revealing');
+  setTimeout(settle,2080+Math.min(dragons.length-1,7)*65);
+ }else settle();
 }
 window.hresOpen7=function(uid){window.REOPEN7=()=>hresShow7();document.querySelectorAll('#game .modal').forEach(x=>x.remove());go('detail',uid)};
-{const _ha7=hatchAll;hatchAll=function(){const before=new Set(S.dragons.map(d=>d.uid));const r=_ha7.apply(this,arguments);const nw=S.dragons.filter(d=>!before.has(d.uid)).map(d=>d.uid);if(nw.length){HRES7=nw;setTimeout(hresShow7,20)}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
 .modal.h7{background:rgba(3,4,12,.92) !important}
 .hr7{width:calc(100% - 60px);max-width:1400px;height:690px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -393,7 +421,7 @@ window.attOpen=function(auto){if(!S||!S.started)return;S.att=S.att||{n:0,last:''
  const m=document.createElement('div');m.className='modal';m.id='att7';m.innerHTML=`<div class="glass pop at7"><button class="x7" onclick="closeModal7('att7')">✕</button><div class="t7">출석 체크</div>
  <div class="atg7">${ATT7.map((r,i)=>{const got=i<day||(i===day&&!can);const now=i===day&&can;return `<div class="atc ${got?'got':''} ${now?'now':''} ${i===6?'big':''}"><span class="atd">${i+1}일째</span>${r[1]==='egg'?`<div class="ate">${eggSvg(DR.find(d=>d.a==='빛'&&d.t==='4성 영웅')||DR[0],'',.6)}</div>`:`<img src="${UIP[r[1]]||''}">`}<b>${r[0]}</b>${got?'<i>받음</i>':''}</div>`}).join('')}</div>
  ${can?`<button class="btn gold atb" onclick="attGet()">오늘 보상 받기</button>`:'<div class="atn">오늘은 이미 받았어요 · 내일 또 와요</div>'}</div>`;$('#game').appendChild(m)};
-window.attGet=function(){S.att=S.att||{n:0,last:''};if(S.att.last===today7())return;const i=S.att.n%7;const r=ATT7[i];const sp=r[2]();S.att.n++;S.att.last=today7();save(true);closeModal7('att7');attOpen();toast(sp?`${sp.a} ${SN[sp.t]} 알을 받았어요! 부화소 보관함에 있어요`:`${r[0]} 받았어요`)};
+window.attGet=function(){S.att=S.att||{n:0,last:''};if(S.att.last===today7())return;const i=S.att.n%7;const r=ATT7[i];const sp=r[2]();S.att.n++;S.att.last=today7();save(true);closeModal7('att7');attOpen();toast(sp?`${sp.a} ${compactRarity(sp.t)} 알을 받았어요! 부화소 보관함에 있어요`:`${r[0]} 받았어요`)};
 post7('main',()=>{if(S&&S.started&&S.att&&S.att.last===today7())return;if(document.querySelector('.tutwin,.guide,#gdbox'))return;setTimeout(()=>{if(SCENE==='main'&&!document.querySelector('#game .modal'))attOpen(true)},600)});
 post7('main',()=>{const sc=document.querySelector('#game .scene');if(sc&&!sc.querySelector('.attb7'))sc.insertAdjacentHTML('beforeend',`<button class="attb7" onclick="attOpen()"><img src="${UIP.gift||'img/ui4/i_gift.webp'}"><span>출석</span>${S.att&&S.att.last===today7()?'':'<i></i>'}</button>`)});
 (function(){const st=document.createElement('style');st.textContent=`

@@ -1,14 +1,23 @@
 // Shared roster, archive and friend profile presentation.
 const collectionStarTypes = ['1','2','3','3+','4','4+','5','5+','6','6+','7'];
 
+function rarityColor(t,inherited=false) {
+  return SNUM(t)===3 && inherited ? '#70caff' : SC[t];
+}
+function rarityWord(t,inherited=false) {
+  return SL(t)+(SNUM(t)===3 && inherited && !t.includes('+')?'+':'');
+}
+function compactRarity(t,inherited=false) {
+  return SN[t]+(SNUM(t)===3&&inherited?'+':'')+' '+rarityWord(t,inherited);
+}
 function collectionStars(t, size = 19, inherited = false) {
   const n = SNUM(t);
   const plus = t.includes('+') || (n === 3 && inherited);
   const rank = String(n) + (plus ? '+' : '');
   const row = collectionStarTypes.indexOf(rank);
   const label = n + '성' + (plus ? '+' : '');
-  return `<span class="collection-stars" role="img" aria-label="${label}" title="${label}"
-    style="font-size:${size}px;width:${n + 0.12}em;background-position:0 -${Math.max(0,row)*1.2}em"></span>`;
+  return `<span class="dragon-rarity" style="--rarity:${rarityColor(t,inherited)};--star-size:${size}px"><span class="collection-stars" role="img" aria-label="${label}" title="${label}"
+    style="font-size:${size}px;width:${n + 0.12}em;background-position:0 -${Math.max(0,row)*1.2}em"></span><b class="rarity-name">${rarityWord(t,inherited)}</b></span>`;
 }
 
 function leaderBadge(sp, interactive=true) {
