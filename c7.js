@@ -366,9 +366,9 @@ window.huntOpen=function(inner){closeModal7('hunt7');const h=S.hunt||{};if(!inne
  <div class="huf7">${h.on?`<span class="hnow"><i class="spin7 sm">↻</i> ${T_DIFF[h.d].n} ${h.c}장 ${h.k===10?'보스':h.k+'스테이지'} · ${h.n}판 · 골드 +${fmt(h.g)}</span><button class="btn" onclick="closeModal7('hunt7');S.diff=${h.d};startBattle(${h.c},${h.k},true)">전투 화면으로 보기</button><button class="btn gold" onclick="huntSet(${h.c},${h.k},${h.d},0)">끄고 결과 보기</button>`:'<span class="hnow">스테이지를 누르면 자동 사냥이 시작돼요 · 다른 화면에 가 있어도 계속 돌아요</span>'}</div></div>`;$('#game').appendChild(m)};
 {const _hs7=huntSet;huntSet=function(c,k,d,on){const h=S.hunt;const sum=h&&h.on&&h.sum?h.sum:null;const n=h&&h.n,g=h&&h.g;_hs7.apply(this,arguments);if(!on&&sum)setTimeout(()=>huntSum7(sum,n,g),50);else if(on)setTimeout(()=>huntOpen(),30)}}
 function huntSum7(sm,n,g){closeModal7('hsum7');const ups=Object.entries(sm.lv||{}).map(([id,[a,b]])=>({d:byUid(id),a,b})).filter(x=>x.d);const m=document.createElement('div');m.className='modal';m.id='hsum7';
- m.innerHTML=`<div class="glass pop hs7"><button class="x7" onclick="closeModal7('hsum7')">✕</button><div class="t7">자동 사냥 결과</div>
- <div class="hsr7"><div class="rs7"><img src="${UIP.gold}"><b>${fmt(g||sm.gold)}</b><span>골드</span></div><div class="rs7"><b style="font-size:26px">${n||sm.runs}</b><span>판</span></div>${sm.nest?`<div class="rs7"><img src="${UIP.nestc}"><b>${sm.nest}</b><span>둥지</span></div>`:''}${sm.hour?`<div class="rs7"><img src="${UIP.hour}"><b>${sm.hour}</b><span>모래시계</span></div>`:''}</div>
- <div class="hsl7">${ups.length?ups.map(x=>{const sp=byId[x.d.sid];return `<div class="hsu"><img src="${faceImg(sp.id)}"><b>${esc(sp.n)}</b><span>Lv.${x.a} → <em>${x.b}</em></span><small>+${x.b-x.a} 레벨</small></div>`}).join(''):'<div class="hun7">이번에는 레벨업한 드래곤이 없어요</div>'}</div>
+ m.innerHTML=`<div class="glass pop hs7"><button class="x7" onclick="closeModal7('hsum7')">✕</button><div class="t7">자동 사냥 결과</div><div class="hsn7">${n||sm.runs}판 동안 얻은 것</div>
+ <div class="hsr7"><div class="rs7"><img src="${UIP.gold}"><b>${fmt(g||sm.gold)}</b><span>골드</span></div>${sm.nest?`<div class="rs7"><img src="${UIP.nestc}"><b>${sm.nest}</b><span>둥지</span></div>`:''}${sm.hour?`<div class="rs7"><img src="${UIP.hour}"><b>${sm.hour}</b><span>모래시계</span></div>`:''}</div>
+ ${ups.length?`<div class="hsl7" style="grid-template-columns:repeat(${Math.min(5,ups.length)},150px)">${ups.map(x=>{const sp=byId[x.d.sid];return `<div class="hsu"><img src="${faceImg(sp.id)}"><b>${esc(sp.n)}</b><span>Lv.${x.a} → <em>${x.b}</em></span><small>+${x.b-x.a} 레벨</small></div>`}).join('')}</div>`:'<div class="hun7 one">이번에는 레벨업한 드래곤이 없어요</div>'}
  <button class="btn gold" style="min-width:220px;min-height:56px;font-size:21px" onclick="closeModal7('hsum7')">확인</button></div>`;$('#game').appendChild(m)}
 (function(){const st=document.createElement('style');st.textContent=`
 .hu7{width:calc(100% - 40px);max-width:1520px;height:690px;padding:14px 22px;position:relative;display:flex;flex-direction:column;gap:10px}
@@ -383,8 +383,8 @@ function huntSum7(sm,n,g){closeModal7('hsum7');const ups=Object.entries(sm.lv||{
 .spin7{display:inline-block;font-style:normal;font-size:46px;color:#8ce99a;animation:sp7 1.2s linear infinite;line-height:1;text-shadow:0 0 10px #8ce99a}.spin7.sm{font-size:24px;vertical-align:middle}
 @keyframes sp7{to{transform:rotate(360deg)}}
 .huf7{display:flex;align-items:center;justify-content:center;gap:14px;height:62px;flex:none}.huf7 .btn{min-width:200px;min-height:54px;font-size:19px}.hnow{font-size:18px;font-weight:900;color:#cfd6ff}.hun7{color:#aab3d6;font-size:18px;padding:20px;text-align:center}
-.hs7{width:1000px;padding:20px 26px;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}.hsr7{display:flex;gap:12px;justify-content:center}
-.hsl7{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%}.hsu{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:12px;background:#0d1538}.hsu img{width:76px;height:76px;border-radius:10px;object-fit:cover}.hsu b{font-size:16px;white-space:nowrap}.hsu span{font-size:16px}.hsu em{font-style:normal;color:#ffe066;font-weight:900}.hsu small{color:#8ce99a;font-size:14px}
+.hs7{width:fit-content;min-width:560px;max-width:1100px;padding:20px 40px;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}.hsr7{display:flex;gap:12px;justify-content:center}
+.hsl7{display:grid;gap:10px;justify-content:center}.hun7.one{padding:4px 0;white-space:nowrap}.hsn7{font-size:19px;color:#cfd6ff;font-weight:900;margin-top:-6px}.hs7{gap:12px !important}.hsu{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:12px;background:#0d1538}.hsu img{width:76px;height:76px;border-radius:10px;object-fit:cover}.hsu b{font-size:16px;white-space:nowrap}.hsu span{font-size:16px}.hsu em{font-style:normal;color:#ffe066;font-weight:900}.hsu small{color:#8ce99a;font-size:14px}
 `;document.head.appendChild(st)})();
 
 // ---------- 12. 출석 체크 (7일째 빛·어둠 랜덤 영웅알) ----------
@@ -575,3 +575,6 @@ post7('list',()=>{document.querySelectorAll('#game .scene .all7').forEach(b=>{co
 `;document.head.appendChild(st)})();
 // 낚시터: 어망 속에 드래곤이 걸린 것처럼 보이던 그림은 빼요
 (function(){const st=document.createElement('style');st.textContent=`.fscene .fdrag{display:none !important}`;document.head.appendChild(st)})();
+
+// 창 위 가운데 보석 무늬와 제목이 겹치지 않게: 모든 창 위쪽 여백을 무늬 높이만큼
+(function(){const st=document.createElement('style');st.textContent=`#game .modal > .glass{padding-top:48px !important}#game .modal > .glass .x7{top:14px}.t7{margin-top:0 !important;line-height:1.2}`;document.head.appendChild(st)})();
