@@ -96,8 +96,8 @@ css8(`.fstat{left:840px !important;width:420px !important}.fscene .fsea{display:
 {const _fh8=SCENES.fish.html;SCENES.fish.html=function(){let h=_fh8();h=h.replace('연구소 자동 그물','자동 그물').replace(/<span class="fbait([^"]*)" onclick="go\('market','shop'\)">🪱 미끼 <b id="fbaitn">([^<]*)<\/b><\/span>/,`<span class="fbait$1">${AI('bait',22)} <b id="fbaitn">$2</b></span>`).replace('<button class="btn gold fharv" onclick="fishHarvest()">그물 끌어올리기</button>','<div class="fh8"><button class="btn gold fharv" onclick="fishHarvest()">그물 끌어올리기</button><button class="btn green fshop8" onclick="go(\'market\',\'shop\')">'+AI('shop',26)+' 상점</button></div>');return h}}
 {const _nq8=window.netQuick;window.netQuick=function(w){NQ.tab='net';NQ.sel=null;return _nq8(w)}}
 {const _nd8=nqDraw;nqDraw=function(){_nd8();const m=document.querySelector('.nqm');if(!m)return;const p=m.querySelector('.nqp');if(!p)return;
- const x=p.querySelector('.nqx');if(x){x.className='x7';x.onclick=()=>{if(NQ.tab==='feed'){NQ.tab='inv';nqDraw()}else if(NQ.tab==='inv'){NQ.tab='net';NQ.sel=null;nqDraw()}else m.remove()}}
- p.querySelectorAll('.nqbtns .btn.gray').forEach(b=>{if(/어망으로|물고기로/.test(b.textContent))b.remove()});
+ const actions=p.querySelector('.nqbtns');const x=p.querySelector('.nqx');
+ if(actions&&x){x.className='btn gray net-dismiss';x.textContent='닫기';actions.append(x)}
  p.classList.toggle('w8',NQ.tab==='inv');if(NQ.tab==='inv'){const g=p.querySelector('.nqgrid');if(g){g.innerHTML=FG.map(x=>`<div class="nqt8 ${S.fishInv[x]>0?'':'no'}" style="--c:${FGC[x]}">${fishIco(x,50)}<b>${x}</b><i>×${S.fishInv[x]||0}</i><em>경험치 +${fmt(FEXP[x])}</em>${S.fishInv[x]>0?`<button class="btn gold" onclick="NQ.sel='${x}';NQ.tab='feed';nqDraw()">먹이기</button>`:'<button class="btn gray" disabled>없음</button>'}</div>`).join('');g.className='nqgrid8'}
   p.querySelectorAll('.nqinfo,.nqe').forEach(e=>e.remove());p.querySelectorAll('.nqbtns').forEach(e=>{if(!e.children.length)e.remove()})}
  p.querySelectorAll('.nqbtns').forEach(e=>{if(!e.children.length)e.remove()})}}
@@ -426,9 +426,8 @@ post7('list',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;
   const t=w.querySelector('.gztitle');if(t)t.textContent=`${eggs.length}번 믹스 결과`;const sb=w.querySelector('.gzsub');if(sb)sb.textContent=`알 ${eggs.length}개가 생겼어요 · 드래곤은 부화할 때 공개돼요`;
   const tr=w.querySelector('.gztries');if(tr)tr.remove();
   const row=w.querySelector('.grow');const bx=[...row.querySelectorAll('.gbox')].map((b,j)=>({b,e:eggs[j]}));bx.sort((a,b)=>STARS.indexOf(byId[b.e.sid].t)-STARS.indexOf(byId[a.e.sid].t)).forEach(o=>{row.appendChild(o.b);const sp=byId[o.e.sid];o.b.style.setProperty('--c',SC[sp.t]);
-   const rs=o.b.querySelector('.gres');if(rs)rs.innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</b><span class="gat7">${ai(sp.a,24)}${sp.a}</span>${o.e.pers?'<span class="pq">성격 ?</span>':''}`});
-  bt.querySelectorAll('button').forEach(b=>{if(/닫기/.test(b.textContent))b.remove()});
-  if(!w.querySelector('.x7'))w.insertAdjacentHTML('afterbegin',`<button class="x7" onclick="closeModal();go('mix')">✕</button>`)};
+   const rs=o.b.querySelector('.gres');if(rs)rs.innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${collectionStars(sp.t,21,o.e.p3)}</b><span class="gat7">${ai(sp.a,24)}${sp.a}</span>${o.e.pers?'<span class="pq">성격 ?</span>':''}`});
+ };
  new MutationObserver(fin).observe(bt,{childList:true,subtree:true});return r}}
 css8(`.gwrap.multi .grow{display:flex;justify-content:center;gap:16px;flex-wrap:nowrap}
 .gwrap.multi .gbox{position:relative;overflow:hidden;border-radius:18px;isolation:isolate}

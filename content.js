@@ -961,10 +961,10 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
    b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});
   setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=GZT||allFull)finish()},multi?430:620)};
- const showBox=(j,quiet)=>{const b=boxes[j],e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,quiet?'':'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz};
+ const showBox=(j,quiet)=>{const b=boxes[j],e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,quiet?'':'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${collectionStars(sp.t,24,e.p3)}</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz};
  const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
   boxes.forEach((b,j)=>{const sp=byId[eggs[j].sid];b.classList.remove('tense');b.classList.add('gzend');b.style.setProperty('--c',SC[sp.t])});
-  const end=()=>{eggs.forEach(e=>{delete e.gz});save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
+  const end=()=>{eggs.forEach(e=>{delete e.gz});save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=mixResultFooter(e,sm)};
   finished=true;
   eggs.forEach((e,j)=>showBox(j,true));
   end()};
@@ -1357,7 +1357,7 @@ SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.
  const cards=L.map(d=>{const l=mixLeft(d);let on=`MIXP.${MIXP.pickFor}='${d.uid}';go('mix')`,add='',dim=false;
   if(d.uid===other){on='mixSwap()';add=ring('#4dd4ff')+tag(isA?'두 번째 부모 ⇄':'첫 부모 ⇄','#4dd4ff')}
   else if(d.uid===mine){add=ring('#ffd43b')+tag(isA?'✔ 첫 부모':'✔ 두 번째 부모','#ffd43b')}
-  if(isA){dim=!l;add+=`<div style="position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:7;padding:4px 16px;border-radius:14px;font-size:21px;font-weight:900;color:#fff;-webkit-text-stroke:.5px #000;background:${l?'#2b8a3e':'#868e96'};border:2px solid #fff8;box-shadow:0 2px 6px #0008;white-space:nowrap;pointer-events:none">${l?`남은 횟수 ${l}/${mixCap(d)}`:`⏳ ${mixNext(d).replace('충전 중 · ','')}`}</div>`}
+  if(isA){dim=!l;add+=`<div class="mix-charge" title="${esc(mixNext(d))}"><span>남은 횟수</span> <strong>${l}</strong>/${mixCap(d)}</div>`}
   let h=dcard(d,on);return h.replace(/(<div class="dcard[^>]*>)/,m0=>(dim?m0.replace('style="','style="opacity:.5;'):m0)+add)}).join('');
  return sceneBg(`<div style="position:absolute;inset:0;background:#0a1430"></div><button class="btn gray back" onclick="go('mix')">←</button><div class="title out">${isA?'첫 부모':'두 번째 부모'} 고르기</div>
  <div class="scroll" style="position:absolute;left:10px;right:10px;top:84px;bottom:0;padding:18px 0 30px"><div class="grid5" style="row-gap:34px">${cards}</div></div>`,BG2.mix)};
@@ -1367,7 +1367,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611301848';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611301905';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1916,8 +1916,6 @@ function nqFeed(uid,cnt){const g=NQ.sel,d=byUid(uid);if(!d||!(S.fishInv[g]>0)){l
 // 메인 어망 버튼 → 빠른 창
 {const _mh=SCENES.main.html;SCENES.main.html=function(){return _mh().replace(/(<button class="mnet[^"]*" )onclick="go\('fish'\)"/,`$1onclick="netQuick()"`)}}
 // 돌아왔을 때 수확품 보여주기
-(function(){let shown=false;const chk=()=>{if(!S||!S.started||!S.fish||SCENE!=='main'||document.querySelector('.modal,.nqm,.bprep'))return;fishSync();const F=S.fish;if(F.on!==false&&F.n>0&&F.n>(F.seen||0)){F.seen=F.n;netQuick(true)}};
- setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chk,800)})})();
 (function(){const st=document.createElement('style');st.textContent=`
 .nqm{position:absolute;inset:0;z-index:80;background:#0009;display:flex;align-items:center;justify-content:center}
 .nqp{position:relative;width:780px;max-height:660px;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column}

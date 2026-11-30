@@ -91,3 +91,16 @@
 #game .mix-lab-scene .eggdance,#game .mix-lab-scene .eggidle{height:180px!important}
 
 #game .compare-swap{margin-left:auto;margin-right:13px;height:38px;min-height:0;padding:0 14px!important;font-size:16px!important}
+
+#game .roster-card .mix-charge,#game .c8 .mix-charge{position:absolute;right:12px;bottom:61px;display:flex;align-items:baseline;gap:3px;padding:3px 8px;border:1px solid #597c99;border-radius:8px;background:#13283c;color:#d9e9f6;font-size:15px;pointer-events:none}
+.mix-charge span{font-size:13px}.mix-charge strong{color:#91eed2;font-size:19px}
+.mix-time{width:100%;font-size:17px;color:#cedaf0;text-align:center}
+#game .gbtns:has(.dismiss-last),#game .hbtn,#game .nqbtns{justify-content:flex-end;gap:10px}
+#game .nqp .net-dismiss{position:static;margin-left:auto}
+#game .hatch-grades{display:flex;align-items:center;justify-content:center;gap:9px;color:#dde6fa;font-size:15px}
+#game .hatch-grades span{display:inline-flex;align-items:center;gap:3px}
+#game .hatch-grades.single{padding:14px 20px;border-radius:16px;background:#121e3e;font-size:22px}
+#game .hc7 .hatch-grades img{height:24px!important;width:auto!important}
+#game .hc7 .him{max-height:116px}
+#game .collection-panel footer{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}
+#game .hr7>.hbtn{width:100%}

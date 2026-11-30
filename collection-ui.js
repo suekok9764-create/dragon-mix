@@ -179,7 +179,13 @@ function alignDialogDismissals(node) {
     const label = button.textContent.trim();
     if (!(label==='닫기' || label==='✕' || button.matches('button.xbtn,button.x7'))) continue;
     button.setAttribute('aria-label','닫기');
-    if (getComputedStyle(button).position === 'absolute') {
+    const panel = button.closest('.collection-panel');
+    if (panel && button.closest('header')) {
+      const footer = panel.querySelector('footer') || panel.appendChild(document.createElement('footer'));
+      button.className='btn gray';
+      button.textContent='닫기';
+      footer.append(button);
+    } else if (getComputedStyle(button).position === 'absolute') {
       button.classList.add('dismiss-at-right');
     } else if (!button.closest('.collection-panel')) {
       button.classList.add('dismiss-last');
@@ -189,3 +195,24 @@ function alignDialogDismissals(node) {
 new MutationObserver(records => {
   for (const record of records) for(const node of record.addedNodes) alignDialogDismissals(node);
 }).observe(document.getElementById('game'),{childList:true,subtree:true});
+
+function mixResultFooter(egg, multi) {
+  const parent = byUid(MIXP.a);
+  const change = !parent || mixLeft(parent) <= 0;
+  const note = multi ? '' : `<small class="mix-time">부화 시간 ${tleft(egg.dur*60000)} · 자질은 부화할 때 공개</small>`;
+  return note + `<button class="btn gold" onclick="repeatResultMix(this)">${change?'첫 부모 바꾸기':'같은 부모로 한 번 더'}</button>
+    <button class="btn" onclick="closeModal();${multi?'fillAll();':''}go('hatch')">${multi?'부화소에 모두 넣기':'부화소로'}</button>
+    <button class="btn gray" onclick="closeModal();go('mix')">닫기</button>`;
+}
+
+function repeatResultMix(button) {
+  const parent = byUid(MIXP.a);
+  if (!parent || mixLeft(parent) <= 0) {
+    closeModal(); MIXP.pickFor='a'; go('mixpick'); return;
+  }
+  const info = mixInfo();
+  if (!info || info.err) { closeModal(); go('mix'); return; }
+  if (S.nest < info.nest) { lockMsg(`둥지 ${info.nest}개가 필요해요 · 보유 ${S.nest}개`); return; }
+  if (!mixCanPay(info)) return;
+  button.disabled=true; closeModal(); doMix();
+}
