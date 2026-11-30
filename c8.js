@@ -254,7 +254,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mk=(100-60)/(130-60)*100;return `<span class="db8"><i style="width:${w}%;background:${c}"></i><em style="left:${mk}%"></em></span>`};
  let body='';
  if(DP8.tab==='stat'){body=`<div class="dps8"><div class="dph8"><span>능력치</span><span>S급과 차이</span><span>성장률 <small>B급 = 100%</small></span><span>성격</span><span>자질 → 지금</span></div>${ST.map((s,i)=>{const up=GI8(I.now[i])>GI8(I.born[i]),dn=GI8(I.now[i])<GI8(I.born[i]);const df=Math.round(I.base[i]-I.sval[i]);
-   return `<div class="dpr8"><b style="color:${STC[s]}">${s}</b><span class="v">${Math.round(I.base[i])}</span><span class="${df>=0?'up':'dn'}">${df>=0?'+':''}${df}</span>${bar(I.pct[i],STC[s])}<span class="pc ${I.pct[i]>=100?'hi':''}">${Math.round(I.pct[i])}%</span><span class="pb">${pb[s]?`+${pb[s]}%`:''}</span><span class="gg">${gLetter(I.born[i],28)}<i>→</i>${gLetter(I.now[i],30)}${up?'<i class="u">▲</i>':dn?'<i class="d">▼</i>':'<i></i>'}</span></div>`}).join('')}</div>`}
+   return `<div class="dpr8"><b style="color:${STC[s]}">${s}</b><span class="v">${Math.round(I.base[i])}</span><span class="${df>=0?'up':'dn'}">${df>=0?'+':''}${df}</span>${bar(I.pct[i],STC[s])}<span class="pc ${I.pct[i]>=100?'hi':''}">${Math.round(I.pct[i])}%</span><span class="pb">${pb[s]?`+${pb[s]}%`:''}</span><span class="gg8">${gLetter(I.born[i],28)}<i>→</i>${gLetter(I.now[i],30)}${up?'<i class="u">▲</i>':dn?'<i class="d">▼</i>':'<i></i>'}</span></div>`}).join('')}</div>`}
  else if(DP8.tab==='skill')body=`<div class="dpk8">${skills8(d)}</div>`;
  else body=story8(d);
  m.innerHTML=`<div class="glass pop dp8" style="--sc:${SC[sp.t]}"><button class="x7" onclick="closeModal7('dp8')">✕</button>
@@ -277,7 +277,7 @@ css8(`.dp8{width:1080px;height:640px;padding:16px 26px 18px !important;display:f
 .dpr8{height:44px;border-radius:12px;background:#0a1236cc;text-align:center}.dpr8>b{font-size:20px}.dpr8 .v{font-size:22px;font-weight:900}.dpr8 .up{color:#8ce99a;font-size:15px}.dpr8 .dn{color:#ff8787;font-size:15px}
 .db8{position:relative;height:14px;border-radius:7px;background:#ffffff18}.db8 i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.db8 em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
 .dpr8 .pc{font-size:20px;font-weight:900;color:#cfd6ff}.dpr8 .pc.hi{color:#ffe066}.dpr8 .pb{font-size:15px;color:#ffa94d}
-.dpr8 .gg{display:grid;grid-template-columns:34px 18px 34px 16px;align-items:center;justify-items:center}.dpr8 .gg i{font-style:normal;color:#aab3d6}.dpr8 .gg i.u{color:#8ce99a}.dpr8 .gg i.d{color:#ff8787}
+.dpr8 .gg8{display:grid;grid-template-columns:auto 18px auto 16px;align-items:center;justify-items:center;gap:2px}.dpr8 .gg8 i{font-style:normal;color:#aab3d6}.dpr8 .gg8 i.u{color:#8ce99a}.dpr8 .gg8 i.d{color:#ff8787}
 .dpk8>div>div,.dpk8>div{margin-bottom:8px}
 `);
 post7('main',()=>{document.querySelectorAll('#game .scene .pdr').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('detail','([^']+)'/);if(m){b.setAttribute('onclick',`dragonPop8('${m[1]}','stat')`)}})});
@@ -309,13 +309,16 @@ css8(`.np8{display:flex;align-items:center;gap:6px;margin-top:2px;padding:2px 10
 {const _vc8=vcard7;vcard7=function(x){let h=_vc8(x);const d=x.d,sp=byId[d.sid];
  h=h.replace(/<div class="vn"><b>([^<]*)<\/b>/,`<div class="vn">${d.pers?pchip8(d.pers,15):''}<b>$1</b>`).replace(/<span class="vp">[^<]*<\/span>/,'').replace(/<span class="vp tr">견학<\/span>/,'');
  h=h.replace(/<div class="vb">/,`<div class="vb">${ai(sp.a,22)}`);
+ h=h.replace(sc(sp.t),`<span class="vs8" style="--sc:${SC[sp.t]}">${SN[sp.t]} ${STL[sp.t]||''}</span>`);
+ h=h.replace(/<div class="vc7 ([^"]*)"/,`<div class="vc7 $1" onclick="dragonPop8('${d.uid}','stat')"`);
  if(x.trip)h=h.replace('<div class="vc7 ','<div class="vc7 tr8 ');return h}}
+window.fitTxt8=(root,sel,min)=>{(root||document).querySelectorAll(sel).forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);const box=e.parentElement;let n=0;while(n++<12&&f>min&&box.scrollWidth>box.clientWidth+1){f-=1;e.style.fontSize=f+'px'}})};
 const IC8={home:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 15 16 5l12 10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13v13h6v-7h4v7h6V13" fill="#fff"/></svg>',
  map:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 7l8-3 8 3 8-3v21l-8 3-8-3-8 3z" fill="#fff"/><path d="M12 4v21M20 7v21" stroke="#3b5bdb" stroke-width="2.5"/></svg>',
  re:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M25 16a9 9 0 1 1-3-6.7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 4h7v7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',
  next:'<svg viewBox="0 0 32 32" width="34" height="34"><path d="M7 5l13 11L7 27z" fill="#5a3a00"/><path d="M17 5l13 11-13 11z" fill="#5a3a00"/></svg>'};
 {const _eb8=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k,auto=S.auto;const r=_eb8.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('endm');if(!m||m.dataset.v8)return;m.dataset.v8=1;
- m.querySelectorAll('.rs7').forEach(c=>{if(/경험치/.test(c.textContent))c.remove()});
+ m.querySelectorAll('.rs7').forEach(c=>{if(/경험치/.test(c.textContent))c.remove()});fitTxt8(m,'.vc7 .vn b',14);
  const vb=m.querySelector('.vbt');if(vb){const nx=win&&bk<10;const custom=!bc||typeof bc!=='number';
   vb.className='vbt8';vb.innerHTML=`${nx?`<button class="btn gold vbn8" onclick="closeModal();startBattle(${bc},${bk+1},${auto})">${IC8.next}다음 스테이지</button>`:''}
   <div class="vbs8"><button class="btn vbr8" onclick="closeModal();startBattle(${bc},${bk},${auto})">${IC8.re}다시 도전</button><button class="btn vbm8" onclick="closeModal();MAPPANEL=true;MAPCH=${bc};go('map')">${IC8.map}스테이지 고르기</button><button class="btn gray vbh8" onclick="closeModal();go('main')">${IC8.home}홈</button></div>`;
@@ -456,3 +459,6 @@ css8(`.gleft{padding:12px 0 !important}.gleft b{font-size:19px !important}.gleft
 // 친구 목록: 접속 중 / 마지막 접속
 window.lastSeen8=function(t){if(!t)return '<div class="ls8 off">접속 기록 없음</div>';const m=Math.floor((Date.now()-t)/60000);const on=m<5;const s=on?'지금 접속 중':m<60?`${m}분 전 접속`:m<1440?`${Math.floor(m/60)}시간 전 접속`:`${Math.floor(m/1440)}일 전 접속`;return `<div class="ls8 ${on?'on':'off'}"><i></i>${s}</div>`};
 css8(`.ls8{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;margin-top:2px}.ls8 i{width:10px;height:10px;border-radius:50%;background:#868e96;flex:none}.ls8.on{color:#8ce99a;font-weight:900}.ls8.on i{background:#51cf66;box-shadow:0 0 8px #51cf66}.ls8.off{color:#aab3d6}`);
+css8(`.vc7{cursor:pointer}.vc7:active{transform:scale(.98)}.vc7 .vn{overflow:hidden !important}.vc7 .vn b{white-space:nowrap;overflow:visible;text-overflow:clip !important}
+.vs8{display:inline-flex;align-items:center;padding:1px 10px;border-radius:10px;background:#0009;box-shadow:inset 0 0 0 2px var(--sc);color:var(--sc);font-weight:900;font-size:15px;white-space:nowrap;-webkit-text-stroke:.4px #000;paint-order:stroke fill}
+#dp8{z-index:200}`);
