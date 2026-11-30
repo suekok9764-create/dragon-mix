@@ -453,3 +453,6 @@ css8(`#game .ldl9{max-width:1500px !important;white-space:nowrap}#game .ldl9 .ld
 // 전투 진형: 이름표와 체력바가 서로 안 겹치게 간격 넓히기
 [[290,170],[100,300],[480,300],[290,435]].forEach((p,i)=>{APOS[i][0]=p[0];APOS[i][1]=p[1]});[[990,170],[1170,300],[810,300],[990,435]].forEach((p,i)=>{EPOS[i][0]=p[0];EPOS[i][1]=p[1]});
 css8(`.gleft{padding:12px 0 !important}.gleft b{font-size:19px !important}.gleft span{font-size:28px !important}`);
+// 친구 목록: 접속 중 / 마지막 접속
+window.lastSeen8=function(t){if(!t)return '<div class="ls8 off">접속 기록 없음</div>';const m=Math.floor((Date.now()-t)/60000);const on=m<5;const s=on?'지금 접속 중':m<60?`${m}분 전 접속`:m<1440?`${Math.floor(m/60)}시간 전 접속`:`${Math.floor(m/1440)}일 전 접속`;return `<div class="ls8 ${on?'on':'off'}"><i></i>${s}</div>`};
+css8(`.ls8{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;margin-top:2px}.ls8 i{width:10px;height:10px;border-radius:50%;background:#868e96;flex:none}.ls8.on{color:#8ce99a;font-weight:900}.ls8.on i{background:#51cf66;box-shadow:0 0 8px #51cf66}.ls8.off{color:#aab3d6}`);
