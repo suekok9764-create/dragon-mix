@@ -558,7 +558,7 @@ function netUp(){fishInit();const cap=netCap();const nx=NETUP.find(x=>x[0]>cap);
 
 // ---------- 해금 레벨 ----------
 {const _ob=window.openBulk;window.openBulk=function(){if(S.lab.lv<8){lockMsg('일괄 놓아주기는 연구소장 Lv.8에 열려요');return}return _ob()}}
-{const _go1=window.go;window.go=function(n,a,q){if(n==='friends'&&S&&S.started&&S.lab.lv<20){lockMsg('친구는 연구소장 Lv.20에 열려요');return}return _go1(n,a,q)}}
+{const _go1=window.go;window.go=function(n,a,q){if(n==='friends'&&S&&S.started&&S.lab.lv<5){lockMsg('친구는 연구소장 Lv.5에 열려요');return}return _go1(n,a,q)}}
 
 // ---------- 우편 ----------
 let MAILDB=[],FRNAMES={};
@@ -578,7 +578,7 @@ async function sendMail(to,kind,egg){if(typeof DB==='undefined'||!DB||!MYID){loc
 
 // ---------- 친구: 알 선물 · 대전 · 협동 믹스 ----------
 async function friendsLoad(){if(typeof FRIENDS!=='undefined'&&FRIENDS&&FRIENDS.length)return FRIENDS;if(!DB)return [];try{const snap=await DB.collection('profiles').get();const docs=[];snap.forEach?snap.forEach(d=>docs.push({id:d.id,...d.data()})):(snap.docs||[]).forEach(d=>docs.push({id:d.id,...d.data()}));FRIENDS=docs;if(USER)Object.assign(FRNAMES,await USER.profiles(docs.map(d=>d.id)));return docs}catch(e){return []}}
-async function giftPick(eid){if(S.lab.lv<20){lockMsg('친구 기능은 연구소장 Lv.20에 열려요');return}const F=(await friendsLoad()).filter(f=>f.id!==MYID);const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
+async function giftPick(eid){if(S.lab.lv<5){lockMsg('친구 기능은 연구소장 Lv.5에 열려요');return}const F=(await friendsLoad()).filter(f=>f.id!==MYID);const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
  m.innerHTML=`<div class="glass pop" style="width:460px;padding:22px"><b style="font-size:22px">누구에게 선물할까요?</b><div style="font-size:14px;color:#aab3d6;margin:4px 0 10px">알은 친구 우편함으로 가요 · 보내면 되돌릴 수 없어요</div>${F.map(f=>`<button class="btn" style="width:100%;margin-top:6px" onclick="giftSend('${eid}','${f.id}')">${esc(frName(f.id))} · Lv.${f.lab||1}</button>`).join('')||'<div style="color:#aab3d6">보낼 친구가 없어요</div>'}</div>`;$('#game').appendChild(m)}
 async function giftSend(eid,to){const e=S.eggs.find(x=>x.eid===eid);if(!e)return;closeModal();if(await sendMail(to,'egg',e)){S.eggs=S.eggs.filter(x=>x.eid!==eid);save(true);toast(`${frName(to)}님에게 알을 보냈어요`);go(SCENE,undefined,true)}}
 async function friendBattle(fid){const F=await friendsLoad();const f=F.find(x=>x.id===fid);if(!f||!(f.best||[]).length){lockMsg('친구의 편성을 불러오지 못했어요');return}
@@ -587,7 +587,7 @@ async function friendBattle(fid){const F=await friendsLoad();const f=F.find(x=>x
   onWin(){S.daily.pvp=S.daily.pvp||{};if(!S.daily.pvp[fid]){S.daily.pvp[fid]=1;S.coin+=1;return [`${frName(fid)}님 편성에 승리!`,'오늘 첫 승리 · 연구 코인 1']}return [`${frName(fid)}님 편성에 승리!`]}},false)}
 {const _sw=window.spawnWave;window.spawnWave=function(){if(B.def&&B.def.waves[B.wave-1].some(e=>e.d)){B.enemies=B.def.waves[B.wave-1].map(e=>mkUnit(e.sid,e.lv,'e',e.d||null,e.boss));emulApply(B.enemies);return}return _sw()}}
 let COOPF=null;
-async function coopStart(fid){if(S.lab.lv<20){lockMsg('협동 믹스는 연구소장 Lv.20에 열려요');return}initContent();if((S.daily.coop||0)>=10){lockMsg('협동 믹스는 하루 10번까지예요');return}const F=await friendsLoad();const f=F.find(x=>x.id===fid);if(!f)return;
+async function coopStart(fid){if(S.lab.lv<5){lockMsg('협동 믹스는 연구소장 Lv.5에 열려요');return}initContent();if((S.daily.coop||0)>=10){lockMsg('협동 믹스는 하루 10번까지예요');return}const F=await friendsLoad();const f=F.find(x=>x.id===fid);if(!f)return;
  const A=byUid(MIXP.a);const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
  m.innerHTML=`<div class="glass pop" style="width:720px;padding:22px"><div style="display:flex;align-items:center"><b style="font-size:22px">협동 믹스 · ${esc(frName(fid))}</b><button class="btn gray" style="margin-left:auto" onclick="closeModal()">닫기</button></div><div style="font-size:14px;color:#cfd6ff;margin:6px 0 10px">내 첫 부모 + 친구 드래곤(두 번째 부모) · 둥지는 내가 내요 · <b style="color:#8ce99a">둘 다 알을 받아요</b> (따로 뽑아요) · 오늘 ${S.daily.coop||0}/10</div>
  <div style="margin-bottom:8px">첫 부모: ${A?`<b>${esc(byId[A.sid].n)}</b> (${SN[byId[A.sid].t]})`:'<span style="color:#ff8787">믹스 연구소에서 첫 부모를 먼저 골라 주세요</span>'}</div>
@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611301806';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611301811';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
