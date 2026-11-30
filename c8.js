@@ -113,11 +113,7 @@ window.pchip8=pchip8;
 function card8(d,on,o={}){const sp=byId[d.sid];const inP=S.party.includes(d.uid),trip=S.trip===d.uid;let p=0;try{p=Math.round(gInfo(d).fivePct)}catch(e){}
  const bd=[inP?'<i class="b8 p">파티</i>':'',trip?'<i class="b8 t">견학</i>':'',d.once?`<i class="b8 o">1회</i>`:'',d.p3?'<i class="b8 k">3성+</i>':'',d.lock?`<img class="lk8" src="img/ui7/i_lock.webp">`:''].join('');
  let pw=0;try{pw=power(stats(d))}catch(e){}
- return `<div class="dcard big fcard c7 c8" onclick="${on||`go('detail','${d.uid}')`}" style="--sc:${SC[sp.t]};--ac:${AC[sp.a]}">
- <div class="c8bg"></div><div class="c8top"><span class="c8at">${ai(sp.a,30)}</span><span class="c8st">${starRow(sp.t,15)}<b>${STL[sp.t]||''}</b></span><span class="c8gp ${p>=100?'hi':''}"><small>성장률</small>${p}%</span></div>
- ${bd?`<div class="c8bd">${bd}</div>`:''}<div class="c8art"><img src="${imgT(sp.id)}" decoding="async" loading="lazy"></div>
- <div class="c8nm"><span class="c8l">${pchip8(d.pers,15)}</span><b>${esc(d.nick||sp.n)}</b><span class="c8r">Lv.<b>${d.lv}</b></span></div>
- <div class="c8bt"><span>자질${gLetter(d.comp||'F',30)}</span><span>성장${grw(d.g||'F',26)}</span><span class="pw">⚔<b>${fmt(pw)}</b></span></div></div>`}
+ return collectionCard(sp,d,on || `go('detail','${d.uid}')`,{badges:bd,power:pw,percent:p})}
 window.card8=card8;
 dcard=function(d,on){return card8(d,on)};
 css8(`#game .scene .grid5{grid-template-columns:repeat(4,1fr) !important;column-gap:24px !important;row-gap:22px !important;padding:8px 28px 30px !important;justify-content:stretch}
@@ -147,10 +143,10 @@ css8(`#game .scene .grid5{grid-template-columns:repeat(4,1fr) !important;column-
  if(LCS==='pct')L.sort((a,b)=>b.I.fivePct-a.I.fivePct);else if(LCS==='lv')L.sort((a,b)=>b.d.lv-a.d.lv);
  const hd=(k,t)=>`<button class="lch ${LCS===k?'on':''}" onclick="LCS='${k}';go('list',undefined,true)">${t}${LCS===k?' ▼':''}</button>`;
  const rows=L.map(({d,I})=>{const sp=byId[d.sid];return `<button class="lr8" style="--sc:${SC[sp.t]}" onclick="go('detail','${d.uid}')"><span class="fc"><img src="${faceImg(sp.id)}"></span>
-  <span class="nm"><span class="t1">${pchip8(d.pers,14)}<b>${esc(d.nick||sp.n)}</b></span><span class="t2">${starRow(sp.t,13)}<em>${STL[sp.t]||''}</em></span></span>
-  <span class="at">${ai(sp.a,30)}<small>${sp.a}</small></span><span class="lv">Lv.<b>${d.lv}</b></span><span class="g">${gLetter(d.comp||'F',32)}</span><span class="g">${gLetter(I.fiveNow,32)}</span>
+  <span class="nm"><span class="t1">${pchip8(d.pers,14)}<b>${esc(d.nick||sp.n)}</b></span><span class="t2">${collectionStars(sp.t,16,d.p3)}</span></span>
+  <span class="at">${ai(sp.a,30)}<small>${sp.a}</small></span><span class="lv">Lv.<b>${d.lv}</b></span><span class="g">${gLetter(d.comp||'F',32)}</span><span class="g">${grw(d.g||'F',28)}</span>
   <span class="ss">${ST.map((s,k)=>`<span><small style="color:${STC[s]}">${s}</small>${gLetter(I.now[k],24)}</span>`).join('')}</span><span class="p ${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</span></button>`}).join('');
- return h.slice(0,i)+`<div class="lc9 lc8"><div class="lh8"><span></span><span>드래곤</span><span>속성</span>${hd('lv','레벨')}<span>자질</span><span>지금</span><span>능력치별 지금 등급</span>${hd('pct','성장률')}</div><div class="lcb">${rows||'<div class="lce">조건에 맞는 드래곤이 없어요</div>'}</div></div>`}}
+ return h.slice(0,i)+`<div class="lc9 lc8"><div class="lh8"><span></span><span>드래곤</span><span>속성</span>${hd('lv','레벨')}<span>자질</span><span>성장</span><span>능력치별 지금 등급</span>${hd('pct','성장률')}</div><div class="lcb">${rows||'<div class="lce">조건에 맞는 드래곤이 없어요</div>'}</div></div>`}}
 css8(`.lc9.lc8{top:212px !important;background:#0c1431 !important}.lc8 .lh8,.lr8{display:grid;grid-template-columns:72px minmax(240px,1fr) 64px 84px 64px 64px 372px 96px;align-items:center;gap:8px;padding:0 14px}
 .lc8 .lh8{height:40px;font-size:15px;color:#aab3d6;text-align:center;border-bottom:1px solid #ffffff1a;white-space:nowrap}
 .lr8{width:100%;height:74px;border:0;border-bottom:1px solid #ffffff12;background:none;color:#fff;font-family:inherit;cursor:pointer;text-align:center}
@@ -192,7 +188,7 @@ const MOTIF8={"D280": "촉룡(燭龍)", "D281": "베누(불사조의 원형)", "
 // ---------- 7. 상세창 정리 ----------
 const RLN8=d=>{const sp=byId[d.sid];return sp.role||''};
 function story8(d){const sp=byId[d.sid];const mo=MOTIF8[sp.id]||(typeof MOTIF!=='undefined'&&MOTIF[sp.id])||'';
- return `<div class="st8"><div class="st8e"><div class="st8eg">${eggSvg(sp,'',1.6)}</div><div class="st8et"><h4>${esc(sp.n)}의 알</h4><p>${esc(sp.eg||'')}</p></div></div>
+ return `<div class="st8"><div class="st8e"><div class="st8eg">${eggSvg(sp,'',1.0)}</div><div class="st8et"><h4>${esc(sp.n)}의 알</h4><p>${esc(sp.eg||'')}</p></div></div>
  ${mo?`<div class="st8m"><span>모티브</span><b>${esc(mo)}</b></div>`:''}<div class="st8s"><h4>이야기</h4><p>${esc(sp.ds||'')}</p></div>
  <div class="st8f">${d.parents?`혈통 · 첫 부모 ${esc(d.parents[0])} · 두 번째 부모 ${esc(d.parents[1])}`:'혈통 · 야생 / 선물'}</div></div>`}
 window.story8=story8;
@@ -206,12 +202,19 @@ css8(`.st8{display:flex;flex-direction:column;gap:10px;padding:4px 6px}.st8e{dis
 post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const sc=document.querySelector('#game .scene');if(!sc)return;
  sc.style.setProperty('--sc',SC[sp.t]);const cb=sc.querySelector('#dcardbig');if(cb)cb.style.setProperty('--sc',SC[sp.t]);
  {const b0=sc.firstElementChild;if(b0&&!b0.className&&b0.children.length===0)b0.style.background=bg2('bg2a',BG2.nest,.5)}
- sc.querySelectorAll('img.daura4').forEach(a=>{a.src=a.getAttribute('src').replace(/aura\/d(\d+)/,'aura/n$1')});
+
  // 이름 줄: 속성 · 이름(가운데) · 레벨
  const nm=sc.querySelector('#dcardbig b.out');if(nm&&!sc.querySelector('.dn8')){const row=nm.parentNode;const crown=row.querySelector('.stb4');const role=[...row.querySelectorAll('span')].map(s=>s.textContent).find(t=>/형/.test(t))||'';
   const p3=row.querySelector('.p3t');row.innerHTML='';row.className='dn8w';row.removeAttribute('style');
   row.insertAdjacentHTML('beforeend',`<div class="dn8"><span class="dna8">${ai(sp.a,30)}<b style="color:${AC[sp.a]}">${sp.a}</b></span><b class="out dnn8">${esc(d.nick||sp.n)}</b><span class="dnl8">Lv.<b>${d.lv}</b></span></div><div class="dn8b">${p3?'<i class="p3 p3t">3성+</i>':''}<span class="rl8">${role}</span></div>`);
   if(crown)row.querySelector('.dn8b').appendChild(crown)}
+ const identity=cb?.querySelector('.dn8w');
+ if(identity){
+  const footer=identity.parentNode; footer.classList.add('detail-identity');
+  const bonus=footer.querySelector('.dpb');
+  if(bonus && d.pers==='초연한')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
+  identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
+ }
  const dp=sc.querySelector('.dpers4');if(dp&&d.pers&&!dp.classList.contains('p8')){dp.classList.add('p8');dp.innerHTML=`<small>성격</small>${pchip8(d.pers,20)}<em>›</em>`}
  // 능력치 칸: 스크롤 없이
  sc.querySelectorAll('.sf4').forEach(e=>e.remove());
@@ -260,7 +263,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  m.innerHTML=`<div class="glass pop dp8" style="--sc:${SC[sp.t]}"><button class="x7" onclick="closeModal7('dp8')">✕</button>
  <div class="dpt8"><div class="dpf8"><img src="${faceImg(sp.id)}"><span class="a">${ai(sp.a,34)}</span></div>
   <div class="dpi8"><div class="l1">${starRow(sp.t,18)}<em>${STL[sp.t]||''}</em><span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
-  <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
+  <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>성장 ${grw(d.g||'F',29)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
  <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>
  <div class="dpb8">${body}</div></div>`}
 window.dpDraw8=dpDraw8;
@@ -335,12 +338,8 @@ css8(`.vc7 .vn{display:flex;align-items:center;gap:8px;white-space:nowrap;min-wi
 {const _dsb8=drawSkillbar;drawSkillbar=function(){_dsb8();const b=document.getElementById('skillbar');if(!b)return;b.querySelectorAll('div').forEach(e=>{if(e.children.length===0||[...e.children].every(c=>c.tagName==='BR'||c.tagName==='B'||c.tagName==='SPAN')){if(/기본 공격/.test(e.textContent)&&!e.querySelector('div')){e.style.width='auto';e.style.whiteSpace='nowrap';e.querySelectorAll('br').forEach(x=>x.replaceWith(' '))}}})}}
 
 // ---------- 11. 도감 카드도 같은 모양 ----------
-dexCardH=function(sp,r,t,owner){return `<div class="dcard big fcard c7 c8" onclick="dexCard('${sp.id}',${owner?'true':'false'})" style="--sc:${SC[sp.t]};--ac:${AC[sp.a]}"><div class="c8bg"></div>
- <div class="c8top"><span class="c8at">${ai(sp.a,30)}</span><span class="c8st">${starRow(sp.t,15)}<b>${STL[sp.t]||''}</b></span></div><div class="c8art"><img src="${imgT(sp.id)}" decoding="async" loading="lazy"></div>
- <div class="c8nm"><span class="c8l"></span><b>${esc(sp.n)}</b><span class="c8r">Lv.<b>${r.lv||1}</b></span></div><div class="c8bt"><span>자질${gLetter(r.comp||r.g||'F',30)}</span><span>성장${grw(r.g||'F',26)}</span><span class="pw">⚔<b>${fmt(r.pw||0)}</b></span></div></div>`};
-dexCardU=function(sp,owner){return `<div class="dcard big fcard c7 c8 un" data-un="1" onclick="dexCard('${sp.id}',${owner?'true':'false'})" style="--sc:#5c6385;--ac:#5c6385"><div class="c8bg"></div>
- <div class="c8top"><span class="c8at">${ai(sp.a,30)}</span><span class="c8st">${starRow(sp.t,15)}<b>${STL[sp.t]||''}</b></span></div><div class="c8art"><img src="${imgT(sp.id)}" decoding="async" loading="lazy"></div>
- <div class="c8nm"><span class="c8l"></span><b>${esc(sp.n)}</b><span class="c8r"></span></div><div class="c8bt"><span style="margin:auto">미등록</span></div></div>`};
+dexCardH=function(sp,r,t,owner){return collectionCard(sp,r,`dexCard('${sp.id}',${!!owner})`)}
+dexCardU=function(sp,owner){return collectionCard(sp,null,`dexCard('${sp.id}',${!!owner})`)}
 css8(`.c8.un .c8art img{filter:grayscale(1) brightness(.55) contrast(1.1) !important;opacity:.9}.c8.un .c8nm b{color:#aab3d6}`);
 css8(`.c8 .mleft7{top:auto !important;bottom:-30px !important;z-index:6}#game .scene .grid5:has(.mleft7){row-gap:46px !important}`);
 post7('mixpick',()=>{document.querySelectorAll('#game .c8').forEach(c=>{const left=[...c.children].find(x=>/남은 횟수|다 썼어요|횟수/.test(x.textContent)&&x.style&&x.style.position==='absolute');if(left){const m=left.textContent.match(/(\d+)\s*\/\s*(\d+)/);left.className='mleft7';left.removeAttribute('style');left.innerHTML=m?`<span>남은 횟수</span><b>${m[1]}<small>/${m[2]}</small></b>`:`<span>${left.textContent}</span>`}})});
@@ -472,3 +471,6 @@ css8(`#game .pick .pgr .glt{--s:22px !important}#game .pick .pgr small{font-size
 post7('prep',()=>{const b=[...document.querySelectorAll('#game .scene button')].find(x=>/일괄 해제/.test(x.textContent));if(b){b.style.fontSize='17px';b.style.padding='3px 12px';b.style.lineHeight='1.2'}});
 css8(`#game .pc2 .pgr{height:32px !important;bottom:8px !important;gap:6px !important}#game .pc2 .pgr>div{height:32px !important;display:flex !important;flex-direction:row-reverse;align-items:center;gap:4px;padding:0 8px !important;border-radius:10px;box-sizing:border-box;overflow:visible}
 #game .pc2 .pgr .glt{--s:22px !important}#game .pc2 .pgr .glt i{font-size:10px !important;top:-4px !important;right:-8px !important}#game .pc2 .pnm{bottom:42px !important}`);
+
+post7('mix',()=>{if(MIXOK())document.querySelector('#game .scene')?.classList.add('mix-lab-scene')});
+post7('dex',()=>document.querySelector('#game .scene')?.classList.add('collection-dex'));

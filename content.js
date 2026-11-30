@@ -949,27 +949,25 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
  <div class="gztries">${Array.from({length:GZT},()=>'<i></i>').join('')}</div>
  <div class="gbtns"><button class="btn gold gzgo">💉 주입하기</button><button class="btn gray gzauto">자동 ▶▶</button></div></div>`;
  $('#game').appendChild(m);
- const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,auto=null;
+ const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,finished=false,auto=null;
  const pc=(e,l)=>Math.round(e.gz.p[l]*1000)/10;
  const label=()=>boxes.forEach((b,j)=>{const e=eggs[j];const z=b.querySelector('.gzp');if(lv[j]>=5){z.innerHTML='<b class="gzfull">가득 찼어요!</b>';return}z.innerHTML=t>=GZT?'':`다음 칸 성공 확률 <b>${pc(e,lv[j])}%</b>`});
  const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
  label();tries();
- const press=()=>{if(busy||t>=GZT||m._hold)return;busy=true;const i=t;t++;tries();
+ const press=()=>{if(finished||busy||t>=GZT||m._hold)return;busy=true;const i=t;t++;tries();
   boxes.forEach((b,j)=>{const st=eggs[j].gz.steps[i];if(!st)return;const g=b.querySelectorAll('.gg')[st.lv];const f=g.querySelector('.gf');const pop=b.querySelector('.gzpop');
    if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;pop.textContent='성공!';pop.className='gzpop ok';if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5){b.classList.add('gzburst');}}
    else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
-   b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(window.gzFx)gzFx(m,b,st.ok,lv[j],sm)});
+   b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});
   setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=GZT||allFull)finish()},multi?430:620)};
  const showBox=(j,quiet)=>{const b=boxes[j],e=eggs[j],sp=byId[e.sid];b.classList.remove('tense');b.classList.add('done');if(lv[j]>=5)b.classList.add('gold');b.querySelector('.gegg').innerHTML=eggSvg(sp,quiet?'':'pop',sm?.85:1.9);b.querySelector('.gzp').innerHTML='';b.querySelector('.gres').innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</b>${e.pers?'<span class="pq">성격 ?</span>':''}`;delete e.gz};
  const finish=()=>{if(auto)clearInterval(auto);m.querySelector('.gbtns').innerHTML='';m.querySelector('.gztries').style.visibility='hidden';
   boxes.forEach((b,j)=>{const sp=byId[eggs[j].sid];b.classList.remove('tense');b.classList.add('gzend');b.style.setProperty('--c',SC[sp.t])});
-  const floor=info&&info.row?info.stars[info.row.findIndex(x=>x>0)]:null;
-  const Q=[];eggs.forEach((e,j)=>{const pl=rvPlan(e,floor);if(pl)Q.push([j,pl])});
   const end=()=>{eggs.forEach(e=>{delete e.gz});save(true);const e=eggs[0];m.querySelector('.gbtns').innerHTML=sm?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
-  setTimeout(()=>{eggs.forEach((e,j)=>{const q=Q.find(q=>q[0]===j);if(!q){showBox(j);return}const b=boxes[j];b.classList.add('rvwait');b.style.setProperty('--wc',SC[STARS[q[1].start]]);
-    b.querySelector('.gres').innerHTML='<b class="rvhint">✨ 눌러서 확인!</b>';b.onclick=()=>{if(!b.classList.contains('rvwait'))return;b.classList.remove('rvwait');b.onclick=null;rvOne(m,eggs[j],q[1],()=>showBox(j),()=>showBox(j,true))}});
-   setTimeout(end,300)},650)};
+  finished=true;
+  eggs.forEach((e,j)=>showBox(j,true));
+  end()};
  if(eggs.some(e=>!e.gz)){eggs.forEach(e=>{if(!e.gz)e.gz={p:[1,1,1,1,1],k:0,steps:[null,null,null,null,null]}})}
  m.querySelector('.gzgo').onclick=press;m.querySelector('.gzauto').onclick=()=>{if(auto)return;press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},700)};
  if(multi){m.querySelector('.gbtns').innerHTML='<div style="color:#ffe28a;font-weight:900;font-size:17px">자동 주입 중… ▶▶</div>';setTimeout(()=>{press();auto=setInterval(()=>{if(t>=GZT){clearInterval(auto);return}press()},500)},500)}};
@@ -1369,7 +1367,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611301823';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611301848';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2430,7 +2428,7 @@ let DEGG=false;
 window.persPop=function(uid){const d=byUid(uid);if(!d||!d.pers)return;const sp=byId[d.sid],pb=persBonus(d.pers),P=PERS.find(q=>q[0]===d.pers);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2),bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);
  const rows=ST.map((s,i)=>{if(!pb[s])return '';const add=sp.g[i]*pb[s]/100;return `<tr><td style="color:${STC[s]}">${s}</td><td>${sG(i).toFixed(2)}</td><td>${bG(i).toFixed(2)}</td><td style="color:${STC[s]}">+${add.toFixed(2)} <small>(+${pb[s]}%)</small></td><td><b>${(bG(i)+add).toFixed(2)}</b></td></tr>`}).join('');
  const m=document.createElement('div');m.className='modal';m.onclick=()=>m.remove();
- m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
+ m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><button class="btn aura-entry" onclick="event.stopPropagation();openAuraGuide()">오라 23종</button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
  <table class="pt4"><tr><th></th><th>S급 성장치</th><th>내 기본 성장치<small>자질로 정해진 값</small></th><th>성격 보너스</th><th>최종 성장치</th></tr>${rows}</table></div>`;$('#game').appendChild(m)};
 function statPanel(d){const I=gInfo(d),sp=I.sp,pb=persBonus(d.pers);const big=v=>Math.round(v);const df=(v,s)=>{const x=Math.round(v-s);return `<i class="${x>=0?'up':'dn'}">(${x>=0?'+':''}${x})</i>`};
  const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mark=(100-60)/(130-60)*100;return `<span class="sb4"><i style="width:${w}%;background:${c}${p>100?`;box-shadow:0 0 10px ${c}`:''}"></i><em style="left:${mark}%"></em></span>`};
