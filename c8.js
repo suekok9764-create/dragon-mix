@@ -462,3 +462,13 @@ css8(`.ls8{display:flex;align-items:center;gap:6px;font-size:14px;white-space:no
 css8(`.vc7{cursor:pointer}.vc7:active{transform:scale(.98)}.vc7 .vn{overflow:hidden !important}.vc7 .vn b{white-space:nowrap;overflow:visible;text-overflow:clip !important}
 .vs8{display:inline-flex;align-items:center;padding:1px 10px;border-radius:10px;background:#0009;box-shadow:inset 0 0 0 2px var(--sc);color:var(--sc);font-weight:900;font-size:15px;white-space:nowrap;-webkit-text-stroke:.4px #000;paint-order:stroke fill}
 #dp8{z-index:200}`);
+// 별 칩: 별 4개 이상은 ★숫자로 줄여서 틀 밖으로 안 넘치게
+(function(){const fix=root=>{(root.querySelectorAll?root:document).querySelectorAll('.sc>span:first-child').forEach(s=>{const t=s.textContent.trim();if(/^★{4,}$/.test(t)){s.textContent='★'+t.length;s.style.letterSpacing='0'}})};
+ const ob=new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)fix(n)})});const st=()=>{const g=document.getElementById('game');if(g){ob.observe(g,{childList:true,subtree:true});fix(g)}else setTimeout(st,200)};st()})();
+css8(`#game .pslot .pgr .glt{--s:22px !important}#game .pslot .pgr small{font-size:12px !important}#game .pslot .pgr{align-items:center}
+#game .pk .glt,#game .pcard .glt{--s:22px !important}`);
+css8(`#game .pick .pgr .glt{--s:22px !important}#game .pick .pgr small{font-size:12px !important}
+#game .pslot .rst9{top:-10px !important;bottom:auto !important;right:-8px !important;left:auto !important;transform:none !important;z-index:6}`);
+post7('prep',()=>{const b=[...document.querySelectorAll('#game .scene button')].find(x=>/일괄 해제/.test(x.textContent));if(b){b.style.fontSize='17px';b.style.padding='3px 12px';b.style.lineHeight='1.2'}});
+css8(`#game .pc2 .pgr{height:32px !important;bottom:8px !important;gap:6px !important}#game .pc2 .pgr>div{height:32px !important;display:flex !important;flex-direction:row-reverse;align-items:center;gap:4px;padding:0 8px !important;border-radius:10px;box-sizing:border-box;overflow:visible}
+#game .pc2 .pgr .glt{--s:22px !important}#game .pc2 .pgr .glt i{font-size:10px !important;top:-4px !important;right:-8px !important}#game .pc2 .pnm{bottom:42px !important}`);
