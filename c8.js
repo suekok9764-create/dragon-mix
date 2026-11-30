@@ -215,6 +215,19 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
   if(bonus && d.pers==='초연한')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
   identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
  }
+ const panel=sc.querySelector('.hd4')?.closest('.glass');
+ if(panel){
+   panel.classList.add('detail-stats-panel');
+   const header=panel.querySelector('.hd4');
+   const info=gInfo(d);
+   header.innerHTML=`<span><small>체력 성장</small>${gLetter(info.hpNow,36)}</span>
+     <span><small>나머지 5종 성장</small>${gLetter(info.fiveNow,36)}</span>
+     <span><small>전투력</small><b class="pw">${fmt(power(stats(d)))}</b></span>`;
+   const tabs=panel.querySelector('.tab')?.parentElement;
+   if(tabs)tabs.classList.add('detail-tabs');
+   const tableHead=panel.querySelector('.sh4');
+   if(tableHead)tableHead.innerHTML='<span>항목</span><span>능력치 <small>(S급 대비)</small></span><span class="w2">성장률 <small>(B급 100%)</small></span><span>성격 보너스</span><span>현재 등급</span>';
+ }
  const dp=sc.querySelector('.dpers4');if(dp&&d.pers&&!dp.classList.contains('p8')){dp.classList.add('p8');dp.innerHTML=`<small>성격</small>${pchip8(d.pers,20)}<em>›</em>`}
  // 능력치 칸: 스크롤 없이
  sc.querySelectorAll('.sf4').forEach(e=>e.remove());

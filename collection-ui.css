@@ -104,3 +104,33 @@
 #game .hc7 .him{max-height:116px}
 #game .collection-panel footer{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}
 #game .hr7>.hbtn{width:100%}
+
+#game .detail-rank{position:absolute;top:14px;left:16px;z-index:4;display:flex;align-items:center;padding:6px 10px;background:#10182dd9;border-radius:12px}
+#game #dcardbig .gb4{flex-direction:row-reverse;gap:7px;border-radius:12px;padding:5px 10px;box-shadow:none;background:#10182dd9}
+#game #dcardbig .gb4 b{font-size:24px;color:#a6eedc}
+#game #dcardbig .detail-grades{padding:5px 8px;gap:34px;background:#17243b;border-radius:9px;border:0}
+#game #dcardbig .detail-grades .glt{--s:40px!important}
+#game .detail-stats-panel{background:linear-gradient(150deg,#1b2946,#111a31 74%);border:1px solid #526580;border-radius:19px}
+#game .detail-stats-panel .hd4{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:0;padding:4px 0}
+#game .detail-stats-panel .hd4>span{display:flex;justify-content:center;align-items:center;gap:10px;min-width:0}
+#game .detail-stats-panel .hd4>span+span{border-left:1px solid #7389a343}
+#game .detail-tabs{gap:5px!important;margin:7px 0!important;align-items:center}
+#game .detail-tabs .tab,#game .detail-tabs .vsw7{height:42px;min-height:0;border-radius:9px;padding:3px 12px!important;font-size:18px!important;box-shadow:inset 0 0 0 1px #627798;background:#25354f;color:#dfebff}
+#game .detail-tabs .on{background:#ffdb70;color:#332315;box-shadow:none}
+#game .detail-tabs .vsw7{margin-left:auto;color:#a8ecdb}
+#game .detail-stats-panel .sh4,#game .detail-stats-panel .sr4{grid-template-columns:52px 126px minmax(70px,1fr) 66px 98px 78px!important;gap:5px;padding-inline:8px;font-variant-numeric:tabular-nums}
+#game .detail-stats-panel .sh4{font-size:15px;color:#c5d5eb}
+#game .detail-stats-panel .sr4{background:#1c2a43;margin:0!important}
+#game .detail-stats-panel .sr4:nth-child(odd){background:#223149}
+#game .detail-stats-panel .sr4 .v,#game .detail-stats-panel .sr4 .p{text-align:right}
+#game .detail-stats-panel .sr4.tot{background:#292940;margin-top:3px!important}
+#game .detail-stats-panel .sr4.tot .v{grid-column:2/4;text-align:left}
+#game .detail-stats-panel .sr4.tot .sb4{display:none}
+#game .detail-stats-panel .bb4{gap:8px}
+#game .detail-stats-panel .bb4 .btn{flex:1 1 0;min-width:0;padding:6px 12px!important;font-size:19px!important}
+#game #dstrip .dst{left:5px;top:5px;padding:1px 3px;line-height:9px;background:#111a30df;border-radius:5px}
+#game #dstrip .dsl{font-size:13px}
+#game #dcardbig>div{display:grid;grid-template-rows:minmax(0,1fr) auto;padding-top:38px;box-sizing:border-box}
+#game #dcardbig .dimg4{position:relative!important;inset:auto!important;grid-row:1;height:100%!important;min-height:0}
+#game #dcardbig .detail-identity{position:relative!important;inset:auto!important;grid-row:2}
+#game #dcardbig .lk7{top:8px!important;bottom:auto!important;right:12px!important;pointer-events:auto}
