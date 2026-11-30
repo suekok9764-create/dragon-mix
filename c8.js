@@ -54,7 +54,8 @@ window.sell8=function(k){const n=IT(k);if(!n)return;buyPop8({sell:1,name:k,icon:
 // 뽑기 상자는 처음부터 열어요
 {const src=gachaPull.toString().replace(/if\(S\.lab\.lv<10\)\{[^}]*\}/,'');gachaPull=eval('('+src+')')}
 {const _mk8=SCENES.market.html;SCENES.market.html=function(tab){if(tab)MKTAB=tab;
- if(MKTAB==='gacha'||MKTAB==='bank'){const lv=S.lab.lv;S.lab.lv=Math.max(lv,10);let h;try{h=_mk8(tab)}finally{S.lab.lv=lv}return h.replace('🪙 코인',AI('coin',30)+' 코인').replace(/>사기</g,'>구매<')}
+ if(MKTAB==='gacha'||MKTAB==='bank'){const lv=S.lab.lv;S.lab.lv=Math.max(lv,10);let h;try{h=_mk8(tab)}finally{S.lab.lv=lv}h=h.replace('상자 수동 초기화 (1시간 1번)','상자 초기화 · 1시간 1번').replace(/<div style="font-size:14px;color:#cfd6ff;margin-top:8px">전설 남은 것: ([^<]*)<\/div>/,(a,t)=>`<div class="gl8"><span class="h">전설 남은 것</span>${t==='없음'?'<i>없음</i>':t.split(' · ').map(x=>`<i>${x}</i>`).join('')}</div>`).replace('<div style="font-size:14px;color:#aab3d6;margin-top:6px">보유 코인','<div class="gn8">보유 코인');
+ return h.replace('🪙 코인',AI('coin',30)+' 코인').replace(/>사기</g,'>구매<')}
  let h=_mk8(tab);h=h.replace('🪙 코인',AI('coin',30)+' 코인');
  const i0=h.indexOf('<div class="glass scroll" style="position:absolute;left:24px;right:24px;top:140px;bottom:18px;padding:16px 18px">');if(i0<0)return h;
  let body='';
@@ -300,9 +301,9 @@ css8(`#skillbar button.q8{outline:3px solid #fff;animation:q8p .8s infinite alte
 #skillbar .cdo{flex-direction:row;align-items:baseline;justify-content:center;color:#fff;font-weight:900}`);
 // 전투 이름표: 속성 · 별 · 이름 · 레벨만 깔끔하게
 {const _uh8=unitHtml;unitHtml=function(u,p){let h=_uh8(u,p);const sp=u.sp,tc=u.side==='a'?'#4DA3FF':'#FF5A5A';
- return h.replace(/<div style="display:flex;align-items:center;gap:5px;margin-top:2px;background:#0b1230e8;[\s\S]*?<span class="stt"><\/span><\/div>/,`<div class="np8" style="--tc:${tc};--sc:${SC[sp.t]}">${ai(sp.a,22)}<span class="ns8">${starRow(sp.t,13)}</span><b>${esc(sp.n)}</b><em>Lv.${u.lv}</em><span class="stt"></span></div>`)}}
+ return h.replace(/<div style="display:flex;align-items:center;gap:5px;margin-top:2px;background:#0b1230e8;[\s\S]*?<span class="stt"><\/span><\/div>/,`<div class="np8" style="--tc:${tc};--sc:${SC[sp.t]}">${ai(sp.a,22)}<span class="ns8" style="color:${SC[sp.t]}">${SN[sp.t]}</span><b>${esc(sp.n)}</b><em>Lv.${u.lv}</em><span class="stt"></span></div>`)}}
 css8(`.np8{display:flex;align-items:center;gap:6px;margin-top:2px;padding:2px 10px 2px 4px;border-radius:12px;background:#0b1230e6;box-shadow:0 0 0 2px var(--tc);white-space:nowrap}
-.np8 .ns8{display:flex;gap:0}.np8 b{font-size:16px;color:#fff !important;opacity:1}.np8 em{font-style:normal;font-size:14px;color:#ffe28a;font-weight:900}`);
+.np8 .ns8{font-size:14px;font-weight:900;-webkit-text-stroke:.5px #000;paint-order:stroke fill}.np8 b{font-size:16px;color:#fff !important;opacity:1}.np8 em{font-style:normal;font-size:14px;color:#ffe28a;font-weight:900}`);
 
 // ---------- 10. 승리 창 ----------
 {const _vc8=vcard7;vcard7=function(x){let h=_vc8(x);const d=x.d,sp=byId[d.sid];
@@ -328,7 +329,7 @@ css8(`.vc7 .vn{display:flex;align-items:center;gap:8px;white-space:nowrap;min-wi
 .vcards[style*='--n:5'] .vc7 .vn b{font-size:18px}.vcards[style*='--n:5'] .vc7 .ps8{font-size:13px !important}.vc7 .vn{overflow:visible !important}.vc7 .vi{min-width:0}
 .vbr8{background:linear-gradient(#4dabf7,#1c6ed6) !important;color:#fff}.vbm8{background:linear-gradient(#20c997,#0c8f6b) !important;color:#fff}
 .v7.lose .vbt8{justify-self:center}`);
-{const _dsb8=drawSkillbar;drawSkillbar=function(){_dsb8();const b=document.getElementById('skillbar');if(!b)return;b.querySelectorAll('div').forEach(e=>{if(e.children.length<=1&&/기본 공격만/.test(e.textContent.replace(/\s/g,''))&&e.style.width==='70px'){e.style.width='auto';e.style.whiteSpace='nowrap';e.innerHTML=e.innerHTML.replace('<br>',' · ')}})}}
+{const _dsb8=drawSkillbar;drawSkillbar=function(){_dsb8();const b=document.getElementById('skillbar');if(!b)return;b.querySelectorAll('div').forEach(e=>{if(e.children.length===0||[...e.children].every(c=>c.tagName==='BR'||c.tagName==='B'||c.tagName==='SPAN')){if(/기본 공격/.test(e.textContent)&&!e.querySelector('div')){e.style.width='auto';e.style.whiteSpace='nowrap';e.querySelectorAll('br').forEach(x=>x.replaceWith(' '))}}})}}
 
 // ---------- 11. 도감 카드도 같은 모양 ----------
 dexCardH=function(sp,r,t,owner){return `<div class="dcard big fcard c7 c8" onclick="dexCard('${sp.id}',${owner?'true':'false'})" style="--sc:${SC[sp.t]};--ac:${AC[sp.a]}"><div class="c8bg"></div>
@@ -344,7 +345,14 @@ post7('mixpick',()=>{document.querySelectorAll('#game .c8').forEach(c=>{const le
 // ---------- 12. 앱으로 설치 (컴퓨터 · 안드로이드) ----------
 let INST8=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST8=e});
 window.install8=function(){if(INST8){INST8.prompt();INST8.userChoice.finally(()=>{INST8=null})}else{const ios=/iPhone|iPad/.test(navigator.userAgent);lockMsg(ios?'사파리 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 설치돼요':'브라우저 주소창 오른쪽의 설치 버튼(⊕)을 누르면 "믹스연구소" 앱으로 설치돼요')}};
-window.addEventListener('load',()=>{const _o8=window.openSettings;if(!_o8)return;window.openSettings=function(){_o8.apply(this,arguments);const g=document.querySelector('.modal:last-child .glass');if(g&&!g.querySelector('.inst8'))g.insertAdjacentHTML('beforeend',`<button class="btn green inst8" style="width:100%;margin-top:8px;white-space:nowrap" onclick="install8()">믹스연구소 앱으로 설치하기</button>`)}});
+window.addEventListener('load',()=>{const _o8=window.openSettings;if(!_o8)return;window.openSettings=function(){_o8.apply(this,arguments);const g=[...document.querySelectorAll('.modal .glass')].pop();if(!g||g.dataset.s8)return;g.dataset.s8=1;g.classList.add('set8');
+ const kids=[...g.children];const gh=kids.find(k=>/깃허브로 옮기기/.test(k.textContent)&&k.tagName==='DIV');if(gh&&/github\.io/.test(location.hostname))gh.remove();else if(gh)gh.classList.add('gh8');
+ const hd=kids.find(k=>k.tagName==='DIV'&&k.querySelector(':scope>b')&&k.querySelector(':scope>b').textContent.trim()==='설정'&&k.querySelector('button'));if(hd){const x=hd.querySelector('button');const fn=x.getAttribute('onclick')||'closeModal()';hd.remove();g.insertAdjacentHTML('afterbegin',`<button class="x7" onclick="${fn}">✕</button><div class="t7">설정</div>`)}
+ const body=document.createElement('div');body.className='set8g';[...g.children].filter(k=>!k.classList.contains('x7')&&!k.classList.contains('t7')&&!k.classList.contains('gh8')).forEach(k=>body.appendChild(k));g.appendChild(body);
+ body.insertAdjacentHTML('beforeend',`<button class="btn green inst8" onclick="install8()">믹스연구소 앱으로 설치하기</button>`)}});
+css8(`.set8{width:820px !important;max-width:none !important;padding:48px 26px 22px !important;position:relative}.set8 .gh8{margin-bottom:10px}
+.set8g{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.set8g>.btn{height:56px;font-size:18px;white-space:nowrap;margin:0 !important;width:100%}
+.set8g>div{grid-column:1/3;margin:0 !important}.set8g>div *{white-space:nowrap}.set8g>div .btn{height:48px}`);
 
 // ---------- 13. 믹스 고침: 첫 부모 별이 더 높을 때(예 4성×3성) 주입 게이지가 멈추던 문제 ----------
 window.gzRoll=function(info){if(!info||!info.row)return null;const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});if(!nz.length)return null;const n=nz.length-1;
@@ -408,3 +416,40 @@ css8(`#game .glt{width:auto !important;height:var(--s) !important;min-width:calc
 post7('list',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;if(LCOMP)sc.querySelectorAll('.grid5').forEach(g=>g.style.visibility='hidden');
  if(!sc.querySelector('.ls7b')){const b=[...sc.querySelectorAll('button')].find(x=>/카드 보기/.test(x.textContent));if(b){const on=LSEL7.t.size||LSEL7.a.size;b.insertAdjacentHTML('beforebegin',`<button class="btn ls7b ${on?'gold':''}" style="${b.getAttribute('style')||''}" onclick="lsPick7()">골라 보기${on?` (${LSEL7.t.size+LSEL7.a.size})`:''}</button>`)}}
  if(LCOMP&&(LSEL7.t.size||LSEL7.a.size))sc.querySelectorAll('.lr8').forEach(r=>{const m=(r.getAttribute('onclick')||'').match(/'([^']+)'/);const d=m&&byUid(m[1]);if(!d)return;const sp=byId[d.sid];if((LSEL7.t.size&&!LSEL7.t.has(sp.t))||(LSEL7.a.size&&!LSEL7.a.has(sp.a)))r.style.display='none'})});
+
+// ---------- 16. 믹스 결과: 여러 개면 카드 한 장씩(그림자는 카드 안에서만) ----------
+{const _mg8=mixGauge;mixGauge=function(eggs,info,multi){const r=_mg8.apply(this,arguments);const m=[...document.querySelectorAll('#game .modal.gzm')].pop();if(!m)return r;const w=m.querySelector('.gwrap');
+ if(!w||!w.classList.contains('multi'))return r;const bt=m.querySelector('.gbtns');
+ const fin=()=>{if(w.dataset.r8||!/부화소에 모두 넣기/.test(bt.textContent))return;w.dataset.r8=1;w.classList.add('res8');
+  const t=w.querySelector('.gztitle');if(t)t.textContent=`${eggs.length}번 믹스 결과`;const sb=w.querySelector('.gzsub');if(sb)sb.textContent=`알 ${eggs.length}개가 생겼어요 · 드래곤은 부화할 때 공개돼요`;
+  const tr=w.querySelector('.gztries');if(tr)tr.remove();
+  const row=w.querySelector('.grow');const bx=[...row.querySelectorAll('.gbox')].map((b,j)=>({b,e:eggs[j]}));bx.sort((a,b)=>STARS.indexOf(byId[b.e.sid].t)-STARS.indexOf(byId[a.e.sid].t)).forEach(o=>{row.appendChild(o.b);const sp=byId[o.e.sid];o.b.style.setProperty('--c',SC[sp.t]);
+   const rs=o.b.querySelector('.gres');if(rs)rs.innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${SN[sp.t]} ${SL(sp.t)}</b><span class="gat7">${ai(sp.a,24)}${sp.a}</span>${o.e.pers?'<span class="pq">성격 ?</span>':''}`});
+  bt.querySelectorAll('button').forEach(b=>{if(/닫기/.test(b.textContent))b.remove()});
+  if(!w.querySelector('.x7'))w.insertAdjacentHTML('afterbegin',`<button class="x7" onclick="closeModal();go('mix')">✕</button>`)};
+ new MutationObserver(fin).observe(bt,{childList:true,subtree:true});return r}}
+css8(`.gwrap.multi .grow{display:flex;justify-content:center;gap:16px;flex-wrap:nowrap}
+.gwrap.multi .gbox{position:relative;overflow:hidden;border-radius:18px;isolation:isolate}
+.gwrap.multi .gbox .gsil7{height:118% !important;bottom:-8% !important;opacity:.45}
+.gwrap.multi .gres{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap}.gwrap.multi .gres>*{white-space:nowrap;margin:0 !important}
+.gwrap.res8{position:relative;padding-top:48px !important}.gwrap.res8 .ggs,.gwrap.res8 .gzp{display:none !important}
+.gwrap.res8 .gbox{width:200px;padding:14px 10px 14px !important;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#141b44),#0b1030) !important;box-shadow:inset 0 0 0 3px var(--c),0 4px 12px #000a !important}
+.gwrap.res8 .gegg{height:170px;display:flex;align-items:flex-end;justify-content:center}
+.gwrap.res8 .gzres{font-size:19px;padding:3px 14px;border-radius:12px;background:#0009;box-shadow:inset 0 0 0 2px var(--c)}
+.gwrap.res8 .gat7{font-size:17px}.gwrap.res8 .pq{font-size:14px;color:#cfd6ff}
+.gwrap.res8 .gztitle,.gwrap.res8 .gzsub{white-space:nowrap}.gwrap.res8 .gbtns{justify-content:center;margin-top:14px}
+.gztitle,.gzsub{white-space:nowrap}.gwrap .gres{white-space:nowrap}`);
+css8(`.mm7{width:860px !important}.mm7 .mg7 button b,.mm7 .mg7 button small{white-space:nowrap}
+#game button{white-space:nowrap}#game .lsg button,#game .hfc{white-space:normal}
+.gzpop{white-space:nowrap}`);
+css8(`.shx7{display:flex !important;flex-direction:column;gap:6px}.shx7>div{display:flex !important;flex-direction:row !important;align-items:center;gap:14px;padding:8px 16px !important}.shx7 b,.shx7 span{white-space:nowrap}.shx7 b{min-width:150px;text-align:left}`);
+css8(`.gl8{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.gl8 .h{font-size:15px;color:#ffe28a;margin-right:4px;white-space:nowrap}.gl8 i{font-style:normal;font-size:15px;white-space:nowrap;padding:3px 10px;border-radius:10px;background:#0a1236;box-shadow:inset 0 0 0 1.5px #ffb02088}
+.gn8{font-size:15px;color:#aab3d6;margin-top:8px;white-space:nowrap}.gleft b{font-size:17px}.gleft span{font-size:24px}`);
+css8(`.dsi .dst{letter-spacing:-2px;font-size:11px !important;max-width:100%;overflow:visible;white-space:nowrap}`);
+css8(`#game .mhunt{right:12px !important;width:260px !important}#game .mnet{right:12px !important;width:260px !important;height:auto !important;min-height:84px}#game .mbar{right:290px !important}
+#game .mnet *{white-space:nowrap}#game .mnet{font-size:15px}`);
+css8(`#game .mchat{width:206px !important}#game .mchat *{white-space:nowrap}`);
+css8(`#game .ldl9{max-width:1500px !important;white-space:nowrap}#game .ldl9 .ld{font-size:15px !important;white-space:nowrap;overflow:visible !important;text-overflow:clip !important;max-width:none !important}#game .ldl9 .ln{font-size:18px !important}#game .ldl9 .lk{font-size:16px !important}`);
+// 전투 진형: 이름표와 체력바가 서로 안 겹치게 간격 넓히기
+[[290,170],[100,300],[480,300],[290,435]].forEach((p,i)=>{APOS[i][0]=p[0];APOS[i][1]=p[1]});[[990,170],[1170,300],[810,300],[990,435]].forEach((p,i)=>{EPOS[i][0]=p[0];EPOS[i][1]=p[1]});
+css8(`.gleft{padding:12px 0 !important}.gleft b{font-size:19px !important}.gleft span{font-size:28px !important}`);

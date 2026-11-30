@@ -38,7 +38,7 @@ function attr7(aa,ab){const LD=x=>x==='빛'||x==='어둠';const at={};
  return at}
 {const _mi7=mixInfo;mixInfo=function(){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(!A||!Bd)return _mi7.apply(this,arguments);const ta=byId[A.sid].t,tb=byId[Bd.sid].t;
  if(A.uid!==Bd.uid){const n1=+ta[0],n2=+tb[0];if((n1===1&&n2>=4&&n2<=4)||(n2===1&&n1>=4&&n1<=4))return {err:'1성은 3성까지만 섞을 수 있어요'};
-  if((ta in S56)&&(tb in S56)&&(A.lv||1)<20)return {err:`5~6성 믹스는 첫 부모가 Lv.20 이상이어야 해요<br>${esc(byId[A.sid].n)} 지금 Lv.${A.lv||1}`}}
+  if(false&&(ta in S56)&&(tb in S56)&&(A.lv||1)<20)return {err:`5~6성 믹스는 첫 부모가 Lv.20 이상이어야 해요<br>${esc(byId[A.sid].n)} 지금 Lv.${A.lv||1}`}}
  const info=_mi7.apply(this,arguments);if(!info||info.err)return info;
  if(!info.hi){const k=code7(A)+'x'+code7(Bd);const row=MIX7[k];if(row){info.row=row.slice();info.key=k}}
  info.attr=attr7(byId[A.sid].a,byId[Bd.sid].a);return info}}
@@ -277,9 +277,9 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
 // 더보기: 정사각 버튼 · 첫 부모/견학 없앰 · 대표 등록(도감과 같이 커짐) · 놓아주기
 window.moreMenu=function(uid){const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const reg=S.dex[d.sid]&&S.dex[d.sid].uid===uid;const m=document.createElement('div');m.className='modal';m.id='mm7';
  m.innerHTML=`<div class="glass pop mm7"><button class="x7" onclick="closeModal7('mm7')">✕</button><div class="t7">더보기</div><div class="mg7">
- <button onclick="closeModal7('mm7');registerDex('${uid}')"><img src="img/ui7/i_dface.webp"><b>${reg?'도감 대표 (등록됨)':'도감 대표로 등록'}</b><small>이 드래곤이 크면 도감도 같이 커요</small></button>
- <button onclick="closeModal7('mm7');setMain('${uid}')"><img src="img/ui7/i_crown.webp"><b>${S.main===uid?'대표 파트너 (지금)':'대표 파트너로'}</b><small>프로필에 보여요</small></button>
- <button onclick="closeModal7('mm7');toggleLock('${uid}')"><img src="img/ui7/i_${d.lock?'unlock':'lock'}.webp"><b>${d.lock?'잠금 풀기':'잠그기'}</b><small>잠그면 놓아주기·재료에서 빠져요</small></button>
+ <button onclick="closeModal7('mm7');registerDex('${uid}')"><img src="img/ui7/i_dface.webp"><b>${reg?'도감 대표 ✓':'도감 대표로'}</b><small>도감도 같이 커요</small></button>
+ <button onclick="closeModal7('mm7');setMain('${uid}')"><img src="img/ui7/i_crown.webp"><b>${S.main===uid?'대표 파트너 ✓':'대표 파트너로'}</b><small>프로필에 보여요</small></button>
+ <button onclick="closeModal7('mm7');toggleLock('${uid}')"><img src="img/ui7/i_${d.lock?'unlock':'lock'}.webp"><b>${d.lock?'잠금 풀기':'잠그기'}</b><small>놓아주기·재료에서 빠져요</small></button>
  <button class="red" onclick="closeModal7('mm7');release('${uid}')"><img src="${UIP.ess||'img/ui7/i_coin.webp'}"><b>놓아주기</b><small>골드와 정수를 받아요</small></button></div></div>`;$('#game').appendChild(m)};
 {const _rd7=registerDex;registerDex=function(uid){const r=_rd7.apply(this,arguments);const d=byUid(uid);if(d&&S.dex[d.sid])S.dex[d.sid].uid=uid;save();return r}}
 function dexSync7(){Object.entries(S.dex||{}).forEach(([sid,x])=>{const d=x&&x.uid&&byUid(x.uid);if(!d)return;x.lv=d.lv;x.g=d.g;x.comp=d.comp;x.pers=d.pers;x.r=d.r;try{x.pw=Math.round(power(stats(d)))}catch(e){}})}
@@ -500,7 +500,7 @@ post7('mix',()=>{const b=document.querySelector('#game .shg');if(b){b.removeAttr
 window.shellInfo7=function(){closeModal7('sh7');const ch=S.mixCh||0,sh=S.shell||0;const m=document.createElement('div');m.className='modal';m.id='sh7';
  m.innerHTML=`<div class="glass pop shw7"><button class="x7" onclick="closeModal7('sh7')">✕</button><div class="t7">알 껍질</div>
  <div class="shb7"><img src="img/ui6/shell.webp"><div><div class="shbar7"><i style="width:${Math.min(100,sh/SHELL_ONE*100)}%"></i><b>${sh} / ${SHELL_ONE}</b></div><div class="shch7">즉시 회복 ${ch} / ${SHELL_MAXCH}</div></div></div>
- <div class="shx7"><div><b>① 알을 팔면</b><span>부화소 → 알 판매 · 알마다 껍질이 쌓여요</span></div><div><b>② ${SHELL_ONE}개 모이면</b><span>즉시 회복 1번 (최대 ${SHELL_MAXCH}번 모아 둘 수 있어요)</span></div><div><b>③ 즉시 회복을 쓰면</b><span>첫 부모 횟수가 바로 다 차요 · 기다리지 않아도 돼요</span></div></div>
+ <div class="shx7"><div><b>① 알을 팔면</b><span>부화소에서 알을 팔면 알마다 껍질이 쌓여요</span></div><div><b>② ${SHELL_ONE}개 모이면</b><span>즉시 회복 1번 · 최대 ${SHELL_MAXCH}번까지 모아 둬요</span></div><div><b>③ 즉시 회복을 쓰면</b><span>첫 부모 횟수가 기다림 없이 바로 다 차요</span></div></div>
  <div class="shbt7"><button class="btn gold" ${ch?'':'disabled'} onclick="closeModal7('sh7');shUse()">즉시 회복 쓰기</button><button class="btn" onclick="closeModal7('sh7');go('hatch')">알 팔러 가기</button></div></div>`;$('#game').appendChild(m)};
 (function(){const st=document.createElement('style');st.textContent=`
 .gzm .gztitle{margin-top:22px}
