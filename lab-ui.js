@@ -131,7 +131,7 @@ post7('mix',()=>{
   const batch=sc.querySelector('button[onclick^="mixMany"]');
   const golden=sc.querySelector('#gn');
   if(golden && batch)golden.addEventListener('change',()=>{
-    const n=mixBatchLimit(mixInfo());batch.disabled=n<2;batch.textContent=(n>=2?n:5)+'회 연속';
+    const n=mixBatchLimit(mixInfo());batch.disabled=n<2;batch.textContent=n>=2?n+'회 연속':'연속 믹스';
     batch.onclick=()=>mixMany(n);
   });
   const panel=sc.querySelector(':scope>.glass');

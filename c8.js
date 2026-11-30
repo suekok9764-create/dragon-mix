@@ -457,5 +457,3 @@ post7('prep',()=>{
  });
 });
 
-// 3성 희귀+ 첫 부모 믹스 횟수 5번
-{const _mc8=mixCap;mixCap=function(d){if(d&&!d.once&&d.p3&&byId[d.sid]&&byId[d.sid].t==='3성 희귀')return 5;return _mc8(d)}}

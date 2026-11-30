@@ -67,8 +67,8 @@
 .aura-entry{position:absolute;top:10px;left:14px}
 #game .mix-lab-scene>div:first-child{background:linear-gradient(180deg,#0a112e22,#09132c44),url('img/mix-lab-stage.webp') center 69%/cover no-repeat!important}
 .mix-lab-scene .labgrid,.mix-lab-scene .labglow,.mix-lab-scene svg.magic,.mix-lab-scene svg:has(.beam),.gzm .gstand,.gzm .gsil7{display:none!important}
-#game .mix-lab-scene .eggdance,#game .mix-lab-scene .eggidle,#game .gzm .geimg,#game .gzm .gegg,#game .gzm .gbox{animation:none!important}
-#game .gzm .gegg{background:url('img/mix-lab-stage.webp') center 63%/cover no-repeat;border-radius:14px;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#game .mix-lab-scene .eggdance,#game .mix-lab-scene .eggidle{animation:none!important}
+#game .gzm .gegg{isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #game .gzm .gegg>div:not(.gzpop):not(.ghint){z-index:1}
 #game .gzm .gbtns .gray{order:3}
 #game .friend-row{display:grid;grid-template-columns:minmax(230px,1fr) minmax(470px,2fr) 220px;align-items:center;gap:14px;padding:10px 18px}
