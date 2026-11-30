@@ -409,13 +409,6 @@ post7('main',()=>{const sc=document.querySelector('#game .scene');if(sc&&!sc.que
 `;document.head.appendChild(st)})();
 
 // ---------- 13. 메인 화면: 드래곤 크게 · 속성 표시 · 겹치는 칸 정리 · 임무 말풍선 대신 깜빡임 ----------
-post7('main',()=>{const mm=document.querySelector('#mmap');if(!mm)return;const party=[S.main,...(S.party||[])].map(byUid).filter(Boolean);
- const kids=[...mm.querySelectorAll('button.pdr,.mtop,.mtag')];const groups=[];kids.forEach(e=>{const x=parseFloat(e.style.left);let g=groups.find(g=>g.x===x&&g.items.length<3);if(!g){g={x,items:[]};groups.push(g)}g.items.push(e)});
- const lead=groups.find(g=>g.items.some(e=>e.classList.contains('pdr')&&parseFloat(e.style.top)<450));const front=groups.filter(g=>g!==lead);const cx=lead?lead.x:697,step=205;
- front.forEach((g,i)=>{const x=cx+(i-(front.length-1)/2)*step;g.items.forEach(e=>{e.style.left=x+'px';if(e.classList.contains('pdr')&&!e.dataset.s7){e.dataset.s7=1;e.style.transform+=' scale(1.12)';e.style.transformOrigin='50% 100%'}})});
- if(lead){lead.items.forEach(e=>{if(e.classList.contains('pdr')&&!e.dataset.s7){e.dataset.s7=1;e.style.transform+=' scale(1.15)';e.style.transformOrigin='50% 100%'}if(e.classList.contains('mtag')){e.style.top='150px';e.classList.add('ltag7')}if(e.classList.contains('mtop')){e.style.top='190px';e.style.zIndex='3'}})}
- mm.querySelectorAll('.mtag').forEach(t=>{if(t.dataset.s7)return;t.dataset.s7=1;const nm=[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const d=party.find(x=>byId[x.sid].n===nm);if(d){t.insertAdjacentHTML('afterbegin',ai(byId[d.sid].a,24));t.classList.add('mtag7')}});
- const pe=mm.querySelector('.pedit');if(pe){pe.className='pedit btn gold pe7';}});
 {const _ql7=window.qLead;if(_ql7)window.qLead=function(){const r=_ql7.apply(this,arguments);if(SCENE==='main'){document.querySelectorAll('.qlead').forEach(x=>x.remove());const g=document.querySelector('.mguide');if(g)g.classList.toggle('qpulse7',!!S.qready)}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
 .mbar{left:304px !important;right:372px !important;width:auto !important;justify-content:center}
@@ -519,12 +512,6 @@ window.tripPick7=function(){if(!TRIPOK7()){lockMsg('견학은 이지 1장 5스�
 
 // ---------- 18. 프로필: 최강 편성 2×2 크게 + 전투력 · 연구소장 아이콘을 내 드래곤으로 · 대표 파트너 능력치 ----------
 function avatarSrc7(){return S.avatar&&byId[S.avatar]?faceImg(S.avatar):null}
-{const _op7=window.openProfile;window.openProfile=function(){const r=_op7.apply(this,arguments);const m=[...document.querySelectorAll('#game .modal')].pop();if(!m)return r;const g=m.querySelector('.glass');if(!g)return r;
- const av=g.querySelector('img[style*="border-radius:18px"]');if(av){if(avatarSrc7())av.src=avatarSrc7();av.style.objectFit='cover';av.style.cursor='pointer';av.title='눌러서 바꾸기';av.onclick=e=>{e.stopPropagation();avPick7()};av.insertAdjacentHTML('afterend','')}
- const hd=[...g.querySelectorAll('div')].find(d=>d.children.length===0&&d.textContent.trim()==='최강 편성'&&d.style.fontWeight==='900');const row=hd&&hd.nextElementSibling;
- if(row){const best=[...S.dragons].sort((a,b)=>power(stats(b))-power(stats(a))).slice(0,4);row.className='best7';row.removeAttribute('style');row.innerHTML=best.map(d=>{const sp=byId[d.sid];return `<div class="b7" style="--t:${SC[sp.t]}"><img src="${faceImg(sp.id)}"><span>${ai(sp.a,18)}${esc(sp.n)}</span><b>⚔ ${fmt(power(stats(d)))}</b></div>`}).join('')}
- const d=S.main&&byUid(S.main);const right=g.children[1];if(d&&right&&!right.querySelector('.pst7')){const st=stats(d).map(Math.round);const I=gInfo(d);right.insertAdjacentHTML('beforeend',`<div class="pst7">${ST.map((s,i)=>`<div><small style="color:${STC[s]}">${SC7[i]}</small><b>${fmt(st[i])}</b>${gr(I.now[i],22)}</div>`).join('')}</div>`)}
- g.classList.add('pf7');return r}}
 window.avPick7=function(){closeModal7('av7');const L=[...new Map(S.dragons.map(d=>[d.sid,d])).values()];const m=document.createElement('div');m.className='modal';m.id='av7';
  m.innerHTML=`<div class="glass pop dxp7"><button class="x7" onclick="closeModal7('av7')">✕</button><div class="t7">연구소장 아이콘 고르기</div><div class="dpg7">${L.map(d=>`<button class="${S.avatar===d.sid?'on7':''}" onclick="S.avatar='${d.sid}';save(true);closeModal7('av7');document.querySelectorAll('#game .modal').forEach(x=>x.remove());go(SCENE,undefined,true);openProfile()"><img src="${faceImg(d.sid)}"><span>${esc(byId[d.sid].n)}</span></button>`).join('')}</div></div>`;$('#game').appendChild(m)};
 post7('main',()=>{const s=avatarSrc7();const im=document.querySelector('#game .mprof img');if(s&&im){im.src=s;im.style.objectFit='cover';im.style.borderRadius='14px'}});
@@ -549,18 +536,6 @@ post7('dungeon',()=>{const sc=document.querySelector('#game .scene');if(!sc)retu
 (function(){const st=document.createElement('style');st.textContent=`#game .scene .strow>button.btn{min-width:110px !important;padding:8px 16px !important;min-height:56px;white-space:nowrap;writing-mode:horizontal-tb;flex:none !important;font-size:21px !important}`;document.head.appendChild(st)})();
 
 // ---------- 20. 드래곤 둥지 "골라 보기": 별·속성을 여러 개 체크하고 확인 ----------
-let LSEL7={t:new Set(),a:new Set()};
-post7('list',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;const sortb=[...sc.querySelectorAll('button')].find(b=>/간편 보기/.test(b.textContent));if(sortb&&!sc.querySelector('.ls7b'))sortb.insertAdjacentHTML('beforebegin',`<button class="btn ls7b ${LSEL7.t.size||LSEL7.a.size?'gold':''}" style="${sortb.getAttribute('style')||''}" onclick="lsPick7()">골라 보기${LSEL7.t.size||LSEL7.a.size?` (${LSEL7.t.size+LSEL7.a.size})`:''}</button>`);
- if(LSEL7.t.size||LSEL7.a.size){sc.querySelectorAll('.grid5 > .fcard').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/'([^']+)'/);const d=m&&byUid(m[1]);if(!d)return;const sp=byId[d.sid];if((LSEL7.t.size&&!LSEL7.t.has(sp.t))||(LSEL7.a.size&&!LSEL7.a.has(sp.a)))c.style.display='none'})}});
-window.lsPick7=function(){closeModal7('ls7');const m=document.createElement('div');m.className='modal';m.id='ls7';const T=new Set(LSEL7.t),A=new Set(LSEL7.a);m._T=T;m._A=A;
- const draw=()=>{m.innerHTML=`<div class="glass pop lsw7"><button class="x7" onclick="closeModal7('ls7')">✕</button><div class="t7">골라 보기</div><div class="lsh">별 등급 <small>여러 개 고를 수 있어요</small></div><div class="lsg">${STARS.map(s=>`<button class="${T.has(s)?'on':''}" style="--c:${SC[s]}" data-t="${s}">${s.replace(' ','<br>')}</button>`).join('')}</div>
- <div class="lsh">속성</div><div class="lsg a">${ATTRS.map(a=>`<button class="${A.has(a)?'on':''}" style="--c:${AC[a]}" data-a="${a}">${ai(a,30)}<span>${a}</span></button>`).join('')}</div>
- <div class="lsb"><button class="btn" data-clr="1">모두 해제</button><button class="btn gold" data-ok="1">확인</button></div></div>`;
-  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const s=b.dataset.t;T.has(s)?T.delete(s):T.add(s);draw()});m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const s=b.dataset.a;A.has(s)?A.delete(s):A.add(s);draw()});
-  m.querySelector('[data-clr]').onclick=()=>{T.clear();A.clear();draw()};m.querySelector('[data-ok]').onclick=()=>{LSEL7={t:T,a:A};FIL.star=null;FIL.attr=null;closeModal7('ls7');go('list',undefined,true)};
-  m.querySelector('.x7').onclick=()=>closeModal7('ls7')};draw();$('#game').appendChild(m)};
-// 위 줄 "전체"를 누르면 골라 보기도 풀려요
-post7('list',()=>{document.querySelectorAll('#game .scene .all7').forEach(b=>{const f=b.onclick;b.onclick=e=>{LSEL7={t:new Set(),a:new Set()};f&&f(e)}})});
 (function(){const st=document.createElement('style');st.textContent=`
 .lsw7{width:1100px;padding:20px 26px;position:relative;display:flex;flex-direction:column;gap:10px}.lsh{font-size:19px;font-weight:900;color:#ffe28a}.lsh small{font-size:14px;color:#aab3d6;margin-left:6px}
 .lsg{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}.lsg.a{grid-template-columns:repeat(8,1fr)}.lsg button{min-height:62px;border-radius:12px;border:2px solid var(--c);background:#0d1538;color:#fff;font-weight:900;font-size:16px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}

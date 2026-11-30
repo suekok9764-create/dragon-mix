@@ -1,5 +1,8 @@
 // Filters use the same star variants as the dragon cards, including inherited 3+.
+let hatchStoreTop=0;
 const labFilters = {
+  list: {t:new Set(), a:new Set()},
+  dex: {t:new Set(), a:new Set()},
   mixpick: {t:new Set(), a:new Set()},
   hatch: {t:new Set(), a:new Set()}
 };
@@ -12,6 +15,11 @@ function labMatches(record, filter) {
          (!filter.a.size || filter.a.has(byId[record.sid].a));
 }
 function labRecords(scene) {
+  if(scene==='list')return S.dragons;
+  if(scene==='dex'){
+    const registered=DEXOF?.dex||S.dex;
+    return DR.filter(sp=>!DEXONLY||registered[sp.id]).map(sp=>({sid:sp.id,p3:registered[sp.id]?.p3}));
+  }
   return scene==='mixpick' ? S.dragons.filter(d=>byId[d.sid] && SNUM(byId[d.sid].t)<7) : fillStore();
 }
 function labFilterBar(scene, records) {
@@ -20,9 +28,9 @@ function labFilterBar(scene, records) {
     const selected=[...f[key]];
     const format=v=>key==='a'?v:v.replace(/^(\d)/,'$1성');
     const v=selected.length?format(selected[0])+(selected.length>1?' 외 '+(selected.length-1):''):'전체';
-    return `<button class="lab-filter-trigger" onclick="openLabFilters('${scene}','${key}')"><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
+    return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':ai(selected[0]||'물',24)}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
   }).join('');
-  return `<div class="lab-filters">${buttons}<span>${matches}${scene==='mixpick'?'마리':'개'}</span></div>`;
+  return `<div class="lab-filters">${buttons}<span>${matches}${scene==='hatch'?'개':scene==='dex'?'종':'마리'}</span></div>`;
 }
 function openLabFilters(scene, first='t', fill=false) {
   const source=labRecords(scene), f=labFilters[scene];
@@ -35,21 +43,23 @@ function openLabFilters(scene, first='t', fill=false) {
     const all=key==='t'?collectionStarTypes.filter(v=>scene!=='mixpick'||v!=='7'):ATTRS;
     const counts=new Map();
     for(const r of source){const value=key==='t'?labRank(r):byId[r.sid].a;counts.set(value,(counts.get(value)||0)+1)}
-    return `<section><h3>${key==='t'?'별 등급':'속성'}</h3><div class="lab-options"><button data-key="${key}" data-value="" aria-pressed="${!draft[key].size}">전체</button>${all.map(v=>{
+    return `<section aria-label="${key==='t'?'별 등급':'속성'}"><div class="lab-options choices-${key}"><button data-key="${key}" data-value="" aria-pressed="${!draft[key].size}">전체</button>${all.map(v=>{
       const t=key==='t'?STARS.find(t=>t[0]===v[0]&&t.includes('+')===v.includes('+'))||'3성 희귀':null;
       const icon=t?collectionStars(t,13,v==='3+'):ai(v,22);
       return `<button data-key="${key}" data-value="${v}" aria-pressed="${draft[key].has(v)}" ${!counts.has(v)&&!draft[key].has(v)?'disabled':''}>${icon}<b>${t?v.replace(/^(\d)/,'$1성'):v}</b><small>${counts.get(v)||0}</small></button>`;
     }).join('')}</div></section>`;
   };
+  let active=first;
   const draw=()=>{
     const chosen=source.filter(r=>labMatches(r,draft)), n=chosen.length, free=S.slots.filter(x=>!x).length;
     const needed=fill?S.slots.reduce((sum,slot,i)=>sum+(slot?hgNeed(i):0),0)
       +chosen.slice(0,free).reduce((sum,e)=>sum+Math.ceil(e.dur*60000/HGM),0):0;
     const spend=Math.min(S.hour,needed);
-    modal.innerHTML=`<div class="lab-filter-sheet"><h2>${fill?'부화할 알 선택':scene==='mixpick'?'부모 선택 조건':'보관함 선택 조건'}</h2>
-      ${options(first)}${options(first==='t'?'a':'t')}
+    modal.innerHTML=`<div class="lab-filter-sheet"><h2>${fill?'부화할 알 선택':({mixpick:'부모 드래곤 선택',hatch:'알 보관함',list:'드래곤 둥지',dex:'드래곤 도감'})[scene]}</h2>
+      <nav class="filter-tabs" aria-label="필터 종류">${['t','a'].map(key=>`<button data-tab="${key}" aria-pressed="${key===active}">${key==='t'?'별 등급':'속성'}${draft[key].size?' · '+draft[key].size:''}</button>`).join('')}</nav>
+      ${options(active)}
       ${fill&&needed?`<p class="lab-hour-cost">시간 단축 시 진행 중인 알을 포함해 모래시계 ${fmt(spend)}개 사용 · 보유 ${fmt(S.hour)}개</p>`:''}
-      <footer><span>${fill?'선택 '+n+'개 · 빈 둥지 '+free+'칸':n+(scene==='mixpick'?'마리':'개')}</span>
+      <footer><span>${fill?'선택 '+n+'개 · 빈 둥지 '+free+'칸':n+(scene==='hatch'?'개':scene==='dex'?'종':'마리')}</span>
       ${fill?`<button data-action="place" class="btn gold" ${n&&free?'':'disabled'}>둥지에 넣기</button><button data-action="fast" class="btn" ${n&&(free||readyIdx().length)&&(spend||!needed||readyIdx().length)?'':'disabled'}>${spend<needed?'넣고 시간 단축':'넣고 바로 부화'}</button>`:'<button class="btn gold" data-action="apply">적용</button>'}
       <button class="btn gray" data-action="close">닫기</button></footer></div>`;
   };
@@ -57,13 +67,14 @@ function openLabFilters(scene, first='t', fill=false) {
     const button=event.target.closest('button');
     if(event.target===modal || button?.dataset.action==='close'){modal.remove();return}
     if(!button)return;
+    if(button.dataset.tab){active=button.dataset.tab;draw();return}
     if(button.dataset.key){
       const set=draft[button.dataset.key], value=button.dataset.value;
       if(!value)set.clear();else if(set.has(value))set.delete(value);else set.add(value);
       draw();return;
     }
     if(button.dataset.action==='apply'){
-      labFilters[scene]=draft;modal.remove();go(scene,undefined,true);return;
+      labFilters[scene]=draft;modal.remove();if(scene==='hatch')hatchStoreTop=0;go(scene,scene==='dex'?DEXOF:undefined,true);return;
     }
     if(fill && ['place','fast'].includes(button.dataset.action)){
       const eggs=fillStore().filter(r=>labMatches(r,draft));
@@ -101,7 +112,7 @@ function startHatchClock() {
   window._ht=setInterval(()=>{
     if(SCENE!=='hatch'){clearInterval(window._ht);return}
     if(document.querySelector('.modal'))return;
-    if(times()!==state){go('hatch',undefined,true);return}
+    if(times()!==state){hatchStoreTop=document.querySelector('.hstore')?.scrollTop||0;go('hatch',undefined,true);return}
     document.querySelectorAll('.pods .pod').forEach((pod,i)=>{
       const slot=S.slots[i],time=pod.querySelector('.podtime');
       if(!slot||!time)return;
@@ -117,12 +128,33 @@ post7('mix',()=>{
   const sc=document.querySelector('#game .mix-lab-scene')||document.querySelector('#game .scene');
   const controls=sc.querySelector('#gn')?.parentElement?.parentElement?.parentElement;
   if(controls)controls.classList.add('lab-mix-actions');
+  const batch=sc.querySelector('button[onclick^="mixMany"]');
+  const golden=sc.querySelector('#gn');
+  if(golden && batch)golden.addEventListener('change',()=>{
+    const n=mixBatchLimit(mixInfo());batch.disabled=n<2;batch.textContent=(n>=2?n:5)+'회 연속';
+    batch.onclick=()=>mixMany(n);
+  });
   const panel=sc.querySelector(':scope>.glass');
   if(panel&&!mixInfo())panel.classList.add('lab-mix-empty');
   const wallet=sc.querySelector('.pill')?.parentElement;
   if(wallet)wallet.insertAdjacentHTML('afterbegin','<button class="lab-route" onclick="go(\'hatch\')">부화소 ›</button>');
 });
 post7('hatch',()=>{
+  const tray=document.querySelector('.hstore');
+  if(tray){tray.scrollTop=hatchStoreTop;tray.addEventListener('scroll',()=>{if(tray.isConnected)hatchStoreTop=tray.scrollTop})}
   const wallet=document.querySelector('#game .htop');
   if(wallet&&MIXOK())wallet.insertAdjacentHTML('afterbegin','<button class="lab-route" onclick="go(\'mix\')">믹스 연구소 ›</button>');
 });
+
+function mixParentButton(d) {
+  if(!MIXOK()||SNUM(byId[d.sid].t)===7)return '';
+  return `<button class="btn parent-entry" onclick="useMixParent('${d.uid}')"><img src="${UI('mix')}" alt="">믹스 부모로</button>`;
+}
+function useMixParent(uid){
+  const d=byUid(uid);
+  if(!d||!MIXOK()||SNUM(byId[d.sid].t)===7)return;
+  const first=mixLeft(d)>0;
+  MIXP.a=first?uid:null;MIXP.b=first?null:uid;MIXP.pickFor=first?'b':'a';
+  labFilters.mixpick={t:new Set(),a:new Set()};
+  closeModal();go('mixpick');
+}

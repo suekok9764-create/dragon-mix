@@ -112,72 +112,109 @@ function openAuraGuide() {
 }
 
 function friendPreviewDragon(d) {
-  if (!d || !byId[d.sid]) return null;
-  return {sid:d.sid,lv:d.lv || 1,nick:d.nick || '',pers:d.pers || null,
-    p3:!!d.p3,g:d.g || 'F',comp:d.comp || d.g || 'F',pw:Math.round(power(stats(d)))};
+  if(!d||!byId[d.sid])return null;
+  const values=stats(d);
+  return {sid:d.sid,lv:d.lv||1,nick:d.nick||'',pers:d.pers||null,p3:!!d.p3,
+    g:d.g||null,comp:d.comp||null,r:d.r||null,aw:d.aw||0,awb:d.awb||null,
+    values:values.map(Math.round),pw:Math.round(power(values))};
+}
+
+function localProfile() {
+  return {id:MYID,lab:S.lab.lv,dex:S.dex,avatar:S.avatar,partner:friendPreviewDragon(mainPartner()),
+    best:bestFour().map(friendPreviewDragon),party:S.party.map(byUid).filter(Boolean).map(friendPreviewDragon)};
 }
 
 function visibleFriendProfiles(profiles,names) {
-  // Hide only the empty namesake shown beside an established 썬제로 profile.
-  const name = p => (names[p.id]?.name || '').trim().normalize('NFC');
-  const empty = p => (p.lab || 1) === 1 && !p.pw && !p.best?.length && !p.partner && !Object.keys(p.dex || {}).length;
-  const hasActive = profiles.some(p => name(p)==='썬제로' && !empty(p));
-  return profiles.filter(p => !(hasActive && name(p)==='썬제로' && p.id!==MYID && empty(p)));
+  const name=p=>(names[p.id]?.name||'').trim().normalize('NFC');
+  const empty=p=>(p.lab||1)===1&&!p.pw&&!p.best?.length&&!p.party?.length&&!p.partner&&!Object.keys(p.dex||{}).length;
+  const active=profiles.some(p=>name(p)==='썬제로'&&!empty(p));
+  return profiles.filter(p=>!(active&&name(p)==='썬제로'&&p.id!==MYID&&empty(p)));
 }
-
-function friendPartner(p) {
-  if(p.id === MYID) return friendPreviewDragon(mainPartner());
-  return p.partner && byId[p.partner.sid] ? p.partner : null;
+function teamForProfile(p,mode) {
+  const current=mode!=='best'&&Array.isArray(p.party);
+  const list=(current?p.party:p.best)||[];
+  const members=list.filter(d=>d&&byId[d.sid]);
+  const sum=members.every(d=>Number.isFinite(d.pw))?members.reduce((n,d)=>n+d.pw,0):null;
+  return {label:current?'현재 편성':'최강 편성',members,sum};
 }
-
-function friendMini(d) {
-  const sp = byId[d.sid];
-  if (!sp) return '';
-  return `<div class="friend-mini" style="--sc:${SC[sp.t]}"><img src="${imgT(sp.id)}" alt="" loading="lazy">
-    ${collectionStars(sp.t,14,d.p3)}<b>${esc(d.nick || sp.n)}</b><span>Lv.${d.lv || 1} · ⚔ ${fmt(d.pw || 0)}</span></div>`;
+function sharedGrades(d){
+  return `<span>자질 ${d.comp?gLetter(d.comp,28):'—'}</span><span>성장 ${d.g?grw(d.g,26):'—'}</span>`;
 }
-
-function friendPartnerLabel(p) {
-  const d = friendPartner(p);
-  if (d) return '대표 · ' + esc(d.nick || byId[d.sid].n);
-  return p.id===MYID || Object.hasOwn(p,'partner') ? '대표 미지정' : '대표 정보 갱신 전';
+function sharedArt(d,index){
+  const sp=byId[d.sid];
+  return `<button class="shared-dragon" data-dragon="${index}" style="--sc:${SC[sp.t]}" aria-label="${esc(d.nick||sp.n)} 상세">
+    <span class="shared-rank">${collectionStars(sp.t,15,d.p3)}<small>${ai(sp.a,19)} ${sp.a}</small></span>
+    <img class="shared-portrait" src="${imgT(sp.id)}" alt="" loading="lazy">
+    <strong>${esc(d.nick||sp.n)}</strong><small>Lv.${d.lv??'—'}　·　전투력 ${Number.isFinite(d.pw)?fmt(d.pw):'—'}</small>
+    <span class="shared-grades">${sharedGrades(d)}</span></button>`;
 }
-
+function profileRepresentativeLabel(p){
+  if(p.partner&&byId[p.partner.sid])return '대표 · '+esc(p.partner.nick||byId[p.partner.sid].n);
+  return Object.hasOwn(p,'partner')?'대표 미지정':'대표 정보 갱신 전';
+}
 function renderFriendRows(list,profiles,names) {
-  const rows = visibleFriendProfiles(profiles,names).sort((a,b)=>(b.pw||0)-(a.pw||0));
-  list.innerHTML = rows.map(p => {
-    const self = p.id === MYID;
-    const d = friendPartner(p);
-    const avatar = d ? faceImg(d.sid) : (p.avatar && byId[p.avatar] ? faceImg(p.avatar) : UI('prof'));
-    return `<article class="glass friend-row" data-friend="${esc(p.id)}">
-      <button class="friend-identity" data-action="profile"><img src="${avatar}" alt=""><span><b>${esc(names[p.id]?.name || '연구원')}${self?' (나)':''}</b>
-      <em>${friendPartnerLabel(p)}</em><small>연구소장 Lv.${p.lab || 1} · 도감 ${Object.keys(p.dex || {}).length}</small>${lastSeen8(p.t)}</span></button>
-      <div class="friend-party">${(p.best || []).map(friendMini).join('') || '<small>등록된 편성이 없어요</small>'}</div>
-      <div class="friend-actions"><button class="btn" data-action="profile">프로필</button><button class="btn gold" data-action="dex">도감 보기</button>
-      ${self?'':'<button class="btn red" data-action="battle">대전</button><button class="btn green" data-action="mix">협동 믹스</button>'}</div></article>`;
-  }).join('') || '<div class="lce">아직 아무도 없어요</div>';
-  list.onclick = e => {
-    const button = e.target.closest('button[data-action]'); if (!button) return;
-    const id = button.closest('[data-friend]').dataset.friend;
-    const actions = {profile:showFriendProfile,dex:openFriendDex,battle:friendBattle,mix:coopStart};
-    actions[button.dataset.action](id);
+  const rows=visibleFriendProfiles(profiles,names).map(p=>p.id===MYID?{...p,...localProfile()}:p);
+  list.innerHTML=rows.map(p=>{
+    const team=teamForProfile(p),self=p.id===MYID,rep=p.partner;
+    const avatar=rep&&byId[rep.sid]?faceImg(rep.sid):p.avatar&&byId[p.avatar]?faceImg(p.avatar):UI('prof');
+    return `<article class="friend-row" data-friend="${esc(p.id)}">
+      <button class="friend-identity" data-action="profile"><img src="${avatar}" alt=""><span><b>${esc(names[p.id]?.name||'연구원')}${self?' (나)':''}</b>
+      <em>${profileRepresentativeLabel(p)}</em><small>연구소장 Lv.${p.lab||1} · 도감 ${Object.keys(p.dex||{}).length}</small>${lastSeen8(p.t)}</span></button>
+      <section class="friend-lineup"><header><b>${team.label}</b><span>종합 전투력 <strong>${team.sum==null?'—':fmt(team.sum)}</strong></span></header>
+      <div class="friend-party">${team.members.map(sharedArt).join('')||'<small>등록된 편성이 없어요</small>'}</div></section>
+      <div class="friend-actions"><button class="btn" data-action="profile">프로필</button><button class="btn" data-action="dex">도감</button>
+      ${self?'':'<button class="btn" data-action="battle">대전</button><button class="btn green" data-action="mix">협동 믹스</button>'}</div></article>`;
+  }).join('')||'<div class="lce">등록된 친구가 없어요</div>';
+  list.onclick=e=>{
+    const row=e.target.closest('[data-friend]');if(!row)return;
+    const p=rows.find(p=>p.id===row.dataset.friend);if(!p)return;
+    const card=e.target.closest('[data-dragon]');
+    if(card){openSharedDragon(teamForProfile(p).members[Number(card.dataset.dragon)]);return}
+    const action=e.target.closest('[data-action]')?.dataset.action||'profile';
+    ({profile:showFriendProfile,dex:openFriendDex,battle:friendBattle,mix:coopStart})[action](p.id);
   };
 }
-
+function openSharedDragon(d){
+  const sp=d&&byId[d.sid];if(!sp)return;
+  const modal=document.createElement('div');modal.className='modal social-detail';
+  const exact=Array.isArray(d.values)&&d.values.length===6&&d.values.every(Number.isFinite);
+  modal.innerHTML=`<section class="public-panel"><div class="shared-detail-art"><img src="${img(sp.id)}" alt=""></div><div class="shared-detail-data">
+    <div>${collectionStars(sp.t,23,d.p3)}　${ai(sp.a,28)} ${sp.a}</div>
+    <h2>${esc(d.nick||sp.n)} <small>Lv.${d.lv??'—'}</small></h2>${d.nick&&d.nick!==sp.n?`<p>${esc(sp.n)}</p>`:''}
+    <div class="shared-grades">${sharedGrades(d)}</div><p>전투력 <b>${Number.isFinite(d.pw)?fmt(d.pw):'—'}</b>${d.pers?'　·　'+esc(d.pers):''}</p>
+    ${exact?`<dl class="shared-stat-grid">${ST.map((s,i)=>`<div><dt style="color:${STC[s]}">${s}</dt><dd>${fmt(d.values[i])}</dd></div>`).join('')}</dl>`:'<p>세부 능력치는 친구의 다음 프로필 갱신 후 표시돼요.</p>'}
+    </div><footer><button class="btn gray">닫기</button></footer></section>`;
+  modal.onclick=e=>{if(e.target===modal||e.target.closest('footer button'))modal.remove()};
+  document.getElementById('game').append(modal);
+}
 function showFriendProfile(id) {
-  if (id === MYID) { openProfile(); return; }
-  const p = FRIENDS.find(f => f.id === id); if (!p) return;
-  const d = friendPartner(p);
-  const m = document.createElement('div'); m.className = 'modal collection-modal';
-  m.innerHTML = `<div class="collection-panel friend-profile"><header><h2>${esc(FRNAMES[id]?.name || '연구원')}의 프로필</h2><button class="x7" aria-label="닫기">✕</button></header>
-    <div class="friend-summary">연구소장 Lv.${p.lab || 1}　·　도감 ${Object.keys(p.dex || {}).length}　·　최강 편성 ${fmt(p.pw || 0)}</div>
-    <div class="friend-columns"><section><h3>대표 파트너</h3>${d ? friendMini(d) : `<p>${friendPartnerLabel(p)}</p>`}</section>
-    <section><h3>최강 편성</h3><div class="friend-party">${(p.best || []).map(friendMini).join('') || '등록된 편성이 없어요'}</div></section></div>
-    <footer><button class="btn gold">도감 보기</button></footer></div>`;
-  m.querySelector('.x7').onclick = () => m.remove();
-  m.onclick = e => { if (e.target===m) m.remove(); };
-  m.querySelector('footer button').onclick = () => {m.remove();openFriendDex(id);};
-  document.getElementById('game').append(m);
+  const self=id===MYID,p=self?localProfile():FRIENDS.find(f=>f.id===id);if(!p)return;
+  const name=FRNAMES?.[id]?.name||(self?(typeof MYNAME!=='undefined'&&MYNAME)||'나의 연구소':'연구원');
+  const modal=document.createElement('div');modal.className='modal social-profile';let mode=Array.isArray(p.party)?'party':'best';
+  const draw=()=>{
+    const team=teamForProfile(p,mode),rep=p.partner&&byId[p.partner.sid]?p.partner:null;
+    modal.innerHTML=`<section class="public-panel"><header><div class="profile-title">${self?`<button class="profile-avatar" data-act="avatar" aria-label="연구소장 아이콘 바꾸기"><img src="${avatarSrc7()||UI('prof')}" alt=""></button>`:''}
+      <div><h2>${esc(name)}</h2><p>연구소장 Lv.${p.lab||1} · 도감 ${Object.keys(p.dex||{}).length}종${self?' · 보유 '+S.dragons.length+'마리 · 총 부화 '+(S.cnt.hatch||0)+'회':''}</p></div></div>
+      ${self?`<div class="profile-xp" title="연구소 경험치"><span>연구소 경험치</span><progress value="${S.lab.exp}" max="${labNeed()}"></progress></div>`:''}</header>
+      <div class="profile-body"><section class="profile-team"><header><div class="profile-tabs">${Array.isArray(p.party)?`<button data-mode="party" aria-pressed="${mode==='party'}">현재 편성</button>`:''}<button data-mode="best" aria-pressed="${mode==='best'}">최강 편성</button></div><span>종합 전투력 <b>${team.sum==null?'—':fmt(team.sum)}</b></span></header>
+      <div class="profile-grid">${team.members.map(sharedArt).join('')||'<p>편성한 드래곤이 없어요.</p>'}</div></section>
+      <section class="profile-rep"><h3>대표 드래곤</h3>${rep?sharedArt(rep,'rep'):'<p>'+profileRepresentativeLabel(p)+'</p>'}</section></div>
+      <footer>${self?'<button class="btn" data-act="change">대표 드래곤 바꾸기</button>':'<button class="btn" data-act="dex">도감 보기</button>'}<button class="btn gray" data-act="close">닫기</button></footer></section>`;
+  };
+  modal.onclick=e=>{
+    const button=e.target.closest('button');
+    if(e.target===modal||button?.dataset.act==='close'){modal.remove();return}
+    if(!button)return;
+    if(button.dataset.mode){mode=button.dataset.mode;draw();return}
+    if(button.hasAttribute('data-dragon')){
+      const i=button.dataset.dragon;
+      const local=i==='rep'?mainPartner():mode==='best'?bestFour()[+i]:S.party.map(byUid).filter(Boolean)[+i];
+      if(self&&local)dragonPop8(local.uid,'stat');else openSharedDragon(i==='rep'?p.partner:teamForProfile(p,mode).members[+i]);return;
+    }
+    if(button.dataset.act==='avatar'){avPick7();return}
+    modal.remove();if(self){go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')}else openFriendDex(id);
+  };
+  draw();document.getElementById('game').append(modal);
 }
 
 // The existing dialog buttons keep their original close handlers and focus behavior.
@@ -205,26 +242,46 @@ new MutationObserver(records => {
   for (const record of records) for(const node of record.addedNodes) alignDialogDismissals(node);
 }).observe(document.getElementById('game'),{childList:true,subtree:true});
 
+// A read-only dialog can be dismissed from its content as well as its close button.
+document.getElementById('game').addEventListener('click',e=>{
+  const modal=e.target.closest('.modal');
+  if(!modal||!modal.isConnected||modal===e.target||window.getSelection()?.toString())return;
+  const interactive='button,a[href],input,select,textarea,label,[role=button],[onclick]';
+  const target=e.target.closest(interactive);
+  if(target&&target!==modal&&modal.contains(target))return;
+  const controls=[...modal.querySelectorAll(interactive)].filter(el=>el.getClientRects().length);
+  if(controls.length===1&&controls[0].matches('button')&&/^(닫기|✕|×|✖)$/.test(controls[0].textContent.trim()))controls[0].click();
+});
+
+function mixBatchLimit(info) {
+  const parent=byUid(MIXP.a);
+  if(!parent || !info || info.err)return 0;
+  const limits=[5,mixLeft(parent),Math.floor(S.nest/info.nest)];
+  if(info.reagCost)limits.push(Math.floor(IT('안정 시약')/info.reagCost));
+  if(info.sn)limits.push(Math.floor(IT('속성석:'+MIXOPT.stone)/info.sn));
+  if(!FREE7 && MIXOPT.scale && info.p7)limits.push(IT('태고의 비늘'));
+  if(document.getElementById('gn')?.checked)limits.push(S.gnest);
+  return Math.max(0,Math.min(...limits));
+}
+
 function mixResultFooter(eggs) {
   ensureHatchSlots();
   const parent=byUid(MIXP.a), change=!parent||mixLeft(parent)<=0;
+  const available=mixBatchLimit(mixInfo()), repeat=Math.min(available,eggs.length);
   const free=S.slots.filter(x=>!x).length, count=Math.min(free,eggs.length);
   const time=eggs.length===1?'부화 시간 '+tleft(eggs[0].dur*60000)+' · ':'';
   const status=count<eggs.length?' · 보관함에 남을 알 '+(eggs.length-count)+'개':'';
+  const label=change?'첫 부모 바꾸기':repeat===0?'믹스 재료 부족':repeat<eggs.length?'남은 '+repeat+'회 믹스':'같은 부모로 '+repeat+'회 더';
   return `<small class="mix-time">${time}빈 둥지 ${free}칸${status}</small>
-    <button class="btn gold" onclick="repeatResultMix(this)">${change?'첫 부모 바꾸기':'같은 부모로 한 번 더'}</button>
+    <button class="btn gold" onclick="repeatResultMix(this,${repeat})" ${!repeat&&!change?'disabled':''}>${label}</button>
     <button class="btn lab-incubate">${count?'부화 시작 · '+count+'개':'부화소 보기'}</button>
     <button class="btn gray" onclick="closeModal();go('mix')">닫기</button>`;
 }
 
-function repeatResultMix(button) {
-  const parent = byUid(MIXP.a);
-  if (!parent || mixLeft(parent) <= 0) {
-    closeModal(); MIXP.pickFor='a'; go('mixpick'); return;
-  }
-  const info = mixInfo();
-  if (!info || info.err) { closeModal(); go('mix'); return; }
-  if (S.nest < info.nest) { lockMsg(`둥지 ${info.nest}개가 필요해요 · 보유 ${S.nest}개`); return; }
-  if (!mixCanPay(info)) return;
-  button.disabled=true; closeModal(); doMix();
+function repeatResultMix(button,count) {
+  const parent=byUid(MIXP.a);
+  if(!parent||mixLeft(parent)<=0){closeModal();MIXP.pickFor='a';go('mixpick');return}
+  if(!count || count>mixBatchLimit(mixInfo())){toast('남은 횟수와 재료를 확인해 주세요');return}
+  button.disabled=true;closeModal();
+  if(count===1)doMix();else mixMany(count);
 }

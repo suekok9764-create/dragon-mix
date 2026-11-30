@@ -519,14 +519,14 @@ function mixPanel(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const tabs=[['pro
  if(MIXP.a&&MIXP.b)h+=`<button class="mixswap" onclick="mixSwap()">⇄ 부모 바꾸기</button>`;return h}}
 
 // ---------- 가방 (가진 것만 · 정사각형) ----------
-function bagTile(icon,name,cnt,on,col){return `<button class="bsq" style="--c:${col||'#ffffff55'}" onclick="${on||''}">${icon}<b>${name}</b><span>${cnt}</span></button>`}
+function bagTile(icon,name,cnt,on,col){const color=col||Object.values(FGC)[RARN[name]??0];return `<button class="bsq" style="--c:${color}" onclick="${on||''}">${icon}<b>${name}</b><span>${cnt}</span></button>`}
 function itemPop(k){const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};const n=IT(k);const DESC={'오리하르콘 조각':'촉매 +13 이상 강화 재료','모래시계 조각':'10개가 모이면 모래시계 1개','태고의 비늘':'5~6성 믹스에 넣으면 7성 태초 확률','비늘 조각':'10개 = 태고의 비늘 1개 (6성 놓아주기)','각성의 정수':'각성 재료 (4성 이상 놓아주기)','돌파의 불씨':'각성 승급 실패 시 · 다음 각성 +10%p','안정 시약':'믹스·각성 때 능력치 바닥 올리기','진주':'팔면 100골드','큰진주':'팔면 800골드','흑진주':'그물 강화 재료 · 팔면 5,000골드','촉매 상자':'열면 랜덤 촉매','유인 향':'메인 승리 10번 포획 기회 2배','환원 구슬':'촉매 강화를 되돌리고 골드 환급'};
  const act=SELLP[k]?`<button class="btn gold" onclick="closeModal();sellAll('${k}')">모두 팔기 (+${fmt(n*SELLP[k])})</button>`:k==='촉매 상자'?`<button class="btn gold" onclick="closeModal();catBoxOpen();go('bag',undefined,true)">열기</button>`:k==='유인 향'?`<button class="btn gold" onclick="closeModal();useLure()">쓰기</button>`:k==='환원 구슬'?`<button class="btn gold" onclick="closeModal();useOrbRe()">쓰기</button>`:'';
  m.innerHTML=`<div class="glass pop" style="width:380px;padding:22px;text-align:center">${k.startsWith('속성석:')?stoneIco(k.slice(4),80):itIco(k,80)}<div style="font-size:22px;margin-top:6px">${k.startsWith('속성석:')?k.slice(4)+' 속성석':k} ×${fmt(n)}</div><div style="color:#aab3d6;margin:6px 0 14px">${k.startsWith('속성석:')?'믹스 속성 확률을 올려요':DESC[k]||''}</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn gray" onclick="closeModal()">닫기</button>${act}</div></div>`;$('#game').appendChild(m)}
 function eggPop(eid){const e=S.eggs.find(x=>x.eid===eid);const sp=byId[e.sid];const m=document.createElement('div');m.className='modal';m.onclick=ev=>{if(ev.target===m)m.remove()};
- m.innerHTML=`<div class="glass pop" style="width:420px;padding:22px;text-align:center"><div style="display:flex;justify-content:center">${eggSvg(sp,'',1.2)}</div><div style="font-size:22px">${SN[sp.t]} ${SL(sp.t)} 알</div><div style="color:#aab3d6;margin:4px 0 14px">부화 ${e.dur?tleft(e.dur*60000):'바로'} · 자질과 성격은 부화하면 공개</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn gray" onclick="closeModal()">닫기</button><button class="btn gold" onclick="closeModal();putEgg('${eid}')">부화소에 넣기</button>${S.lab.lv>=20?`<button class="btn green" onclick="closeModal();giftPick('${eid}')">친구에게 선물</button>`:''}</div></div>`;$('#game').appendChild(m)}
+ m.innerHTML=`<div class="glass pop" style="width:420px;padding:22px;text-align:center"><div style="display:flex;justify-content:center">${eggSvg(sp,'',1.2)}</div><div style="font-size:24px">${esc(sp.n)} 알</div><div class="egg-meta">${collectionStars(sp.t,19,e.p3)} ${ai(sp.a,24)} ${sp.a}</div><div style="color:#aab3d6;margin:4px 0 14px">부화 ${e.dur?tleft(e.dur*60000):'바로'} · 자질과 성격은 부화하면 공개</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn gray" onclick="closeModal()">닫기</button><button class="btn gold" onclick="closeModal();putEgg('${eid}')">부화소에 넣기</button>${S.lab.lv>=20?`<button class="btn green" onclick="closeModal();giftPick('${eid}')">친구에게 선물</button>`:''}</div></div>`;$('#game').appendChild(m)}
 SCENES.bag.html=function(){initContent();fishInit();const T=[['egg','알'],['cat','촉매'],['fish','물고기'],['mat','재료'],['use','소모품']];let tiles=[],head='';
- if(BAGTAB==='egg'){const E=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid));head=E.length?`<button class="btn gold" onclick="fillAll();go('hatch')">부화소에 모두 넣기</button>`:'';tiles=E.map(e=>{const sp=byId[e.sid];return bagTile(eggSvg(sp,'',.62),`${SN[sp.t]} ${SL(sp.t)}`,e.dur?tleft(e.dur*60000):'바로 부화',`eggPop('${e.eid}')`,SC[sp.t])})}
+ if(BAGTAB==='egg'){const E=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid));head=E.length?`<button class="btn gold" onclick="fillAll();go('hatch')">부화소에 모두 넣기</button>`:'';tiles=E.map(e=>{const sp=byId[e.sid];return bagTile(eggSvg(sp,'',.62),esc(sp.n)+' 알',`<span class="egg-meta">${collectionStars(sp.t,16,e.p3)}<span>${ai(sp.a,20)} ${sp.a}</span></span><small>${e.dur?tleft(e.dur*60000):'바로 부화'}</small>`,`eggPop('${e.eid}')`,SC[sp.t])})}
  if(BAGTAB==='cat'){if(S.lab.lv<15)return bagWrap(T,'<div class="lockbig">🔒 촉매는 연구소장 Lv.15에 열려요</div>');const L=S.cats.filter(c=>!BAGSL||c.slot===BAGSL).sort((a,b)=>b.star-a.star||b.rar-a.rar||b.lv-a.lv);head=`${[0,1,2,3,4,5,6].map(i=>`<button class="chip ${BAGSL===i?'on':''}" onclick="BAGSL=${i};go('bag',undefined,true)">${i?i+'번':'전체'}</button>`).join('')}${S.cats.length?`<button class="btn red" onclick="catBulkSell()">일반·희귀 일괄 판매</button>`:''}`;
   tiles=L.map(c=>bagTile(catIco(CRC[c.rar],54),`${c.star}★ ${c.set} ${c.slot}번`,`+${c.lv}${c.on?' · 장착':''}`,`catEnhOpen('${c.id}')`,CRC[c.rar]))}
  if(BAGTAB==='fish')tiles=FG.filter(g=>S.fishInv[g]>0).map(g=>bagTile(fishIco(g,64),`${g} 물고기`,`×${S.fishInv[g]}`,`feedPick('${g}')`,FGC[g]));
@@ -757,13 +757,9 @@ function dqOpen(){const q=dqSync();const m=document.createElement('div');m.class
 {const _sr=shopRef;window.shopRef=function(){dqSync();const b=S.daily.ref;const r=_sr();if(S.daily.ref>b)S.cnt.ref++;return r}}
 
 // 6) 메인 파티 연출 + 가이드 손가락
-const QPOS={hatch:[318,152],map:[700,118],dungeon:[700,118],mix:[1120,150],list:[1440,244]};
-function partyFx(d){const sp=byId[d.sid];const c=AC[sp.a],sc=SC[sp.t],n=SNUM(sp.t)+(sp.t.includes('+')?1:0);
- return `<div class="pfx-pill" style="--c:${c}"></div><div class="pfx-circ" style="--c:${c}"><i></i></div>${Array.from({length:n},(_,i)=>`<b class="pfx-pt" style="--c:${sc};left:${15+((i*37)%70)}%;animation-delay:${(i*.37)%2.2}s;animation-duration:${1.8+(i%3)*.5}s"></b>`).join('')}`}
+const questFacility={hatch:'hatch',map:'dungeon',dungeon:'dungeon',mix:'mix',list:'nest'};
 {const _m2=SCENES.main.html;SCENES.main.html=function(){let h=_m2();if(!S.started)return h;
- h=h.replace(/<button class="pdr" onclick="go\('detail','([^']+)'\)"([^>]*)>/g,(m,uid)=>{const d=byUid(uid);return d?m+partyFx(d):m});
- const q=QUESTS[S.quest];if(q){const t=(TUTMAP[S.quest]||['main'])[0];const p=QPOS[t];
-  if(p)h=h.replace('background:url(img/mainbg.webp) 0 0/2160px 720px">',m=>m+`<div class="gfinger" style="left:${p[0]}px;top:${p[1]}px">👆</div>`)}
+ const q=QUESTS[S.quest];if(q){const site=questFacility[TUTMAP[S.quest]?.[0]];if(site)h=h.replace(`data-site="${site}"`,`data-site="${site}" data-guided`)}
  else{const r=dqReady(),dn=dqDone();h+=`<button onclick="dqOpen()" class="mguide"><span style="font-size:40px;width:58px;text-align:center">📅</span><div><div style="font-size:13px;color:#ffe28a;font-weight:800">일일 퀘스트 ${dn}/5</div><div style="font-weight:900;font-size:15px">${r?`받을 보상 ${r}개!`:dn>=5?'오늘 다 했어요':DQ.find(([k,,n])=>dqProg(k)<n)[1]}</div><div style="font-size:13px;color:#8ce99a">보상 · 연구 코인 (하루 5)</div></div>${r?'<i class="dqdot"></i>':''}</button>`}
  return h}}
 
@@ -853,7 +849,10 @@ function mixGauge(eggs,info,multi){const pls=eggs.map(e=>gPlan(e,info));const m=
   const e=eggs[0];m.querySelector('.gbtns').innerHTML=multi?`<button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn gold" onclick="closeModal();fillAll();go('hatch')">부화소에 모두 넣기</button>`:`<div style="color:#aab3d6;font-size:15px;width:100%;margin-bottom:8px">부화 시간 ${tleft(e.dur*60000)} · 자질은 부화할 때 공개</div><button class="btn gray" onclick="closeModal();go('mix')">닫기</button><button class="btn" onclick="closeModal();doMix()">같은 부모로 한 번 더</button><button class="btn gold" onclick="closeModal();go('hatch')">부화소로</button>`};
  m.querySelector('.gskip').onclick=fin;T.push(setTimeout(fin,end+250))}
 window.doMix=function(quiet){if(quiet)return _dm0(true);const info=mixInfo();const e=_dm0(true);if(!e)return;save(true);questCheck();mixGauge([e],info,false)};
-window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
+window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;
+ if(!Number.isInteger(n)||n<1||n>5)return;
+ const available=mixBatchLimit(info);
+ if(n>available){toast('현재 같은 조건으로 가능한 믹스는 '+available+'회예요');return}const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
 
 // ================= 원화 2탄 (49~114) =================
 // 배경 스프라이트: bg2a = 49~56, bg2b = 57~64 (4×2)
@@ -865,7 +864,6 @@ function sceneBg(h,i,dim){return h.replace(/^<div style="position:absolute;inset
 {const _a=SCENES.atower.html;SCENES.atower.html=function(){return _a.apply(this,arguments).replace(/<img src="img\/dg_attr\.webp"[^>]*>/,`<div style="position:absolute;inset:0;background:${bg2('bg2a',6,.1)}"></div>`)}}
 {const _e=SCENES.etower.html;SCENES.etower.html=function(){return _e.apply(this,arguments).replace(/<img src="img\/dg_tower\.webp"[^>]*>/,`<div style="position:absolute;inset:0;background:${bg2('bg2a',7,.1)}"></div>`)}}
 {const _bb3=battleBg;battleBg=function(){const d=B.def;if(d&&d.mode==='tower'&&A8I[d.attr]!=null){const i=A8I[d.attr];return `url(img/bg2b.webp) ${(i%4)*100/3}% ${Math.floor(i/4)*100}%/400% 200% no-repeat`}return _bb3()}}
-{const _op=openProfile;window.openProfile=function(){_op.apply(this,arguments);const g=document.querySelector('#game .modal:last-child .glass');if(g){g.style.background=bg2('bg2a',5,.45);g.style.borderImageSlice='60';g.style.borderRadius='18px'}}}
 {const _mo=mailOpen;window.mailOpen=function(){_mo.apply(this,arguments);const g=document.querySelector('#game .modal:last-child .glass');if(g){g.style.background=bg2('bg2a',4,.5);g.style.borderImageSlice='60';g.style.borderRadius='18px'}}}
 
 // 등급 표시 65~76
@@ -956,7 +954,7 @@ function gzLabels(info){const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((
 mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.className='modal gzm';m.style.background='rgba(3,4,12,.9)';
  const sm=multi&&eggs.length>1;const LB=info&&info.row?gzLabels(info):['','','','',''];
  m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''}"><div class="gztitle">유전자 주입</div><div class="gzsub">${GZT}번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
- <div class="grow">${eggs.map(()=>`<div class="gbox ${sm?'sm':''}"><div class="gegg"><img class="gstand" src="${UIP.g_stand||''}"><img class="geimg" src="${UIP.egg0||''}"><div class="ghint"></div><div class="gzpop"></div></div><div class="ggs gfr">${[0,1,2,3,4].map(i=>gzCell(i,LB)).join('')}</div><div class="gzp"></div><div class="gres"></div></div>`).join('')}</div>
+ <div class="grow">${eggs.map(()=>`<div class="gbox ${sm?'sm':''}"><div class="gegg"><img class="gstand" src="${UIP.g_stand||''}"><img class="geimg" src="${UIP.egg0||''}"><div class="ghint"></div></div><div class="injection-status" aria-live="${sm?'off':'polite'}">주입 대기</div><div class="ggs gfr">${[0,1,2,3,4].map(i=>gzCell(i,LB)).join('')}</div><div class="gzp"></div><div class="gres"></div></div>`).join('')}</div>
  <div class="gztries">${Array.from({length:GZT},()=>'<i></i>').join('')}</div>
  <div class="gbtns"><button class="btn gold gzgo">주입하기</button><button class="btn gray gzauto">자동 주입</button></div></div>`;
  $('#game').appendChild(m);
@@ -966,12 +964,15 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
  const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
  label();tries();
  const press=()=>{if(finished||busy||t>=GZT||m._hold)return;busy=true;const i=t;t++;tries();
-  boxes.forEach((b,j)=>{const st=eggs[j].gz.steps[i];if(!st)return;const g=b.querySelectorAll('.gg')[st.lv];const f=g.querySelector('.gf');const pop=b.querySelector('.gzpop');
-   if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;pop.textContent='성공';pop.className='gzpop ok';if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5){b.classList.add('gzburst');}}
-   else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';pop.textContent='실패…';pop.className='gzpop no';
+  boxes.forEach((b,j)=>{const st=eggs[j].gz.steps[i];if(!st)return;const g=b.querySelectorAll('.gg')[st.lv];const f=g.querySelector('.gf');const pop=b.querySelector('.injection-status');pop.dataset.outcome=st.ok?'success':'failure';pop.textContent=(i+1)+'회차 · '+(st.ok?'성공':'실패');
+   if(st.ok){f.style.transition='width .32s cubic-bezier(.3,.9,.4,1)';f.style.width='100%';g.classList.add('ok');lv[j]=st.lv+1;if(lv[j]>=4)b.classList.add('tense');if(lv[j]>=5){b.classList.add('gzburst');}}
+   else{const to=35+Math.random()*55;f.style.transition='width .3s ease-out';f.style.width=to+'%';
     setTimeout(()=>{g.classList.add('fail');f.style.transition='width .25s ease-in';f.style.width='0%';setTimeout(()=>g.classList.remove('fail'),300)},330)}
    b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});
   setTimeout(()=>{busy=false;label();const allFull=lv.every(x=>x>=5);if(t>=GZT||allFull)finish()},multi?430:620)};
+ if(!multi)m.querySelector('.gwrap').addEventListener('click',event=>{
+    if(!finished&&!auto&&!event.target.closest('button,input,a'))press();
+ });
  const finish=()=>{
   finished=true;clearInterval(auto);
   const panel=m.querySelector('.gwrap');panel.classList.add('lab-result');if(sm)panel.classList.add('res8');
@@ -980,6 +981,9 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
   eggs.forEach((e,j)=>{
    const sp=byId[e.sid],box=boxes[j];box.classList.remove('tense','hit','gzburst');box.classList.add('done');
    box.style.setProperty('--c',SC[sp.t]);
+   const name=document.createElement('strong');name.className='lab-result-name';name.textContent=sp.n;box.prepend(name);
+   const history=e.gz.steps.slice(0,t).filter(Boolean);
+   box.querySelector('.injection-status').textContent='주입 성공 '+history.filter(step=>step.ok).length+' · 실패 '+history.filter(step=>!step.ok).length;
    box.querySelector('.gegg').innerHTML=`<img class="lab-silhouette" alt="" src="${imgT(sp.id)}"><div class="lab-result-egg">${eggSvg(sp,'',1.15)}</div>`;
    box.querySelector('.gres').innerHTML=`<span class="gat7">${ai(sp.a,24)}${sp.a}</span>${collectionStars(sp.t,22,e.p3)}${e.pers?'<span class="pq">성격 ?</span>':''}`;
    delete e.gz;
@@ -1170,8 +1174,6 @@ ${tutSec('📋','할 일','<img class="tutbox" src="'+UI('egg_box')+'"><div clas
   .replace('<i class="ico" style="background:radial-gradient(circle at 35% 30%,#fff8,#ff9f43 55%,#ff9f4388)"></i>',`<img src="${UI('hour')}" style="width:30px;height:30px;vertical-align:-8px;margin-right:4px">`);
  h=h.replace('<div class="scroll" style="display:flex;flex-wrap:wrap;gap:10px;max-height:310px">','<div class="hstore">');
  return h}}
-{const _ha=SCENES.hatch.after;SCENES.hatch.after=function(){const r=_ha&&_ha.apply(this,arguments);const el=document.querySelector('.hstore');if(el){el.scrollLeft=window._hsl||0;el.onscroll=()=>{window._hsl=el.scrollLeft}}return r}}
-{const _go3=window.go;window.go=function(n,a,q){const el=document.querySelector('.hstore');if(el)window._hsl=el.scrollLeft;const r=_go3.apply(this,arguments);if(n==='hatch'){const e2=document.querySelector('.hstore');if(e2){e2.scrollLeft=window._hsl||0;e2.onscroll=()=>{window._hsl=e2.scrollLeft}}}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
 .hbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:5;white-space:nowrap}
 .hbar .btn{font-size:19px !important;padding:10px 22px !important}
@@ -1225,7 +1227,6 @@ function moonHtml(){const M=moonSync(),bs=moonBody(),a=moonAttr();const nx=MOONT
 FIMG['용혈 결정']='blood';if(!MATS.includes('용혈 결정'))MATS.push('용혈 결정');
 const RARN={'골드':0,'모래시계':1,'모래시계 조각':0,'둥지':1,'황금 둥지':4,'오리하르콘 조각':3,'태고의 비늘':6,'비늘 조각':4,'각성의 정수':4,'돌파의 불씨':3,'안정 시약':2,'진주':1,'큰진주':2,'흑진주':3,'용혈 결정':5,'촉매 상자':3,'연구 코인':2};
 // 가방: 아이템마다 등급 틀
-{const _bg3=SCENES.bag.html;SCENES.bag.html=function(){let h=_bg3.apply(this,arguments);h=h.replace(/<button class="bsq" style="([^"]*)" onclick="([^"]*)"/g,(m,st,on)=>{const nm=(on.match(/itemPop\('([^']+)'\)/)||[])[1];const r=nm?(RARN[nm]??1):1;return `<button class="bsq fr" style="${st};--fr:url(${UI('ifr'+r)})" onclick="${on}"`});return h.replace(/<div class="bgit">(<img[^>]*>|<span class="fimg[^"]*"[^>]*>[\s\S]*?<\/span>)<b>([^<×]*)/g,(m,ic,nm)=>`<div class="bgit">${ifr(RARN[nm.trim()]??1,ic)}<b>${nm}`)}}
 // 메인: 튜토리얼 상자에 도담과 퀘스트 알림
 {const _m4=SCENES.main.html;SCENES.main.html=function(){let h=_m4();if(!S.started)return h;if(QUESTS[S.quest])h=h.replace(/(<button onclick="questGo\(\)" class="mguide[^"]*">)<img src="[^"]*"/,`$1<img src="${UI(S.qready?'dodam1':'dodam3')}" class="mgava"`).replace(/(<button onclick="questGo\(\)" class="mguide[^"]*">)/,`$1<img src="${UI('q_bell')}" class="mgbell">`);return h}}
 // 잠김 안내: 도담 걱정 얼굴
@@ -1265,11 +1266,11 @@ SCENES.hatch.html=function(){ensureHatchSlots();const now=Date.now(),many=S.slot
  const used=S.slots.filter(Boolean).length,rd=readyIdx().length;
  const pods=S.slots.map((x,i)=>{if(!x)return `<div class="pod empty"><div class="podglass"></div><img class="podnest" src="${UI('nestc')}"><b>빈 둥지</b></div>`;
   const e=S.eggs.find(q=>q.eid===x.eid)||x.egg;const sp=byId[e.sid];const tot=x.dur*60000,left=Math.max(0,x.start+tot-now),done=left<=0,pct=tot?Math.min(100,100-left/tot*100):100;
-  return `<div class="pod ${done?'ready':''}" style="--sc:${SC[sp.t]}"><div class="podglass"></div><div class="podtag" style="background:${SC[sp.t]}">${collectionStars(sp.t,14,e.p3)}</div>
+  return `<div class="pod ${done?'ready':''}" style="--sc:${SC[sp.t]}"><div class="podglass"></div><div class="podtag" style="background:${SC[sp.t]}">${collectionStars(sp.t,14,e.p3)}<span>${ai(sp.a,18)} ${esc(sp.n)}</span></div>
    <div class="podegg">${eggSvg(sp,done?'shake':'',many?.9:1.15)}<img class="podstand" src="${UI('g_stand')}"></div>
    ${done?`<button class="btn gold podgo" onclick="hatchSlot(${i})">부화하기!</button>`:`<div class="podbar"><i style="width:${pct}%"></i></div><div class="podtime">${tleft(left)}${e.pers?' <span class="podpers">성격 ?</span>':''}</div>${hgPick(i,left)}`}</div>`}).join('');
  const store=fillStore().filter(e=>labMatches(e,labFilters.hatch));
- const tiles=store.map(e=>{const sp=byId[e.sid];return `<button class="etile" style="--sc:${SC[sp.t]}" onclick="putEgg('${e.eid}')">${eggSvg(sp,'',.62)}<b style="color:${SC[sp.t]}">${collectionStars(sp.t,14,e.p3)}</b><span>${e.pers?'성격 ?':(e.dur?tleft(e.dur*60000):'바로 부화')}</span></button>`}).join('');
+ const tiles=store.map(e=>{const sp=byId[e.sid];return `<button class="etile" style="--sc:${SC[sp.t]}" onclick="putEgg('${e.eid}')">${eggSvg(sp,'',.62)}<strong>${esc(sp.n)}</strong><b style="color:${SC[sp.t]}">${ai(sp.a,17)} ${collectionStars(sp.t,14,e.p3)}</b><span>${e.pers?'성격 ?':(e.dur?tleft(e.dur*60000):'바로 부화')}</span></button>`}).join('');
  return `<div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,32,.25),rgba(8,12,32,.55) 60%,rgba(6,8,22,.92)),url(img/bg2a.webp) 66.66666666666667% 0%/400% 200% no-repeat"></div>
 <button class="btn gray back" onclick="go('main')">←</button><div class="title out">부화소</div><div class="hsub out">보관함에서 알을 누르면 빈 둥지에 들어가요</div>
 <div class="htop"><span class="hchip"><img src="${UI('nestc')}">둥지 <b>${used}/${S.slots.length}</b></span><span class="hchip"><img src="${UI('hour')}">모래시계 <b>${fmt(S.hour)}</b></span></div>
@@ -1367,9 +1368,11 @@ cardStar=function(sp){const c=SC[sp.t];return `<div class="fstar fst2" style="--
 .fst2 .fsn{font-size:26px;font-weight:900;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;letter-spacing:-.5px}
 .fst2 .fsl{font-size:18px;font-weight:900;color:#fff;-webkit-text-stroke:.8px #000;paint-order:stroke fill}`;document.head.appendChild(st)})();
 
-// 부모 카드는 보유 목록 순서를 유지하고 두 조건을 함께 적용한다.
+// 두 부모 목록 모두 별, 자질, 성장 등급순으로 정렬한다.
 SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.a:MIXP.b,other=isA?MIXP.b:MIXP.a;
- const base=labRecords('mixpick'), L=base.filter(d=>labMatches(d,labFilters.mixpick));
+ const base=labRecords('mixpick'), L=base.filter(d=>labMatches(d,labFilters.mixpick)).sort((a,b)=>
+   collectionStarTypes.indexOf(labRank(b))-collectionStarTypes.indexOf(labRank(a))||
+   G.indexOf(b.comp)-G.indexOf(a.comp)||G.indexOf(b.g)-G.indexOf(a.g));
  const tag=(txt,bg,col)=>`<div style="position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:7;padding:3px 14px;border-radius:14px;font-size:19px;font-weight:900;color:${col||'#2a1a00'};background:${bg};border:2px solid #fff;box-shadow:0 2px 8px #000a;white-space:nowrap;pointer-events:none">${txt}</div>`;
  const ring=c=>`<div style="position:absolute;inset:-4px;border-radius:20px;border:4px solid ${c};box-shadow:0 0 18px ${c};z-index:6;pointer-events:none"></div>`;
  const cards=L.map(d=>{const l=mixLeft(d);let on=`MIXP.${MIXP.pickFor}='${d.uid}';go('mix')`,add='',dim=false;
@@ -1385,7 +1388,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611302204';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611302205';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2132,7 +2135,7 @@ GDS.list=[{q:'.fcard',t:'드래곤 카드 보는 법',x:'카드 하나에 중요
  {q:'.fcard .gm',t:'자질 도장',x:'방패 모양은 <b>자질</b>이에요. 태어날 때 정해지는 타고난 재능이고, F부터 SSS까지 있어요.'},
  {q:'.fcard .grw4',t:'성장 등급',x:'위 화살표가 달린 둥근 배지는 <b>성장 등급</b>이에요. 레벨업 할 때 능력치가 얼마나 잘 크는지 보여줘요.'},
  {q:'.fcard .fpers',t:'성격',x:'4성부터는 <b>성격</b>이 붙어요. 성격마다 더 잘 크는 능력치가 달라요.'},
- {q:'.filrow',t:'골라 보기 · 정렬',x:'위쪽 버튼으로 <b>별 등급·속성</b>만 골라 보거나 순서를 바꿀 수 있어요.'},
+ {q:'.lab-filters',t:'골라 보기 · 정렬',x:'위쪽 버튼으로 <b>별 등급·속성</b>만 골라 보거나 순서를 바꿀 수 있어요.'},
  {q:'.fcard',t:'자세히 보기',x:'드래곤을 누르면 상세 화면이 열려요. 눌러 보세요!',act:1}];
 GDS.detail=[{q:'.dpers',t:'성격',x:'이 드래곤의 성격이에요. 옆에 붙은 <b>+%</b>만큼 그 능력치가 더 잘 커요.'},
  {q:'.dhb',t:'자질과 성장',x:'<b>종합 자질</b>은 타고난 재능, <b>성장 등급</b>은 지금까지 얼마나 잘 컸는지예요.'},
@@ -2191,14 +2194,14 @@ function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg"
 // 둥지 10칸 + 알 겹치기
 {const _hh5=SCENES.hatch.html;SCENES.hatch.html=function(){ensureHatchSlots();
  const all=S.eggs,inSlot=new Set(S.slots.filter(Boolean).map(x=>x.eid));const grp={};const keep=[];
- all.forEach(e=>{if(inSlot.has(e.eid)){keep.push(e);return}const k=e.sid+'|'+(e.pers?1:0);if(!grp[k]){grp[k]={e,n:0};keep.push(e)}else if((e.dur||0)<(grp[k].e.dur||0)){keep[keep.indexOf(grp[k].e)]=e;grp[k].e=e}grp[k].n++});
+ all.forEach(e=>{if(inSlot.has(e.eid)){keep.push(e);return}const k=e.sid+'|'+(e.pers?1:0)+'|'+(e.p3?1:0);if(!grp[k]){grp[k]={e,n:0};keep.push(e)}else if((e.dur||0)<(grp[k].e.dur||0)){keep[keep.indexOf(grp[k].e)]=e;grp[k].e=e}grp[k].n++});
  const inventory=all.filter(e=>!inSlot.has(e.eid));const total=inventory.length;S.eggs=keep;let h;try{h=_hh5.apply(this,arguments)}finally{S.eggs=all}
  Object.values(grp).forEach(({e,n})=>{if(n>1)h=h.replace(`onclick="putEgg('${e.eid}')">`,`onclick="putEgg('${e.eid}')"><i class="eggn">×${n}</i>`)});
  h=h.replace(/class="traytab">보관함 <b>\d+<\/b>/,`class="traytab">보관함 <b>${total}</b>`);
- h=h.replace('<div class="hstore">',labFilterBar('hatch',inventory)+'<div class="hstore">');
+ h=h.replace('<div class="hstore">',labFilterBar('hatch',inventory)+`<button class="storage-sale" onclick="eggSellPick()" ${inventory.some(e=>SHELL[byId[e.sid].t])?'':'disabled'}><img src="img/ui6/shells.webp" alt="">일괄 판매</button><div class="hstore scroll">`);
  if(total&&!inventory.some(e=>labMatches(e,labFilters.hatch)))h=h.replace('보관 중인 알이 없어요 · 믹스 연구소에서 알을 만들어 보자!','조건에 맞는 알이 없어요');
  const free=S.slots.some(x=>!x), ready=readyIdx().length, waiting=S.slots.some((x,i)=>x&&hgNeed(i)>0);
- const actions=`<div class="hacts lab-hatch-actions"><button class="btn hb1" onclick="fillPick()" ${total&&free?'':'disabled'}>알 넣기</button><button class="btn hb1" onclick="hourAll()" ${waiting&&S.hour?'':'disabled'}>시간 단축</button><button class="btn" onclick="eggSellPick()" ${inventory.some(e=>SHELL[byId[e.sid].t])?'':'disabled'}>알 판매</button><button class="btn gold" onclick="hatchAll()" ${ready?'':'disabled'}>부화하기 · ${ready}</button></div>`;
+ const actions=`<div class="hacts lab-hatch-actions"><button class="btn hb1" onclick="fillPick()" ${total&&free?'':'disabled'}><img src="${UI('egg0')}" alt="">알 넣기</button><button class="btn hb1" onclick="hourAll()" ${waiting&&S.hour?'':'disabled'}><img src="${UI('hour')}" alt="">시간 단축</button><button class="btn gold" onclick="hatchAll()" ${ready?'':'disabled'}>부화하기 · ${ready}</button></div>`;
  h=h.replace(/<div class="hacts">[\s\S]*?<\/button><\/div>/,actions);
  return h}}
 // 알 판매 (등급 골라서 한 번에)
@@ -2448,7 +2451,7 @@ window.setMain=function(uid){S.main=uid;save();toast('대표 파트너로 정했
  const nm=R.querySelector('b.out');if(nm&&nm.parentNode)nm.insertAdjacentHTML('afterend',`<button class="stb4 ${S.main===uid?'on':''}" onclick="event.stopPropagation();setMain('${uid}')" title="대표 파트너">${S.main===uid?'★':'☆'}</button>`);
  // 아래 버튼 정리
  const rb=[...R.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').startsWith('registerDex('));if(rb){const row=rb.parentNode;const aw=[...row.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').startsWith('awakenOpen('));row.className='bb4';row.removeAttribute('style');
-  row.innerHTML=`<button class="btn gold" onclick="statBig('${uid}')">📊 능력치 상세 보기</button>${aw?aw.outerHTML:''}<button class="btn" onclick="moreMenu('${uid}')">⋯ 더보기</button>`}
+  row.innerHTML=`<button class="btn gold" onclick="statBig('${uid}')">능력치 상세</button>${mixParentButton(d)}${aw?aw.outerHTML:''}<button class="btn" onclick="moreMenu('${uid}')">⋯ 더보기</button>`}
  return T.innerHTML}}
 (function(){const st=document.createElement('style');st.textContent=`
 .sp4{display:flex;flex-direction:column;gap:4px;padding:2px 4px}

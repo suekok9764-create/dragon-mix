@@ -261,7 +261,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  <div class="dpt8"><div class="dpf8"><img src="${faceImg(sp.id)}"><span class="a">${ai(sp.a,34)}</span></div>
   <div class="dpi8"><div class="l1">${leaderBadge(sp)}${collectionStars(sp.t,18,d.p3)}<span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
   <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>성장 ${grw(d.g||'F',29)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
- <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>
+ <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}${mixParentButton(d)}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>
  <div class="dpb8">${body}</div></div>`}
 window.dpDraw8=dpDraw8;
 css8(`.dp8{width:1080px;height:640px;padding:16px 26px 18px !important;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:inset 0 0 0 3px var(--sc),0 10px 40px #000c !important}
@@ -395,25 +395,10 @@ css8(`.hq8{width:760px;padding:20px 26px !important;display:flex;flex-direction:
 .hq8s{font-size:19px;white-space:nowrap}.hq8s b{color:#ffe066}.hq8s b.g{color:#8ce99a}`);
 
 // ---------- 15. 골라 보기: 도감 · 부화소 보관함에도 ----------
-const SEL8={dex:{t:new Set(),a:new Set()},hatch:{t:new Set(),a:new Set()}};
-window.pick8=function(k){closeModal7('ls7');const m=document.createElement('div');m.className='modal';m.id='ls7';const T=new Set(SEL8[k].t),A=new Set(SEL8[k].a);
- const draw=()=>{m.innerHTML=`<div class="glass pop lsw7"><button class="x7" onclick="closeModal7('ls7')">✕</button><div class="t7">골라 보기</div><div class="lsh">별 등급 <small>여러 개 고를 수 있어요</small></div><div class="lsg">${STARS.map(s=>`<button class="${T.has(s)?'on':''}" style="--c:${SC[s]}" data-t="${s}">${s.replace(' ','<br>')}</button>`).join('')}</div>
- <div class="lsh">속성</div><div class="lsg a">${ATTRS.map(a=>`<button class="${A.has(a)?'on':''}" style="--c:${AC[a]}" data-a="${a}">${ai(a,30)}<span>${a}</span></button>`).join('')}</div>
- <div class="lsb"><button class="btn" data-clr="1">모두 해제</button><button class="btn gold" data-ok="1">확인</button></div></div>`;
-  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const s=b.dataset.t;T.has(s)?T.delete(s):T.add(s);draw()});m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const s=b.dataset.a;A.has(s)?A.delete(s):A.add(s);draw()});
-  m.querySelector('[data-clr]').onclick=()=>{T.clear();A.clear();draw()};m.querySelector('[data-ok]').onclick=()=>{SEL8[k]={t:T,a:A};closeModal7('ls7');go(k,undefined,true)}};
- draw();$('#game').appendChild(m)};
-const selOn8=k=>SEL8[k].t.size+SEL8[k].a.size;const selOk8=(k,sp)=>!sp||((!SEL8[k].t.size||SEL8[k].t.has(sp.t))&&(!SEL8[k].a.size||SEL8[k].a.has(sp.a)));
-const selBtn8=k=>`<button class="btn sel8 ${selOn8(k)?'gold':''}" onclick="pick8('${k}')">골라 보기${selOn8(k)?` (${selOn8(k)})`:''}</button>`;
-post7('dex',()=>{const sc=document.querySelector('#game .scene');if(!sc||sc.querySelector('.sel8'))return;const cb=[...sc.querySelectorAll('label,div,button')].find(e=>/등록한 것만/.test(e.textContent)&&e.children.length<4);
- sc.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:210px;top:12px;z-index:40">${selBtn8('dex')}</div>`);
- if(selOn8('dex')){sc.querySelectorAll('.c8').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/dexCard\('([^']+)'/);if(m&&!selOk8('dex',byId[m[1]]))c.style.display='none'});sc.querySelectorAll('.grid5').forEach(g=>{if(![...g.children].some(c=>c.style.display!=='none')){g.style.display='none';const h=g.previousElementSibling;if(h)h.style.display='none'}})}});
-css8(`.btn.sel8{height:40px;padding:0 14px;font-size:16px;white-space:nowrap;flex:none}`);
 css8(`#game .glt{width:auto !important;height:var(--s) !important;min-width:calc(var(--s)*.9)}#game .glt img{height:100% !important;width:auto !important;max-width:none !important;object-fit:contain}
 .sp4 .glt{--s:32px !important}.sp4 .sr4.tot .glt{--s:34px !important}.gt7 .glt{--s:30px !important}.gt4 td .glt{--s:22px !important}`);
 post7('list',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;if(LCOMP)sc.querySelectorAll('.grid5').forEach(g=>g.style.visibility='hidden');
- if(!sc.querySelector('.ls7b')){const b=[...sc.querySelectorAll('button')].find(x=>/카드 보기/.test(x.textContent));if(b){const on=LSEL7.t.size||LSEL7.a.size;b.insertAdjacentHTML('beforebegin',`<button class="btn ls7b ${on?'gold':''}" style="${b.getAttribute('style')||''}" onclick="lsPick7()">골라 보기${on?` (${LSEL7.t.size+LSEL7.a.size})`:''}</button>`)}}
- if(LCOMP&&(LSEL7.t.size||LSEL7.a.size))sc.querySelectorAll('.lr8').forEach(r=>{const m=(r.getAttribute('onclick')||'').match(/'([^']+)'/);const d=m&&byUid(m[1]);if(!d)return;const sp=byId[d.sid];if((LSEL7.t.size&&!LSEL7.t.has(sp.t))||(LSEL7.a.size&&!LSEL7.a.has(sp.a)))r.style.display='none'})});
+});
 
 // ---------- 16. 믹스 결과: 여러 개면 카드 한 장씩(그림자는 카드 안에서만) ----------
 css8(`.gwrap.multi .grow{display:flex;justify-content:center;gap:16px;flex-wrap:nowrap}
@@ -471,5 +456,6 @@ post7('prep',()=>{
    if(sp.ld)card.insertAdjacentHTML('beforeend',leaderBadge(sp,false));
  });
 });
+
 // 3성 희귀+ 첫 부모 믹스 횟수 5번
 {const _mc8=mixCap;mixCap=function(d){if(d&&!d.once&&d.p3&&byId[d.sid]&&byId[d.sid].t==='3성 희귀')return 5;return _mc8(d)}}
