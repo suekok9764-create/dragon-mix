@@ -55,8 +55,17 @@ function lockArt(){
   return '<img class="game-lock" src="img/ui7/i_lock.webp" alt="잠금">';
 }
 
-function collectionGrades(d) {
-  return `<span>자질 ${gLetter(d.comp || d.g || 'F',36)}</span><span>성장 ${grw(d.g || 'F',31)}</span>`;
+function growthPair(d) {
+  if (d.growthPair?.length === 2) return d.growthPair;
+  if (!d.sid || !d.r || !d.uid) return [null,null];
+  const info = gInfo(d);
+  return [info.hpNow,info.fiveNow];
+}
+
+function collectionGrades(d,size=26) {
+  const [hp,total]=growthPair(d);
+  const letter=g=>g ? gLetter(g,size) : '—';
+  return `<span class="quality-label">자질 ${letter(d.comp)}</span><span class="growth-pair" title="체력 성장 / 나머지 5종 종합 성장" aria-label="성장 체력 ${hp||'미확인'}, 종합 ${total||'미확인'}">성장 ${letter(hp)}<i>/</i>${letter(total)}</span>`;
 }
 
 function collectionArt(sp, pers) {
@@ -76,6 +85,8 @@ function dexArtwork(sp,record) {
 
 function collectionCard(sp, record, action, options = {}) {
   const known = !!record;
+  const dexActions=options.archive?`<div class="archive-actions"><button onclick="event.stopPropagation();dexCard('${sp.id}',${!!options.friend})">상세보기</button><button onclick="event.stopPropagation();compareDexSpecies('${sp.id}')">비교하기</button></div>`:'';
+  const displayRecord=record && !record.sid ? {...record,uid:null} : record;
   const pct = options.percent;
   return `<div class="dcard big fcard c7 c8 roster-card ${known ? '' : 'un'}" ${known ? '' : 'data-un="1"'} onclick="${action.replaceAll("&","&amp;").replaceAll('"',"&quot;")}" style="--sc:${known ? SC[sp.t] : '#697696'};--ac:${AC[sp.a]}">
     <div class="c8bg"></div>
@@ -85,20 +96,22 @@ function collectionCard(sp, record, action, options = {}) {
     ${collectionArt(sp,record?.pers)}
     <div class="roster-identity"><b>${esc(record?.nick || sp.n)}</b>${known ? levelArt(record.lv||1) : ''}</div>
     <div class="roster-personality">${known && record.pers ? pchip8(record.pers,16) : ''}${known?leaderBadge(sp):''}</div>
-    <div class="c8bt">${known ? collectionGrades(record) + `<span class="pw" title="전투력">⚔ <b>${fmt(options.power ?? record.pw ?? 0)}</b></span>` : '<span class="unregistered">미등록</span>'}</div>
+    <div class="c8bt">${known ? collectionGrades(displayRecord) + `<span class="pw" title="전투력">⚔ <b>${fmt(options.power ?? record.pw ?? 0)}</b></span>` : ''}</div>${dexActions}
     </div>`;
 }
 
-function openOwnedComparison(initialUid) {
+function openOwnedComparison(initialUid,friend=null) {
   const roster = S.dragons.filter(d => !d.tmp && byId[d.sid]);
-  if (roster.length < 2) { toast('비교하려면 드래곤이 두 마리 필요해요'); return; }
+  if (roster.length < (friend ? 1 : 2)) { toast(friend?'비교할 내 드래곤이 필요해요':'비교하려면 드래곤이 두 마리 필요해요'); return; }
   const first = roster.find(d => d.uid === initialUid) || roster[0];
-  const pair = [first,roster.find(d => d.uid !== first.uid)];
+  const pair = [first,friend || roster.find(d => d.uid !== first.uid)];
   const modal = document.createElement('div');
   modal.className = 'modal collection-modal';
   modal.setAttribute('role','dialog');
-  modal.setAttribute('aria-label','내 드래곤 비교');
-  modal.innerHTML = `<div class="collection-panel compare-panel"><header><h2>내 드래곤 비교</h2><button class="btn compare-swap">좌우 바꾸기</button><button class="x7" aria-label="닫기">✕</button></header>
+  const heading=friend?'친구 드래곤과 비교':'내 드래곤 비교';
+  modal.setAttribute('aria-label',heading);
+  let mode='quality';
+  modal.innerHTML = `<div class="collection-panel compare-panel"><header><h2>${heading}</h2><button class="btn comparison-mode" data-mode="quality">자질 · S급 차이</button><button class="btn comparison-mode" data-mode="stats">현재 능력치</button><button class="btn compare-swap">좌우 바꾸기</button><button class="x7" aria-label="닫기">✕</button></header>
     <div class="compare-pair"></div><div class="compare-values"></div></div>`;
   modal.querySelector('.x7').onclick = () => modal.remove();
   modal.onclick = e => { if (e.target === modal) modal.remove(); };
@@ -115,17 +128,30 @@ function openOwnedComparison(initialUid) {
       const sp = byId[d.sid];
       const options = roster.map(other => `<option value="${esc(other.uid)}" ${other.uid===d.uid?'selected':''} ${other.uid===pair[1-i].uid?'disabled':''}>${esc(labels.get(other.uid))}</option>`).join('');
       return `<section style="--sc:${SC[sp.t]}"><img class="compare-face" src="${faceImg(sp.id)}" alt="">
-        <div><label>${i ? '비교 드래곤' : '기준 드래곤'}<select data-side="${i}">${options}</select></label>
+        <div><label>${i ? '비교 드래곤' : '기준 드래곤'}${friend&&d===friend?`<strong class="friend-fixed">${esc(d.nick||sp.n)} · Lv.${d.lv||'—'}</strong>`:`<select data-side="${i}">${options}</select>`}</label>
         <div class="compare-meta">${leaderBadge(sp)}${collectionStars(sp.t,16,d.p3)} ${d.pers ? pchip8(d.pers,14) : ''}</div></div>
         <div class="compare-grades">${collectionGrades(d)}</div></section>`;
     }).join('');
-    const values = pair.map(d => { const st = stats(d); return [...st, power(st)].map(Math.round); });
+    modal.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    const signed=n=>n==null?'—':n===0?'0':(n>0?'+':'')+fmt(n);
+    if(mode==='quality'){
+      const summary=pair.map(d=>d===friend?d:friendPreviewDragon(d));
+      const innate=r=>{
+        if(!Number.isFinite(r))return '—';
+        const gap=(r-PER_BAND[G.indexOf('S')][0])*100;
+        return gLetter(statGrade(r),23)+` <small>${gap>=0?'+':''}${gap.toFixed(1)}%p</small>`;
+      };
+      modal.querySelector('.compare-values').innerHTML=`<table><caption>자질은 S급 하한과의 차이(%p), 능력치는 같은 종·레벨의 S급 대비 차이예요.</caption><thead><tr><th>능력치</th><th>기준 자질</th><th>능력치 차이</th><th>비교 자질</th><th>능력치 차이</th></tr></thead><tbody>${ST.map((s,i)=>`<tr><th style="color:${STC[s]}">${s}</th>${summary.map(x=>`<td>${innate(x.r?.[i])}</td><td>${signed(x.sDelta?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>${friend&&!friend.sDelta?'<small>친구가 새 버전에서 프로필을 갱신하면 S급 차이가 표시돼요.</small>':''}`;
+      return;
+    }
+    const values = pair.map(d => { if(d===friend) return [...(d.values||Array(6).fill(null)),d.pw];const st=stats(d);return [...st,power(st)].map(Math.round); });
     const names = [...ST,'전투력'];
     modal.querySelector('.compare-values').innerHTML = `<table><thead><tr><th>현재 능력치</th><th>기준</th><th>비교</th><th>차이 <small>(비교 − 기준)</small></th></tr></thead><tbody>${names.map((name,i) => {
-      const [a,b] = values.map(v => v[i]); const diff = b-a;
-      return `<tr><th style="color:${STC[name] || '#ffd875'}">${name}</th><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${diff>0?'gain':diff<0?'loss':''}">${diff>0?'+':''}${fmt(diff)}</td></tr>`;
+      const [a,b] = values.map(v => v[i]); const diff = Number.isFinite(a)&&Number.isFinite(b)?b-a:null;
+      return `<tr><th style="color:${STC[name] || '#ffd875'}">${name}</th><td>${Number.isFinite(a)?fmt(a):'—'}</td><td>${Number.isFinite(b)?fmt(b):'—'}</td><td class="${diff>0?'gain':diff<0?'loss':''}">${signed(diff)}</td></tr>`;
     }).join('')}</tbody></table>`;
   }
+  modal.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
   modal.onchange = e => {
     const side = Number(e.target.dataset.side);
     const next = roster.find(d => d.uid === e.target.value);
@@ -142,7 +168,7 @@ function openAuraGuide() {
   m.innerHTML = `<div class="collection-panel"><header><h2>성격 오라 <small>${TRAIT_ART.size}종</small></h2><button class="x7" aria-label="닫기">✕</button></header><div class="aura-grid">${Array.from(TRAIT_ART,([name,art]) => {
     const bonus = Object.entries(persBonus(name));
     const text = bonus.length === 6 ? '모든 성장치 +'+bonus[0][1]+'%' : bonus.map(([s,n]) => s+' +'+n+'%').join(' · ');
-    return `<article><img src="${art.image}" alt="${art.motif}" loading="lazy"><div><b>${name}</b> <small>${persTier(name)}</small><p>${art.motif}</p><span>${text}</span></div></article>`;
+    return `<article><img src="${art.image}" alt="${art.motif}" loading="lazy"><div>${pchip8(name,18)}<p>${art.motif}</p><span>${text}</span></div></article>`;
   }).join('')}</div></div>`;
   m.querySelector('.x7').onclick = () => m.remove();
   m.onclick = e => { if(e.target===m) m.remove(); };
@@ -151,9 +177,10 @@ function openAuraGuide() {
 
 function friendPreviewDragon(d) {
   if(!d||!byId[d.sid])return null;
-  const values=stats(d);
+  const values=stats(d), info=gInfo(d);
   return {sid:d.sid,lv:d.lv||1,nick:d.nick||'',pers:d.pers||null,p3:!!d.p3,
     g:d.g||null,comp:d.comp||null,r:d.r||null,aw:d.aw||0,awb:d.awb||null,
+    growthPair:[info.hpNow,info.fiveNow],sDelta:info.base.map((v,i)=>Math.round(v-info.sval[i])),
     values:values.map(Math.round),pw:Math.round(power(values))};
 }
 
@@ -175,9 +202,7 @@ function teamForProfile(p,mode) {
   const sum=members.every(d=>Number.isFinite(d.pw))?members.reduce((n,d)=>n+d.pw,0):null;
   return {label:current?'현재 편성':'최강 편성',members,sum};
 }
-function sharedGrades(d){
-  return `<span>자질 ${d.comp?gLetter(d.comp,28):'—'}</span><span>성장 ${d.g?grw(d.g,26):'—'}</span>`;
-}
+function sharedGrades(d){return collectionGrades(d,23)}
 function sharedArt(d,index){
   const sp=byId[d.sid];
   return `<button class="shared-dragon" data-dragon="${index}" style="--sc:${SC[sp.t]}" aria-label="${esc(d.nick||sp.n)} 상세">
@@ -219,10 +244,10 @@ function openSharedDragon(d){
   modal.innerHTML=`<section class="public-panel"><div class="shared-detail-art">${traitPortrait(sp,d.pers,{full:true}) || `<img src="${img(sp.id)}" alt="">`}</div><div class="shared-detail-data">
     <div>${collectionStars(sp.t,23,d.p3)}　${ai(sp.a,28)} ${sp.a}</div>
     <h2>${esc(d.nick||sp.n)} <small>Lv.${d.lv??'—'}</small></h2>${d.nick&&d.nick!==sp.n?`<p>${esc(sp.n)}</p>`:''}
-    <div class="shared-grades">${sharedGrades(d)}</div><p>전투력 <b>${Number.isFinite(d.pw)?fmt(d.pw):'—'}</b>${d.pers?'　·　'+esc(d.pers):''}</p>
+    <div class="shared-grades">${sharedGrades(d)}</div><p>전투력 <b>${Number.isFinite(d.pw)?fmt(d.pw):'—'}</b>${d.pers?pchip8(d.pers,17):''}</p>
     ${exact?`<dl class="shared-stat-grid">${ST.map((s,i)=>`<div><dt style="color:${STC[s]}">${s}</dt><dd>${fmt(d.values[i])}</dd></div>`).join('')}</dl>`:'<p>세부 능력치는 친구의 다음 프로필 갱신 후 표시돼요.</p>'}
-    </div><footer><button class="btn gray">닫기</button></footer></section>`;
-  modal.onclick=e=>{if(e.target===modal||e.target.closest('footer button'))modal.remove()};
+    </div><footer><button class="btn compare-friend">내 드래곤과 비교</button><button class="btn gray">닫기</button></footer></section>`;
+  modal.onclick=e=>{if(e.target.closest('.compare-friend'))openOwnedComparison(null,d);else if(e.target===modal||e.target.closest('footer .gray'))modal.remove()};
   document.getElementById('game').append(modal);
 }
 function showFriendProfile(id) {

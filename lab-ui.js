@@ -109,6 +109,12 @@ function incubateMixResult(button,ids) {
   if(count)toast('부화 시작 '+count+'개'+(available.size>count?' · 보관함 '+(available.size-count)+'개':''));
 }
 
+function fillHighest(){
+  const available=fillStore();
+  if(!available.length || !S.slots.includes(null))return;
+  fillSel(false,available);
+}
+
 function startHatchClock() {
   clearInterval(window._ht);
   const times=()=>S.slots.map((slot,i)=>slot?slot.eid+'/'+hgNeed(i):'').join('|');
@@ -117,7 +123,7 @@ function startHatchClock() {
     if(SCENE!=='hatch'){clearInterval(window._ht);return}
     if(document.querySelector('.modal'))return;
     if(times()!==state){hatchStoreTop=document.querySelector('.hstore')?.scrollTop||0;go('hatch',undefined,true);return}
-    document.querySelectorAll('.pods .pod').forEach((pod,i)=>{
+    document.querySelectorAll('.incubator-grid .incubator-cell').forEach((pod,i)=>{
       const slot=S.slots[i],time=pod.querySelector('.podtime');
       if(!slot||!time)return;
       const total=slot.dur*60000, left=Math.max(0,slot.start+total-Date.now());

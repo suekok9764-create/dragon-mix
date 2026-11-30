@@ -248,7 +248,7 @@ function hresShow7(animate=false,scrollTop=0){
     <span class="hat">${ai(sp.a,26)} ${sp.a}</span></span>
     <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong>${collectionStars(sp.t,20,d.p3)}</span>
     <span class="hatch-grades">${collectionGrades(d)}</span>
-    <span class="hatch-nature" style="--nature:${PTC[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?`<small>${esc(tier)} 성격</small><strong>${esc(d.pers)}</strong>`:'성격 없음'}</span>
+    <span class="hatch-nature" style="--nature:${PTB8[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?pchip8(d.pers,17):'성격 없음'}</span>
     ${dragons.length===1 && bonus?`<span class="hatch-bonus">${esc(bonus)}</span>`:''}</button>`;
  }).join('');
  modal.innerHTML=`<div class="hr7${dragons.length>5?' hatch-batch':''}" data-count="${dragons.length}"><header class="hrt"><b>${dragons.length===1?'드래곤 부화':'일괄 부화 · '+dragons.length+'마리'}</b><button class="btn reveal-skip">바로 공개</button></header>
@@ -315,7 +315,7 @@ window.moreMenu=function(uid){const d=byUid(uid);if(!d)return;const sp=byId[d.si
  <button onclick="closeModal7('mm7');toggleLock('${uid}')"><img src="img/ui7/i_${d.lock?'unlock':'lock'}.webp"><b>${d.lock?'잠금 풀기':'잠그기'}</b><small>놓아주기·재료에서 빠져요</small></button>
  <button class="red" onclick="closeModal7('mm7');release('${uid}')"><img src="${UIP.ess||'img/ui7/i_coin.webp'}"><b>놓아주기</b><small>골드와 정수를 받아요</small></button></div></div>`;$('#game').appendChild(m)};
 {const _rd7=registerDex;registerDex=function(uid){const r=_rd7.apply(this,arguments);const d=byUid(uid);if(d&&S.dex[d.sid])S.dex[d.sid].uid=uid;save();return r}}
-function dexSync7(){Object.entries(S.dex||{}).forEach(([sid,x])=>{const d=x&&x.uid&&byUid(x.uid);if(!d)return;x.lv=d.lv;x.g=d.g;x.comp=d.comp;x.pers=d.pers;x.r=d.r;try{x.pw=Math.round(power(stats(d)))}catch(e){}})}
+function dexSync7(){Object.entries(S.dex||{}).forEach(([sid,x])=>{const d=x&&x.uid&&byUid(x.uid);if(!d)return;x.lv=d.lv;x.g=d.g;x.comp=d.comp;x.pers=d.pers;x.r=d.r;x.growthPair=growthPair(d);try{x.pw=Math.round(power(stats(d)))}catch(e){}})}
 {const _dx7=SCENES.dex.html;SCENES.dex.html=function(){try{dexSync7()}catch(e){}return _dx7.apply(this,arguments)}}
 (function(){const st=document.createElement('style');st.textContent=`
 #dcardbig .daura4{width:100% !important;bottom:-4% !important;transform:translateX(-50%) scaleY(.38) !important;transform-origin:50% 100%;opacity:.9}
@@ -349,9 +349,9 @@ function dxStats7(sid,g,mine){const sp=byId[sid];const lv=DX7.lv;const rec=S.dex
  if(d){const gw=growth(d);return {st:ST.map((_,i)=>Math.round(sp.l[i]*d.r[i]+gw[i]*(lv-1))),g:d.g,comp:d.comp,pers:d.pers,mine:true}}
  const gi=G.indexOf(g);const b=PER_BAND[gi];const r=(b[0]+b[1])/2;const gg=G[Math.min(gi,6)];return {st:ST.map((_,i)=>Math.round(sp.l[i]*r+sp.g[i]*GM[gg]*(1+(r-1)/2)*(lv-1))),g:gg,comp:g}}
 function dxCard7(sid,side,o,other,solo=false){const sp=byId[sid];const un=!S.dex[sid];const pw=Math.round(o.st[0]/4+o.st.slice(1).reduce((a,b)=>a+b,0));const opw=other?Math.round(other.st[0]/4+other.st.slice(1).reduce((a,b)=>a+b,0)):null;const gk=side==='L'?'ga':'gb',mk=side==='L'?'ma':'mb';const reg=S.dex[sid]&&S.dex[sid].uid&&byUid(S.dex[sid].uid);
- return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`<span class="vp">${esc(o.pers)}</span>`:''}</div></div></div>`}
+ return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`${pchip8(o.pers,15)}`:''}</div></div></div>`}
 
- <div class="dcg">${o.mine?`<span class="mine7">내 드래곤 · 자질 ${gr(o.comp,24)} 성장 ${gr(o.g,24)}</span>`:G.map(g=>`<button class="${DX7[gk]===g?'on':''}" onclick="DX7.${gk}='${g}';dxDraw7()">${g}</button>`).join('')}</div>
+ <div class="dcg">${o.mine?`<span class="mine7">내 드래곤 · ${collectionGrades(reg,23)}</span>`:G.map(g=>`<button class="${DX7[gk]===g?'on':''}" onclick="DX7.${gk}='${g}';dxDraw7()">${g}</button>`).join('')}</div>
  <table class="vt dct">${ST.map((s,i)=>{const v=o.st[i],w=other?other.st[i]:null;return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv"><b class="${w==null?'':v>w?'up':v<w?'dn':''}">${fmt(v)}</b></td></tr>`}).join('')}<tr class="tt"><td class="sn">전투력</td><td class="sv"><b class="${opw==null?'':pw>opw?'up':pw<opw?'dn':''}">${fmt(pw)}</b></td></tr></table>
  ${reg?`<button class="mybtn7 ${DX7[mk]?'on':''}" onclick="DX7.${mk}=!DX7.${mk};dxDraw7()">${DX7[mk]?'등급으로 보기':'내 드래곤으로 비교해 보기'}</button>`:'<div class="mybtn7 off">도감 대표 드래곤이 없어요</div>'}</div>`}
 function dxLevel7(input){
@@ -374,6 +374,10 @@ function dxDraw7(){closeModal7('dx7m');const m=document.createElement('div');m.c
  ${body}
  <div class="dxlv7"><button onclick="DX7.lv=Math.max(1,DX7.lv-1);dxDraw7()">−</button><b>Lv.${DX7.lv}</b><input type="range" min="1" max="100" value="${DX7.lv}" aria-label="도감 능력치 레벨" oninput="dxLevel7(this)"><button onclick="DX7.lv=Math.min(100,DX7.lv+1);dxDraw7()">+</button>${Bs?`<button class="sw7" onclick="DX7.b=null;dxDraw7()">비교 끝내기</button>`:''}<button class="btn gray dex-close" onclick="closeModal7('dx7m')">닫기</button></div></div>`;
  $('#game').appendChild(m)}
+function compareDexSpecies(sid){
+ DX7={...DX7,a:sid,b:null,pt:null,ma:false,mb:false,ga:S.dex[sid]?.comp||'B',gb:'B'};
+ dxDraw7();dxPick7();
+}
 window.dxPick7=function(){closeModal7('dxp7');const t=DX7.pt||byId[DX7.a].t;const L=DR.filter(d=>d.t===t&&d.id!==DX7.a);const m=document.createElement('div');m.className='modal';m.id='dxp7';
  m.innerHTML=`<div class="glass pop dxp7"><button class="x7" onclick="closeModal7('dxp7')">✕</button><div class="t7">비교할 드래곤 고르기</div><div class="dpt7">${STARS.map(s=>`<button class="${s===t?'on':''}" style="--c:${SC[s]}" onclick="DX7.pt='${s}';dxPick7()">${s.split(' ')[0]}</button>`).join('')}</div><div class="dpg7">${L.map(d=>`<button onclick="DX7.b='${d.id}';closeModal7('dxp7');dxDraw7()"><img class="${S.dex[d.id]?'':'un7'}" src="${faceImg(d.id)}"><span>${esc(d.n)}</span></button>`).join('')}</div></div>`;$('#game').appendChild(m)};
 dexCard=function(sid,friend){if(friend&&window._dxOld)return window._dxOld(sid,friend);closeModal();DX7={...DX7,a:sid,b:null,pt:null,ma:false,mb:false};if(S.dex[sid]&&S.dex[sid].comp)DX7.ga=S.dex[sid].comp;dxDraw7()};
@@ -500,25 +504,6 @@ post7('bag',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;c
 .bggrid .bgit[style*="--c"]{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--c) 38%,#141a38),#0b1130 78%) !important;box-shadow:inset 0 0 0 3px var(--c) !important}
 `;document.head.appendChild(st)})();
 (function(){const st=document.createElement('style');st.textContent=`.bggrid .bgit[style*="--c"]::after,.bggrid .bgit[style*="--c"]::before{display:none !important}`;document.head.appendChild(st)})();
-
-// ---------- 15. 부화소: 둥지가 한 화면에 다 보이게 · 둥지를 누르면 그 알 전용 모래시계 창 ----------
-post7('hatch',()=>{const p=document.querySelector('#game .pods');if(!p)return;const pods=[...p.children].filter(x=>x.classList.contains('pod'));const n=pods.length;if(!n)return;const two=n>10;const cols=two?Math.ceil(n/2):n;
- p.classList.add('pods7');if(two)p.classList.add('two7');p.style.gridTemplateColumns=`repeat(${cols},1fr)`;
- pods.forEach((pd,i)=>{const hg=pd.querySelector('.hgp');if(!hg)return;const t=pd.querySelector('.podtime');const quick=document.createElement('button');quick.className='hq7';quick.innerHTML=`<img src="${UIP.hour}">모래시계`;quick.onclick=e=>{e.stopPropagation();hgPop7(pd,i)};hg.after(quick);pd.addEventListener('click',e=>{if(e.target.closest('button'))return;hgPop7(pd,i)})});
- const sel=[...document.querySelectorAll('#game .scene button')].find(b=>/골라 넣기/.test(b.textContent));if(sel)sel.innerHTML=sel.innerHTML.replace('골라 넣기','알 넣기')});
-function hgPop7(pd,i){closeModal7('hg7');const hg=pd.querySelector('.hgp'),ht=pd.querySelector('.hgt');if(!hg)return;const tag=pd.querySelector('.podtag'),eg=pd.querySelector('.podegg'),tm=pd.querySelector('.podtime');
- const m=document.createElement('div');m.className='modal';m.id='hg7';m.innerHTML=`<div class="glass pop hgw7"><button class="x7" onclick="closeModal7('hg7');go('hatch',undefined,true)">✕</button><div class="t7">모래시계 쓰기</div><div class="hgb7"><div class="hge7">${tag?tag.outerHTML:''}${eg?eg.outerHTML:''}</div><div class="hgr7"><div class="hgtm">${tm?tm.textContent.replace('성격 ?',''):''}</div><div class="hgn7">모래시계 1개 = 부화 20분 빨리 · 보유 ${fmt(S.hour)}</div><div class="hgc7"></div></div></div></div>`;
- $('#game').appendChild(m);const c=m.querySelector('.hgc7');c.appendChild(hg);if(ht)c.appendChild(ht);hg.querySelectorAll('button').forEach(b=>{const on=b.getAttribute('onclick')||'';if(/hgUse/.test(on))b.addEventListener('click',()=>setTimeout(()=>{closeModal7('hg7');go('hatch',undefined,true)},60))})}
-(function(){const st=document.createElement('style');st.textContent=`
-.pods.pods7{display:grid !important;gap:8px !important;overflow:hidden !important;padding:0 6px}.pods.pods7 .pod{width:auto !important;min-width:0 !important;margin:0 !important;cursor:pointer}
-.pods.pods7 .pod .hgp,.pods.pods7 .pod .hgt{display:none !important}.pods.pods7 .podtime{font-size:17px !important;white-space:nowrap}.pods.pods7 .podpers{display:none}
-.pods.pods7.two7{grid-template-rows:1fr 1fr}.pods.pods7.two7 .pod{height:auto !important}.pods.pods7.two7 .podegg{transform:scale(.7);transform-origin:50% 100%;margin-top:-26px}.pods.pods7.two7 .podtag{font-size:14px !important;padding:1px 6px !important}.pods.pods7.two7 .podtime{font-size:14px !important}
-.hq7{display:flex;align-items:center;gap:3px;margin:4px auto 0;padding:3px 10px;border-radius:10px;border:2px solid #d4a84a;background:linear-gradient(#ffe066,#f08c00);color:#3a2200;font-weight:900;font-size:15px;white-space:nowrap}.hq7 img{width:18px;height:18px}
-.pods.pods7.two7 .hq7{font-size:12px;padding:1px 6px}
-.hgw7{width:760px;padding:22px 26px;position:relative}.hgb7{display:flex;gap:20px;align-items:center}.hge7 .podtag{position:static !important;transform:none !important}.hge7{width:220px;display:flex;flex-direction:column;align-items:center;gap:8px}.hge7 .podegg{transform:scale(1.3);margin:20px 0}
-.hgr7{flex:1;display:flex;flex-direction:column;gap:10px;align-items:center}.hgtm{font-size:30px;font-weight:900}.hgn7{color:#cfd6ff;font-size:17px}
-.hgc7 .hgp{display:flex !important;gap:10px;align-items:center;justify-content:center;transform:scale(1.4);margin:16px 0}.hgc7 .hgt{display:block !important;font-size:18px;color:#ffe28a;text-align:center;margin-top:10px}
-`;document.head.appendChild(st)})();
 
 // ---------- 16. 믹스: 고른 부모는 맨 앞에 · 가리지 않게 / 결과 알에 속성 + 뒤에 드래곤 실루엣 / 빛·어둠 확률 합치기 ----------
 {const _gr7=gReveal;gReveal=function(box,pl,e,hint){const r=_gr7.apply(this,arguments);try{const sp=byId[e.sid];if(!box.querySelector('.gsil7')){const eg=box.querySelector('.gegg');if(eg){eg.insertAdjacentHTML('afterbegin',`<img class="gsil7" src="${imgT(sp.id)}">`)}const rs=box.querySelector('.gres');if(rs)rs.insertAdjacentHTML('afterbegin',`<span class="gat7">${ai(sp.a,26)}${sp.a}</span>`)}}catch(x){}return r}}

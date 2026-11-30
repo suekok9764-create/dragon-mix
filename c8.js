@@ -26,7 +26,7 @@ function bqDraw8(keepInput){const m=document.getElementById('bq8');if(!m||!BQ8)r
  function sum(){return `${o.coinBalance?`<div class="bq8line sm"><span>연구 코인</span><b>${fmt(S.coin)} → ${fmt(S.coin+n)}개</b></div>`: ''}<div class="bq8line"><span>${o.unit?`개당 ${fmt(o.unit)}`:'가격'}${n>1&&o.unit?` × ${fmt(n)}개`:''}</span><b>${o.sell?'+':''}${fmt(cost)} 골드</b></div><div class="bq8line sm"><span>지금 골드 ${fmt(S.gold)}</span><span>→</span><b class="${lack?'no':''}">${o.sell?'판매':'구매'} 후 ${fmt(after)}</b></div>${lack?'<div class="bq8warn">골드가 부족해요</div>':''}`}
  m.innerHTML=`<div class="glass pop bq8"><div class="t7">${o.sell?'판매 확인':'구매 확인'}</div>
  <div class="bq8it"><div class="bq8ic">${o.icon||''}</div><div class="bq8nm"><b>${o.name}</b><span>${o.desc||''}</span></div></div>
- ${mx>1?`<div class="bq8q"><button class="btn gray" onclick="bqSet8(BQ8.n-10)">−10</button><button class="btn gray" onclick="bqSet8(BQ8.n-1)">−1</button><input class="bq8in" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" oninput="if(this.value) bqSet8(this.value);else this.closest('.bq8').querySelector('.bq8go').disabled=true" onchange="bqSet8(this.value);this.value=BQ8.n"><button class="btn gray" onclick="bqSet8(BQ8.n+1)">+1</button><button class="btn gray" onclick="bqSet8(BQ8.n+10)">+10</button><button class="btn blue8" onclick="bqSet8(${o.sell?mx:'bqMax8()'})">최대</button></div><div class="bq8lim">${o.limTxt||`최대 ${fmt(mx)}개`}</div>`:''}
+ ${mx>1?`<div class="bq8q"><button class="btn gray" onclick="bqSet8(BQ8.n-10)">−10</button><button class="btn gray" onclick="bqSet8(BQ8.n-1)">−1</button><input class="bq8in" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" oninput="if(this.value) bqSet8(this.value);else this.closest('.bq8').querySelector('.bq8go').disabled=true" onchange="bqSet8(this.value);this.value=BQ8.n"><button class="btn gray" onclick="bqSet8(BQ8.n+1)">+1</button><button class="btn gray" onclick="bqSet8(BQ8.n+10)">+10</button>${o.name==='미끼'?'<button class="btn blue8" onclick="bqSet8(100)">100개</button>':''}<button class="btn blue8" onclick="bqSet8(${o.sell?mx:'bqMax8()'})">최대</button></div><div class="bq8lim">${o.limTxt||`최대 ${fmt(mx)}개`}</div>`:''}
  <div class="bq8sum">${sum()}</div>
  <footer class="purchase-actions"><button class="btn gold bq8go" ${lack?'disabled':''} onclick="bqGo8()">${o.sell?'판매':'구매'}</button><button class="btn gray" onclick="closeModal7('bq8')">닫기</button></footer></div>`}
 window.bqGo8=function(){if(!BQ8)return;const o=BQ8.o,n=BQ8.n,c=o.costN(n);if(!o.sell&&S.gold<c){lockMsg('골드가 부족해요');return}closeModal7('bq8');const r=o.go(n,c);BQ8=null;if(r!==false&&o.after)o.after()};
@@ -91,7 +91,7 @@ css8(`.nqp .x7{top:14px !important}.nqgrid8{display:grid;grid-template-columns:r
 
 // ---------- 4. 드래곤 카드 새로 (한 줄 4장 · 이름 가운데 · 성격은 이름 앞) ----------
 const PTB8={단일:'#adb5bd',복합:'#4dabf7',삼중:'#b197fc',유일:'#ffd43b'};
-const pchip8=(p,sz)=>{if(!p)return '';const t=persTier(p);return `<span class="ps8" style="--pc:${PTB8[t]};font-size:${sz||16}px">${p}${t!=='단일'?`<i>${t}</i>`:''}</span>`};
+const pchip8=(p,sz)=>{if(!p)return '';const t=persTier(p);return `<span class="ps8" style="--pc:${PTB8[t]};font-size:${sz||16}px"><b>${esc(p)}</b><i>${t}</i></span>`};
 window.pchip8=pchip8;
 function card8(d,on,o={}){const sp=byId[d.sid];const inP=S.party.includes(d.uid),trip=S.trip===d.uid;let p=0;try{p=Math.round(gInfo(d).fivePct)}catch(e){}
  const bd=[inP?'<i class="b8 p">파티</i>':'',trip?'<i class="b8 t">견학</i>':'',d.p3?'<i class="b8 k">3성+</i>':'',d.lock?`<img class="lk8" src="img/ui7/i_lock.webp">`:''].join('');
@@ -127,7 +127,7 @@ css8(`#game .scene .grid5{grid-template-columns:repeat(4,1fr) !important;column-
  const hd=(k,t)=>`<button class="lch ${LCS===k?'on':''}" onclick="LCS='${k}';go('list',undefined,true)">${t}${LCS===k?' ▼':''}</button>`;
  const rows=L.map(({d,I})=>{const sp=byId[d.sid];return `<button class="lr8" style="--sc:${SC[sp.t]}" onclick="go('detail','${d.uid}')"><span class="fc"><img src="${faceImg(sp.id)}"></span>
   <span class="nm"><span class="t1">${pchip8(d.pers,14)}<b>${esc(d.nick||sp.n)}</b></span><span class="t2">${collectionStars(sp.t,16,d.p3)}${leaderBadge(sp,false)}</span></span>
-  <span class="at">${ai(sp.a,30)}<small>${sp.a}</small></span><span class="lv">Lv.<b>${d.lv}</b></span><span class="g">${gLetter(d.comp||'F',32)}</span><span class="g">${grw(d.g||'F',28)}</span>
+  <span class="at">${ai(sp.a,30)}<small>${sp.a}</small></span><span class="lv">Lv.<b>${d.lv}</b></span><span class="g">${gLetter(d.comp||'F',32)}</span><span class="g growth-pair" title="체력 / 종합">${growthPair(d).map(g=>gLetter(g,24)).join(' / ')}</span>
   <span class="ss">${ST.map((s,k)=>`<span><small style="color:${STC[s]}">${s}</small>${gLetter(I.now[k],24)}</span>`).join('')}</span><span class="p ${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</span></button>`}).join('');
  return h.slice(0,i)+`<div class="lc9 lc8"><div class="lh8"><span></span><span>드래곤</span><span>속성</span>${hd('lv','레벨')}<span>자질</span><span>성장</span><span>능력치별 지금 등급</span>${hd('pct','성장률')}</div><div class="lcb">${rows||'<div class="lce">조건에 맞는 드래곤이 없어요</div>'}</div></div>`}}
 css8(`.lc9.lc8{top:212px !important;background:#0c1431 !important}.lc8 .lh8,.lr8{display:grid;grid-template-columns:72px minmax(240px,1fr) 64px 84px 64px 64px 372px 96px;align-items:center;gap:8px;padding:0 14px}
@@ -143,8 +143,8 @@ css8(`.lc9.lc8{top:212px !important;background:#0c1431 !important}.lc8 .lh8,.lr8
 // ---------- 6. 작은 드래곤 칸 (견학 · 계승 고르기) ----------
 const GI8=g=>G.indexOf(g||'F');
 window.sort8=(a,b)=>{const A=byId[a.sid],B=byId[b.sid];return STARS.indexOf(B.t)-STARS.indexOf(A.t)||GI8(b.comp)-GI8(a.comp)||b.lv-a.lv||(power(stats(b))-power(stats(a)))};
-function tile8(d,on,cls,foot){const sp=byId[d.sid];return `<button class="tl8 ${cls||''}" style="--sc:${SC[sp.t]}" onclick="${on}"><span class="tf8"><img src="${faceImg(sp.id)}"><span class="ta8">${ai(sp.a,26)}</span><span class="tg8">${gLetter(d.comp||'F',30)}</span></span>
- <span class="tst8">${collectionStars(sp.t,12,d.p3)}</span><b class="tn8">${esc(d.nick||sp.n)}</b><span class="tp8">${d.pers?pchip8(d.pers,13):'<i class="np8">성격 없음</i>'}</span><span class="tlv8">${foot||`Lv.<b>${d.lv}</b>`}</span></button>`}
+function tile8(d,on,cls,foot){const sp=byId[d.sid];return `<button class="tl8 ${cls||''}" style="--sc:${SC[sp.t]}" onclick="${on}"><span class="tf8"><img src="${faceImg(sp.id)}"><span class="ta8">${ai(sp.a,26)}</span></span>
+ <span class="tst8">${collectionStars(sp.t,12,d.p3)}</span><b class="tn8">${esc(d.nick||sp.n)}</b><span class="tile-grade-pair">${collectionGrades(d,16)}</span><span class="tp8">${d.pers?pchip8(d.pers,13):'<i class="np8">성격 없음</i>'}</span><span class="tlv8">${foot||`Lv.<b>${d.lv}</b>`}</span></button>`}
 window.tile8=tile8;
 css8(`.tg8w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;overflow-y:auto;padding:4px 2px 8px}
 .tl8{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 8px;border-radius:16px;border:0;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 34%,#141b44),#0c1230);box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--sc) 80%,transparent)}
@@ -195,7 +195,7 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
  if(identity){
   const footer=identity.parentNode; footer.classList.add('detail-identity');
   const bonus=footer.querySelector('.dpb');
-  if(bonus && persTier(d.pers)==='유일')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
+  if(bonus && d.pers){const values=Object.values(persBonus(d.pers));if(values.length===6 && new Set(values).size===1)bonus.innerHTML=`<span>모든 성장치 <b>+${values[0]}%</b></span>`}
   identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
  }
  if(cb && sp.ld)cb.querySelector('.dn8b')?.insertAdjacentHTML('beforeend',leaderBadge(sp));
@@ -205,7 +205,7 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
    const header=panel.querySelector('.hd4');
    const info=gInfo(d);
    header.innerHTML=`<span><small>체력 성장</small>${gLetter(info.hpNow,36)}</span>
-     <span><small>나머지 5종 성장</small>${gLetter(info.fiveNow,36)}</span>
+     <span><small>종합 성장 · 나머지 5종</small>${gLetter(info.fiveNow,36)}</span>
      <span><small>전투력</small><b class="pw">${fmt(power(stats(d)))}</b></span>`;
    const tabs=panel.querySelector('.tab')?.parentElement;
    if(tabs)tabs.classList.add('detail-tabs');
@@ -260,7 +260,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  m.innerHTML=`<div class="glass pop dp8" style="--sc:${SC[sp.t]}"><button class="x7" onclick="closeModal7('dp8')">✕</button>
  <div class="dpt8"><div class="dpf8">${traitPortrait(sp,d.pers) || `<img src="${faceImg(sp.id)}" alt="">`}<span class="a">${ai(sp.a,34)}</span></div>
   <div class="dpi8"><div class="l1">${leaderBadge(sp)}${collectionStars(sp.t,18,d.p3)}<span class="at" style="color:${AC[sp.a]}">${sp.a} 속성</span></div><div class="l2">${pchip8(d.pers,18)}<b>${esc(d.nick||sp.n)}</b><span>Lv.<b>${d.lv}</b></span></div>
-  <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span><span>자질 ${gLetter(d.comp||'F',34)}</span><span>성장 ${grw(d.g||'F',29)}</span><span>지금 종합 ${gLetter(I.hpNow,30)}<em>/</em>${gLetter(I.fiveNow,38)}</span><span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
+  <div class="l3"><span>전투력 <b>${fmt(pw)}</b></span>${collectionGrades(d,30)}<span>성장률 <b class="${I.fivePct>=100?'hi':''}">${Math.round(I.fivePct)}%</b></span></div></div></div>
  <div class="dptb8">${[['stat','능력치'],['skill','스킬'],['story','이야기']].map(([k,t])=>`<button class="tab lg ${DP8.tab===k?'on':''}" onclick="DP8.tab='${k}';dpDraw8()">${t}</button>`).join('')}${mixParentButton(d)}<button class="btn gold dpgo8" onclick="closeModal7('dp8');go('detail','${d.uid}')">드래곤 화면으로</button></div>
  <div class="dpb8">${body}</div></div>`}
 window.dpDraw8=dpDraw8;
@@ -345,8 +345,8 @@ css8(`.vc7 .vn{display:flex;align-items:center;gap:8px;white-space:nowrap;min-wi
 {const _dsb8=drawSkillbar;drawSkillbar=function(){_dsb8();const b=document.getElementById('skillbar');if(!b)return;b.querySelectorAll('div').forEach(e=>{if(e.children.length===0||[...e.children].every(c=>c.tagName==='BR'||c.tagName==='B'||c.tagName==='SPAN')){if(/기본 공격/.test(e.textContent)&&!e.querySelector('div')){e.style.width='auto';e.style.whiteSpace='nowrap';e.querySelectorAll('br').forEach(x=>x.replaceWith(' '))}}})}}
 
 // ---------- 11. 도감 카드도 같은 모양 ----------
-dexCardH=function(sp,r,t,owner){return collectionCard(sp,r,`dexCard('${sp.id}',${!!owner})`)}
-dexCardU=function(sp,owner){return collectionCard(sp,null,`dexCard('${sp.id}',${!!owner})`)}
+dexCardH=function(sp,r,t,owner){return collectionCard(sp,r,`dexCard('${sp.id}',${!!owner})`,{archive:true,friend:owner})}
+dexCardU=function(sp,owner){return collectionCard(sp,null,`dexCard('${sp.id}',${!!owner})`,{archive:true,friend:owner})}
 css8(`.c8.un .c8art img{filter:grayscale(1) brightness(.55) contrast(1.1) !important;opacity:.9}.c8.un .c8nm b{color:#aab3d6}`);
 css8(`.c8 .mleft7{top:auto !important;bottom:-30px !important;z-index:6}#game .scene .grid5:has(.mleft7){row-gap:46px !important}`);
 post7('mixpick',()=>{document.querySelectorAll('#game .c8').forEach(c=>{const left=[...c.children].find(x=>/남은 횟수|다 썼어요|횟수/.test(x.textContent)&&x.style&&x.style.position==='absolute');if(left){const m=left.textContent.match(/(\d+)\s*\/\s*(\d+)/);left.className='mleft7';left.removeAttribute('style');left.innerHTML=m?`<span>남은 횟수</span><b>${m[1]}<small>/${m[2]}</small></b>`:`<span>${left.textContent}</span>`}})});
@@ -372,27 +372,50 @@ window.gzRoll=function(info){if(!info||!info.row)return null;const stars=info.st
  const steps=[];let c=0;for(const f of flags){if(c>=5){steps.push(null);continue}steps.push({lv:c,ok:f});if(f)c++}
  return {p,k,steps,star:stars[nz[j]]}};
 // ---------- 14. 모래시계 일괄 창 새로 ----------
-let HQ8=0;
-window.hourAll=function(){const W=S.slots.map((x,i)=>({i,n:hgNeed(i)})).filter(o=>o.n>0).sort((a,b)=>a.n-b.n);if(!W.length){toast('기다리는 알이 없어요');return}const need=W.reduce((a,o)=>a+o.n,0);HQ8=Math.min(S.hour,need);closeModal7('hq8');const m=document.createElement('div');m.className='modal';m.id='hq8';$('#game').appendChild(m);hqDraw8()};
-window.hqSet8=v=>{const W=S.slots.map((x,i)=>hgNeed(i)).reduce((a,b)=>a+b,0);HQ8=Math.max(0,Math.min(S.hour,W,Math.floor(+v||0)));hqDraw8(true)};
-function hqDraw8(keep){const m=document.getElementById('hq8');if(!m)return;const W=S.slots.map((x,i)=>({i,n:hgNeed(i),x})).filter(o=>o.n>0).sort((a,b)=>a.n-b.n);const need=W.reduce((a,o)=>a+o.n,0),M=S.hour;
- let left=HQ8;const plan=W.map(o=>{const k=Math.min(o.n,left);left-=k;return {...o,k}});const done=plan.filter(o=>o.k>=o.n).length;
- const rows=plan.map(o=>{const eg=S.eggs.find(q=>q.eid===o.x.eid)||o.x.egg||{};const sp=byId[eg.sid];const rem=Math.max(0,o.x.start+o.x.dur*60000-Date.now()-o.k*HGM);return `<div class="hq8r ${o.k>=o.n?'ok':o.k?'part':''}" style="--sc:${sp?SC[sp.t]:'#888'}"><span class="eg">${sp?eggSvg(sp,'',.42):''}</span><b>${sp?esc(sp.n):'알'}</b><span class="tm">${o.k>=o.n?'바로 부화':tleft(rem)+' 남음'}</span><span class="nd">${AI('hour',20)} ${o.k}/${o.n}</span></div>`}).join('');
- const inp=m.querySelector('.bq8in');if(keep&&inp&&document.activeElement===inp){m.querySelector('.hq8s').innerHTML=sumH();m.querySelector('.hq8l').innerHTML=rows;return}
- function sumH(){return `<b>${HQ8}개</b> 쓰면 알 <b class="g">${done}개</b> 바로 부화 · 남는 모래시계 ${M-HQ8}개`}
- m.innerHTML=`<div class="glass pop hq8"><button class="x7" onclick="closeModal7('hq8')">✕</button><div class="t7">모래시계 일괄</div>
- <div class="hq8top"><span>${AI('hour',28)} 보유 <b>${fmt(M)}</b></span><span>모두 부화까지 <b>${need}개</b></span><span class="sm">개당 20분 · 빨리 끝나는 알부터 채워요</span></div>
- <div class="hq8l">${rows}</div>
- <div class="bq8q"><button class="btn gray" onclick="hqSet8(HQ8-10)">−10</button><button class="btn gray" onclick="hqSet8(HQ8-1)">−1</button><input class="bq8in" type="number" inputmode="numeric" value="${HQ8}" oninput="hqSet8(this.value)"><button class="btn gray" onclick="hqSet8(HQ8+1)">+1</button><button class="btn gray" onclick="hqSet8(HQ8+10)">+10</button><button class="btn blue8" onclick="hqSet8(99999)">최대</button></div>
- <div class="hq8s">${sumH()}</div><button class="btn ${HQ8?'gold':'gray'} bq8go" ${HQ8?'':'disabled'} onclick="hqGo8()">모래시계 ${HQ8}개 쓰기</button></div>`}
-window.hqGo8=function(){let left=Math.min(HQ8,S.hour),used=0;const W=S.slots.map((x,i)=>({i,n:hgNeed(i)})).filter(o=>o.n>0).sort((a,b)=>a.n-b.n);for(const o of W){const k=Math.min(o.n,left);if(!k)break;left-=k;used+=k;S.hour-=k;S.slots[o.i].start-=k*HGM}closeModal7('hq8');save();go('hatch',undefined,true);toast(`모래시계 ${used}개를 썼어요`)};
-css8(`.hq8{width:760px;padding:20px 26px !important;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
-.hq8top{display:flex;align-items:center;gap:18px;font-size:18px;white-space:nowrap}.hq8top>span{display:flex;align-items:center;gap:6px}.hq8top b{color:#ffe066;font-size:22px}.hq8top .sm{font-size:14px;color:#aab3d6}
-.hq8l{width:100%;max-height:250px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.hq8r{display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:8px;height:50px;padding:0 12px;border-radius:12px;background:#0a1236cc;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sc) 60%,transparent);white-space:nowrap}
-.hq8r .eg{display:flex;align-items:center;justify-content:center;height:46px}.hq8r .eg svg{max-height:44px;max-width:40px}.hq8r b{font-size:17px;overflow:hidden}.hq8r .tm{font-size:14px;color:#cfd6ff}.hq8r .nd{display:flex;align-items:center;gap:3px;font-size:15px;color:#ffe066}
-.hq8r.ok{background:linear-gradient(90deg,#1d4d2acc,#0a1236cc)}.hq8r.ok .tm{color:#8ce99a;font-weight:900}.hq8r.part .tm{color:#ffd43b}
-.hq8s{font-size:19px;white-space:nowrap}.hq8s b{color:#ffe066}.hq8s b.g{color:#8ce99a}`);
+function openHourPlan(index=null) {
+ const slots=S.slots.map((slot,i)=>({i,id:slot?.eid})).filter(o=>o.id&&(index===null||o.i===index)&&hgNeed(o.i)>0);
+ if(!slots.length){toast('기다리는 알이 없어요');return}
+ closeModal7('hq8');
+ const modal=document.createElement('div');modal.className='modal';modal.id='hq8';modal.setAttribute('role','dialog');
+ const title=index===null?'모래시계 일괄 사용':'모래시계 사용';
+ modal.setAttribute('aria-label',title);
+ modal.innerHTML=`<section class="hour-panel"><header><h2>${title}</h2><span>1개당 20분 단축</span></header><p>${index===null?'남은 시간이 짧은 알부터 사용해요.':'선택한 둥지의 알에 사용해요.'}</p><div class="hour-columns"><span>알 이름</span><span>남은 시간</span><span>사용 후</span><span>수량</span></div><div class="hour-list"></div><div class="hour-quantity"><label>사용 수량 <input inputmode="numeric" type="number" min="0" step="1"></label><button data-n="1">1개</button><button data-n="10">10개</button><button data-n="max">최대</button></div><footer><span class="hour-summary"></span><button class="btn spend-hour">사용하기</button><button class="btn gray hour-close">닫기</button></footer></section>`;
+ const input=modal.querySelector('input'),apply=modal.querySelector('.spend-hour');
+ const plan=()=>{
+  const rows=slots.filter(o=>S.slots[o.i]?.eid===o.id&&hgNeed(o.i)>0).map(o=>({...o,need:hgNeed(o.i),finish:S.slots[o.i].start+S.slots[o.i].dur*60000})).sort((a,b)=>a.finish-b.finish||a.i-b.i);
+  const max=Math.min(S.hour,rows.reduce((s,r)=>s+r.need,0));
+  const qty=Math.min(max,Math.max(0,Math.floor(Number(input.value)||0)));let left=qty;
+  for(const row of rows){row.use=Math.min(row.need,left);left-=row.use}
+  return {rows,max,qty};
+ };
+ input.value=index===null?plan().max:Math.min(1,plan().max);
+ function draw(){
+  const {rows,max,qty}=plan();input.max=max;
+  modal.querySelector('.hour-list').innerHTML=rows.map(r=>{
+   const slot=S.slots[r.i],egg=S.eggs.find(e=>e.eid===r.id)||slot.egg,sp=byId[egg.sid];
+   const before=Math.max(0,slot.start+slot.dur*60000-Date.now()),after=Math.max(0,before-r.use*HGM);
+   return `<div><strong>${esc(sp.n)}</strong><span>${tleft(before)}</span><b>${after?tleft(after):'부화 가능'}</b><em>${r.use}개</em></div>`;
+  }).join('');
+  modal.querySelector('.hour-summary').textContent='보유 '+fmt(S.hour)+'개'+(S.hour-qty<UNLIM?' · 사용 후 '+fmt(UNLIM)+'개로 자동 보충':' → '+fmt(S.hour-qty)+'개');
+  apply.disabled=!qty;apply.textContent=qty?qty+'개 사용':'사용하기';
+ }
+ modal.onclick=e=>{
+  const b=e.target.closest('button');
+  if(e.target===modal||b?.classList.contains('hour-close')){modal.remove();return}
+  if(!b)return;
+  if(b.dataset.n){input.value=Math.min(plan().max,b.dataset.n==='max'?Infinity:Number(b.dataset.n));draw();return}
+  if(b===apply){
+   const {rows,qty}=plan();if(!qty){draw();return}
+   apply.disabled=true;modal.remove();
+   for(const r of rows)S.slots[r.i].start-=r.use*HGM;
+   S.hour-=qty;save(true);go('hatch',undefined,true);toast('모래시계 '+qty+'개를 썼어요');
+  }
+ };
+ input.oninput=()=>{if(input.value!=='')input.value=plan().qty;draw()};
+ input.onblur=()=>{input.value=plan().qty;draw()};draw();document.getElementById('game').append(modal);
+}
+window.hourAll=()=>openHourPlan();
+
 
 // ---------- 15. 골라 보기: 도감 · 부화소 보관함에도 ----------
 css8(`#game .glt{width:auto !important;height:var(--s) !important;min-width:calc(var(--s)*.9)}#game .glt img{height:100% !important;width:auto !important;max-width:none !important;object-fit:contain}

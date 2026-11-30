@@ -1010,7 +1010,7 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
    delete e.gz;
    const plan=rvPlan(e,floor)||(j===best?{start:STARS.indexOf(byId[e.sid].t),ups:0,fake:false}:null);
    if(!plan){reveal(j);return}
-   pending.set(j,plan);name.textContent='미확인 알';box.style.setProperty('--c','#9fc9cc');
+   pending.set(j,plan);name.textContent='미확인 알';const hint=STARS[plan.start]||sp.t;box.style.setProperty('--c',rarityColor(hint,e.p3));box.querySelector('.gres').innerHTML=collectionStars(hint,17,e.p3);
    const crack=document.createElement('button');crack.className='mix-crack';crack.textContent='눌러서 깨기';crack.setAttribute('aria-label',(j+1)+'번째 알 눌러서 깨기');
    box.classList.add('unopened-egg');box.querySelector('.gres').append(crack);crack.onclick=()=>{if(panel.classList.contains('opening-eggs')||panel.querySelector('.rvl'))return;rvOne(panel,e,plan,()=>reveal(j),()=>reveal(j))};
   });
@@ -1319,17 +1319,19 @@ const RARN={'골드':0,'모래시계':1,'모래시계 조각':0,'둥지':1,'황�
 // ================= 부화소 새 화면 =================
 SCENES.hatch.html=function(){ensureHatchSlots();const now=Date.now(),many=S.slots.length>5;
  const used=S.slots.filter(Boolean).length,rd=readyIdx().length;
- const pods=S.slots.map((x,i)=>{if(!x)return `<div class="pod empty"><div class="podglass"></div><img class="podnest" src="${UI('nestc')}"><b>빈 둥지</b></div>`;
-  const e=S.eggs.find(q=>q.eid===x.eid)||x.egg;const sp=byId[e.sid];const tot=x.dur*60000,left=Math.max(0,x.start+tot-now),done=left<=0,pct=tot?Math.min(100,100-left/tot*100):100;
-  return `<div class="pod ${done?'ready':''}" style="--sc:${rarityColor(sp.t,e.p3)}"><div class="podglass"></div><div class="podtag" style="background:${SC[sp.t]}">${collectionStars(sp.t,14,e.p3)}<span>${ai(sp.a,18)} ${esc(sp.n)}</span></div>
-   <div class="podegg">${eggSvg(sp,done?'shake':'',many?.9:1.15)}<img class="podstand" src="${UI('g_stand')}"></div>
-   ${done?`<button class="btn gold podgo" onclick="hatchSlot(${i})">부화하기!</button>`:`<div class="podbar"><i style="width:${pct}%"></i></div><div class="podtime">${tleft(left)}${e.pers?' <span class="podpers">성격 ?</span>':''}</div>${hgPick(i,left)}`}</div>`}).join('');
+ const pods=S.slots.map((slot,i)=>{
+  if(!slot)return `<button class="incubator-cell empty-slot" onclick="fillPick()"><img src="${UI('nestc')}" alt=""><span>빈 둥지</span></button>`;
+  const egg=S.eggs.find(e=>e.eid===slot.eid)||slot.egg,sp=egg&&byId[egg.sid];
+  if(!sp)return '<div class="incubator-cell">알 정보 없음</div>';
+  const remaining=Math.max(0,slot.start+slot.dur*60000-now);
+  return `<button class="incubator-cell ${remaining?'':'ripe'}" style="--sc:${rarityColor(sp.t,egg.p3)}" onclick="${remaining?'openHourPlan':'hatchSlot'}(${i})"><span class="incubator-egg">${eggSvg(sp,'',.62)}</span><span class="incubator-info"><strong>${ai(sp.a,18)}${esc(sp.n)}</strong>${collectionStars(sp.t,14,egg.p3)}<small class="podtime">${remaining?tleft(remaining):'부화하기'}</small></span></button>`;
+ }).join('');
  const store=fillStore().filter(e=>labMatches(e,labFilters.hatch));
  const tiles=store.map(e=>{const sp=byId[e.sid];return `<button class="etile" style="--sc:${rarityColor(sp.t,e.p3)}" onclick="putEgg('${e.eid}')">${eggSvg(sp,'',.62)}<strong>${esc(sp.n)}</strong><b style="color:${SC[sp.t]}">${ai(sp.a,17)} ${collectionStars(sp.t,14,e.p3)}</b><span>${e.pers?'성격 ?':(e.dur?tleft(e.dur*60000):'바로 부화')}</span></button>`}).join('');
  return `<div style="position:absolute;inset:0;background:linear-gradient(rgba(8,12,32,.25),rgba(8,12,32,.55) 60%,rgba(6,8,22,.92)),url(img/bg2a.webp) 66.66666666666667% 0%/400% 200% no-repeat"></div>
 <button class="btn gray back" onclick="go('main')">←</button><div class="title out">부화소</div><div class="hsub out">보관함에서 알을 누르면 빈 둥지에 들어가요</div>
 <div class="htop"><span class="hchip"><img src="${UI('nestc')}">둥지 <b>${used}/${S.slots.length}</b></span><span class="hchip"><img src="${UI('hour')}">모래시계 <b>${fmt(S.hour)}</b></span></div>
-<div class="pods ${many?'many':''}">${pods}</div>
+<div class="pods incubator-grid" style="--rows:${Math.ceil(S.slots.length/5)}">${pods}</div>
 <div class="tray"><div class="traytab">보관함 <b>${store.length}</b></div><div class="hstore">${tiles||'<div class="trayempty">보관 중인 알이 없어요 · 믹스 연구소에서 알을 만들어 보자!</div>'}</div></div>
 <div class="hacts"><button class="btn hb1" onclick="fillPick()"><img src="${UI('egg0')}">골라 넣기</button><button class="btn hb1" onclick="hourAll()"><img src="${UI('hour')}">모래시계 일괄</button><button class="btn gold hb2 ${rd?'on':''}" onclick="hatchAll()">일괄 부화${rd?` <em>${rd}</em>`:''}</button></div>`};
 (function(){const st=document.createElement('style');st.textContent=`
@@ -1446,7 +1448,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612010230';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612010305';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1678,7 +1680,7 @@ window.rvRun=function(m,Q,eggs,showBox,end){let qi=0;let o=null;
   if(!o){o=document.createElement('div');o.className='rvl';m.appendChild(o)}
   const T=()=>STARS[cur];
   o.innerHTML=`<button class="rvskip">건너뛰기 ▶▶</button><div class="rvrays"></div><div class="rvc"><div class="rvn">${Q.length>1?`${qi+1} / ${Q.length}`:''}</div><div class="rvegg"><img src="${UIP.egg0||''}"></div><div class="rvt">눌러서 깨기!</div><div class="rvs"></div></div>`;
-  const set=()=>{o.style.setProperty('--c',SC[T()]);o.dataset.t=SNUM(T())};set();
+  const set=()=>{o.style.setProperty('--c',SC[T()]);o.dataset.t=SNUM(T());o.querySelector('.rvn').innerHTML=collectionStars(T(),24,e.p3)};set();
   o.querySelector('.rvskip').onclick=ev=>{ev.stopPropagation();skip()};
   const eg=o.querySelector('.rvegg'),tx=o.querySelector('.rvt'),ss=o.querySelector('.rvs');
   const burst=(n,c)=>{for(let k=0;k<n;k++){const p=document.createElement('i');p.className='gzsp';const a=Math.random()*Math.PI*2,d=120+Math.random()*220;p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--c:${k%3?c:'#fff'};--s:${8+Math.random()*10}px;left:50%;top:46%;animation-duration:1s`;o.appendChild(p);setTimeout(()=>p.remove(),1100)}};
@@ -1730,7 +1732,7 @@ window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.sta
  const o=document.createElement('div');o.className='rvl egg-spotlight'+(seven?' rv7':'');m.appendChild(o);
  const T=()=>STARS[cur];
  o.innerHTML=`<button class="rvskip">바로 공개</button><div class="rvrays"></div>${seven?'<div class="rv7p"></div>':''}<div class="rvc"><div class="rvn"></div><div class="rvegg">${shellPieces(`<img alt="" src="${UIP.egg0}">`)}</div><div class="rvt">눌러서 깨기!</div><div class="rvs"></div></div>`;
- const set=()=>{o.style.setProperty('--c',SC[T()]);o.dataset.t=SNUM(T())};set();
+ const set=()=>{o.style.setProperty('--c',SC[T()]);o.dataset.t=SNUM(T());o.querySelector('.rvn').innerHTML=collectionStars(T(),24,e.p3)};set();
  let closed=false;
  const close=()=>{if(closed)return;closed=true;o.classList.add('rvout');o.style.pointerEvents='auto';setTimeout(()=>o.remove(),280)};
  const later=(fn,ms)=>setTimeout(()=>{if(!closed&&o.isConnected)fn()},ms);
@@ -1746,9 +1748,9 @@ window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.sta
   if(fake){fake=false;re(eg,'rvfake');o.classList.add('rvswell');ss.innerHTML='';tx.textContent='…!?';later(()=>{o.classList.remove('rvswell');ss.innerHTML='<b class="dim">피식…</b>';re(ss,'rvpop');tx.textContent='눌러서 깨기!';busy=false},1100);return}
   if(seven){o.classList.add('rv7go');tx.textContent='';ss.innerHTML='<b class="rv7w">…</b>';vib([60,80,60,80,200]);
    later(()=>{re(o,'rvshk');flash('#fff',1400);re(eg,'rvcrack')},900);
-   later(()=>{eg.classList.remove('rvcrack');eg.classList.add('opened');eg.innerHTML=eggSvg(sp,'pop',2.6);burst(70,'#7df5d6',160);burst(30,'#ffd43b',100);ss.innerHTML=`<b class="rvfin rv7t">${esc(sp.n)} · 7성 태초</b><em>태초의 알 발견</em>`;re(ss,'rvpop');onCrack();cracked=true;later(()=>{tx.textContent='눌러서 닫기';o.querySelector('.rvskip').textContent='목록 보기';busy=false},900)},1500);return}
+   later(()=>{eg.classList.remove('rvcrack');eg.classList.add('opened');o.querySelector('.rvn').innerHTML=collectionStars(sp.t,24,e.p3);tx.textContent='';eg.innerHTML=eggSvg(sp,'pop',2.6);burst(70,'#7df5d6',160);burst(30,'#ffd43b',100);ss.innerHTML=`<b class="rvfin rv7t">${esc(sp.n)} · 7성 태초</b><em>태초의 알 발견</em>`;re(ss,'rvpop');onCrack();cracked=true;later(()=>{tx.textContent='눌러서 닫기';o.querySelector('.rvskip').textContent='목록 보기';busy=false},900)},1500);return}
   re(eg,'rvcrack');flash('#fff');if(cur>=7)re(o,'rvshk');vib(cur>=7?[80,50,160]:60);
-  later(()=>{eg.classList.remove('rvcrack');eg.classList.add('opened');eg.innerHTML=eggSvg(sp,'pop',2.4);burst(cur>=5?30:16,SC[sp.t]);tx.textContent='';ss.innerHTML=`<b class="rvfin" style="color:${SC[sp.t]}">${esc(sp.n)} · ${SL(sp.t)}</b>${SNUM(sp.t)>=6?'<em>🔥 대박!! 🔥</em>':SNUM(sp.t)>=5?'<em>✨ 대박! ✨</em>':''}`;re(ss,'rvpop');onCrack();cracked=true;
+  later(()=>{eg.classList.remove('rvcrack');eg.classList.add('opened');o.querySelector('.rvn').innerHTML=collectionStars(sp.t,24,e.p3);tx.textContent='';eg.innerHTML=eggSvg(sp,'pop',2.4);burst(cur>=5?30:16,SC[sp.t]);tx.textContent='';ss.innerHTML=`<b class="rvfin" style="color:${SC[sp.t]}">${esc(sp.n)} · ${SL(sp.t)}</b>${SNUM(sp.t)>=6?'<em>🔥 대박!! 🔥</em>':SNUM(sp.t)>=5?'<em>✨ 대박! ✨</em>':''}`;re(ss,'rvpop');onCrack();cracked=true;
    later(()=>{tx.textContent='눌러서 닫기';o.querySelector('.rvskip').textContent='목록 보기';busy=false},500)},420)}};
 {const _rp=rvPlan;rvPlan=function(e,floor){const pl=_rp(e,floor);if(!pl)return null;if(byId[e.sid].t==='7성 태초')return pl;return (pl.ups>0||pl.fake)?pl:null}}
 (function(){const st=document.createElement('style');st.textContent=`
@@ -2183,7 +2185,7 @@ GDS.main=[{t:'어서 오세요, 연구소장님!',x:'저는 연구소 조수 <b>
  {q:mib('hatch'),t:'부화소',x:'알을 둥지에 넣으면 시간이 지나 깨어나요.<br>기다리기 싫으면 <b>모래시계</b>로 바로 깨울 수 있어요.'},
  {q:mib('list'),t:'드래곤 둥지',x:'모은 드래곤을 보는 곳이에요. 드래곤을 누르면 <b>능력치·성격·스킬</b>을 보고, 경험치를 줘서 키워요.'},
  {q:mib('dungeon'),t:'던전',x:'드래곤으로 싸워서 <b>골드·경험치·재료</b>를 얻어요. 처음엔 쉬운 단계부터 차근차근!'},
- {q:'.pedit',t:'파티 편성',x:'싸우러 나갈 드래곤 <b>4마리</b>를 고르는 곳이에요. 센 드래곤이 생기면 여기서 바꿔 주세요.'},
+ {q:'.home-party-control',t:'파티 편성',x:'싸우러 나갈 드래곤 <b>4마리</b>를 고르는 곳이에요. 센 드래곤이 생기면 여기서 바꿔 주세요.'},
  {q:'.mnet',t:'어망',x:'가만히 있어도 물고기가 쌓여요. 눌러서 <b>끌어올리고</b>, 물고기를 드래곤에게 먹이면 <b>경험치</b>가 올라요.',face:'dd_fish'},
  {q:'.mmail',t:'우편',x:'보상이나 선물이 오면 여기로 와요. 숫자가 보이면 꼭 눌러서 받으세요!'},
  {q:'.mguide',t:'첫 임무부터 해 봐요!',x:'여기 <b>튜토리얼 임무</b>를 따라가면 하나씩 배울 수 있어요. 끝낼 때마다 보상도 줘요.',act:1}];
@@ -2266,7 +2268,7 @@ function shGauge(){const ch=S.mixCh||0,sh=S.shell||0;return `<button class="shg"
  h=h.replace('<div class="hstore">',labFilterBar('hatch',inventory)+`<button class="storage-sale" onclick="eggSellPick()" ${inventory.some(e=>SHELL[byId[e.sid].t])?'':'disabled'}><img src="img/ui6/shells.webp" alt="">일괄 판매</button><div class="hstore scroll">`);
  if(total&&!inventory.some(e=>labMatches(e,labFilters.hatch)))h=h.replace('보관 중인 알이 없어요 · 믹스 연구소에서 알을 만들어 보자!','조건에 맞는 알이 없어요');
  const free=S.slots.some(x=>!x), ready=readyIdx().length, waiting=S.slots.some((x,i)=>x&&hgNeed(i)>0);
- const actions=`<div class="hacts lab-hatch-actions"><button class="btn hb1" onclick="fillPick()" ${total&&free?'':'disabled'}><img src="${UI('egg0')}" alt="">알 넣기</button><button class="btn hb1" onclick="hourAll()" ${waiting&&S.hour?'':'disabled'}><img src="${UI('hour')}" alt="">시간 단축</button><button class="btn gold" onclick="hatchAll()" ${ready?'':'disabled'}>부화하기 · ${ready}</button></div>`;
+ const actions=`<div class="hacts lab-hatch-actions"><button class="btn fill-high" onclick="fillHighest()" ${total&&free?'':'disabled'}>높은 등급부터 넣기</button><button class="btn hb1" onclick="fillPick()" ${total&&free?'':'disabled'}><img src="${UI('egg0')}" alt="">골라 넣기</button><button class="btn hb1" onclick="hourAll()" ${waiting&&S.hour?'':'disabled'}><img src="${UI('hour')}" alt="">시간 단축</button><button class="btn gold" onclick="hatchAll()" ${ready?'':'disabled'}>부화하기 · ${ready}</button></div>`;
  h=h.replace(/<div class="hacts">[\s\S]*?<\/button><\/div>/,actions);
  return h}}
 // 알 판매 (등급 골라서 한 번에)
@@ -2462,7 +2464,7 @@ function auraN(name){
  return `img/aura/n${fallback[persTier(name)] ?? 0}.webp`;
 }
 window.gInfo=function(d){const sp=byId[d.sid];ensureAcc(d);const lv=d.lv||1;const exp=growth(d);const m=lv>1?d.acc.map(a=>a/(lv-1)):exp.slice();const base=baseStats(d);
- const thr=topThr(sp);const sval=ST.map((_,i)=>stdAt(sp,i,lv)*thr);const pct=m.map((v,i)=>v/sp.g[i]*100);
+ const thr=PER_BAND[G.indexOf('S')][0];const sval=ST.map((_,i)=>stdAt(sp,i,lv)*thr);const pct=m.map((v,i)=>v/sp.g[i]*100);
  const pbx=persBonus(d.pers);const noP=ST.map((s,i)=>exp[i]-sp.g[i]*(pbx[s]||0)/100*(1+.02*(d.aw||0)));const req=m.map((v,i)=>d.r[i]*(1+(v/noP[i]-1)/2));const born=ST.map((_,i)=>statGrade(d.r[i]));const now=req.map(v=>statGrade(v));
  const s5=a=>a.slice(1).reduce((p,q)=>p+q,0);
  return {sp,lv,exp,m,base,sval,pct,born,now,hpPct:pct[0],fivePct:s5(m)/s5(sp.g)*100,hpNow:now[0],fiveNow:statGrade(s5(req)/5),req,noP,fiveBase:s5(base),fiveS:s5(sval),expFive:s5(exp),mFive:s5(m)}};
@@ -2473,10 +2475,10 @@ window.gInfo=function(d){const sp=byId[d.sid];ensureAcc(d);const lv=d.lv||1;cons
   if(luck>=1.07)v=fl;else if(luck<=0.93)v=Math.ceil(g);else v=x<A?fl-1:x<A+L?fl:x<A+L+C?fl+1:fl+2;return a+Math.max(0,v)});d.accLv=d.lv;return r}}
 // --- 드래곤 상세 ---
 let DEGG=false;
-window.persPop=function(uid){const d=byUid(uid);if(!d||!d.pers)return;const sp=byId[d.sid],pb=persBonus(d.pers),P=PERS.find(q=>q[0]===d.pers);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2),bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);
+window.persPop=function(uid){const d=byUid(uid);if(!d||!d.pers)return;const sp=byId[d.sid],pb=persBonus(d.pers);const sG=i=>sp.g[i]*GM.S*(1+(topThr(sp)-1)/2),bG=i=>sp.g[i]*GM[d.g]*(1+(d.r[i]-1)/2);
  const rows=ST.map((s,i)=>{if(!pb[s])return '';const add=sp.g[i]*pb[s]/100;return `<tr><td style="color:${STC[s]}">${s}</td><td>${sG(i).toFixed(2)}</td><td>${bG(i).toFixed(2)}</td><td style="color:${STC[s]}">+${add.toFixed(2)} <small>(+${pb[s]}%)</small></td><td><b>${(bG(i)+add).toFixed(2)}</b></td></tr>`}).join('');
  const m=document.createElement('div');m.className='modal';m.onclick=()=>m.remove();
- m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><button class="btn aura-entry" onclick="event.stopPropagation();openAuraGuide()">오라 ${TRAIT_ART.size}종</button><div class="pph" style="--aura:url(${auraN(d.pers)})"><b>${d.pers}</b><span>${P?P[1]:''} 성격</span></div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
+ m.innerHTML=`<div class="glass pop pp4"><button class="btn xbtn" onclick="closeModal()"></button><button class="btn aura-entry" onclick="event.stopPropagation();openAuraGuide()">오라 ${TRAIT_ART.size}종</button><div class="pph" style="--aura:url(${auraN(d.pers)})">${pchip8(d.pers,24)}</div><div class="ppx">${ST.filter(s=>pb[s]).join('·')}이(가) 레벨마다 더 잘 커요</div>
  <table class="pt4"><tr><th></th><th>S급 성장치</th><th>내 기본 성장치<small>자질로 정해진 값</small></th><th>성격 보너스</th><th>최종 성장치</th></tr>${rows}</table></div>`;$('#game').appendChild(m)};
 function statPanel(d){const I=gInfo(d),sp=I.sp,pb=persBonus(d.pers);const big=v=>Math.round(v);const df=(v,s)=>{const x=Math.round(v-s);return `<i class="${x>=0?'up':'dn'}">(${x>=0?'+':''}${x})</i>`};
  const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mark=(100-60)/(130-60)*100;return `<span class="sb4"><i style="width:${w}%;background:${c}${p>100?`;box-shadow:0 0 10px ${c}`:''}"></i><em style="left:${mark}%"></em></span>`};
