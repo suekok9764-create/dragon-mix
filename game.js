@@ -287,12 +287,12 @@ function mainPartner(){const m=S.main&&byUid(S.main);return m||null}
 SCENES.main={html(){if(!S.started)return startHtml();
  const mp=mainPartner();const party=S.party.map(byUid).filter(d=>d&&(!mp||d.uid!==mp.uid)).slice(0,4);
  const unit=(d,big,lead)=>{
-  const sp=byId[d.sid],aura=d.pers&&auraD(d.pers);
+  const sp=byId[d.sid],aura=d.pers&&auraD(d.pers),grades=gInfo(d);
   return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" title="${esc(d.nick||sp.n)}">
-   <span class="home-art">${aura?`<img class="home-aura" src="${aura}" alt="">`:''}<img class="home-sprite" src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt=""></span>
-   <span class="home-caption"><span class="home-id">${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}<strong>${esc(d.nick||sp.n)}</strong><small>Lv.${d.lv}</small></span>
+   <span class="home-art">${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}${aura?`<img class="home-aura" src="${aura}" alt="">`:''}<img class="home-sprite" src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt=""></span>
+   <span class="home-caption"><span class="home-id"><strong>${esc(d.nick||sp.n)}</strong>${levelArt(d.lv)}</span>
    <span class="home-trait">${collectionStars(sp.t,13,d.p3)}${d.pers?`<span>${esc(d.pers)}</span>`:''}</span>
-   <span class="home-grades"><span>자질 ${gLetter(d.comp||d.g||'F',24)}</span><span>성장 ${grw(d.g||'F',22)}</span></span></span>
+   <span class="home-grades" title="자질 · 체력 성장 / 나머지 5종 성장"><span>자질 ${gLetter(d.comp||d.g||'F',25)}</span><span>체력 ${gLetter(grades.hpNow,25)}</span><i>/</i><span>성장 ${gLetter(grades.fiveNow,25)}</span></span></span>
    </button>`;
  };
  const hot=(x,y,w,h,ic,label,on,sub='')=>`<button class="home-facility" data-site="${ic}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" onclick="${on}"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
@@ -307,7 +307,7 @@ ${hot(1654,175,200,157,'nest','드래곤 둥지',"go('list')")}
 ${hot(1953,128,250,202,'market','장터',"go('market','shop')")}
 ${hot(2257,181,308,204,'fish','낚시터',"go('fish')")}
 ${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}<div class="home-party-row">${party.map(d=>unit(d,false,d.uid===leadUid)).join('')}</div>
-<button class="pedit home-party-edit" onclick="PREP=null;go('prep')">파티 편성 · ${S.party.length}/4</button></div></div>
+</div></div>
 <button class="mprof" onclick="openProfile()"><img src="${UI('prof')}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)">
 <div><div class="out" style="font-weight:900;font-size:18px">나의 연구소</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="out" style="font-size:14px;font-weight:900;color:#7df5d6">연구소장 Lv.${S.lab.lv}</span><div style="width:80px;height:6px;border-radius:3px;background:#0009"><div style="width:${Math.min(100,S.lab.exp/labNeed()*100)}%;height:6px;border-radius:3px;background:#7df5d6"></div></div></div></div></button>
 <div style="position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;z-index:6">
@@ -315,7 +315,7 @@ ${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go
 <button class="rpill" onclick="go('friends')"><img src="${UI('friend')}">친구</button><button class="rpill ic" onclick="openSettings()"><img src="${UI('gear')}"></button></div>
 <button class="mchat" onclick="openChat()"><div class="mchead"><img src="${UI('chat')}">채팅 <span>눌러서 입력</span></div><div id="mclog">${chatMini()}</div></button>
 ${q?`<button onclick="questGo()" class="mguide"><img src="${UI('guide')}"><div><div style="font-size:13px;color:#ffe28a;font-weight:800">가이드 ${S.quest+1}/${QUESTS.length}</div><div style="font-weight:900;font-size:15px">${q[0]}</div><div style="font-size:13px;color:#8ce99a">보상 · ${rewardText(q[2])}</div></div></button>`:''}
-<div class="mbar">${ib('dungeon','던전',"go('dungeon')")}${ib('nest','드래곤 둥지',"go('list')")}${ib('hatch','부화소',"go('hatch')",ready||'')}${ib('mix','믹스',"go('mix')")}${ib('dex','도감',"go('dex')")}${ib('bag','가방',"go('bag')")}${ib('shop','상점·뽑기',"go('market','shop')")}</div>
+<div class="mbar"><button class="mib home-party-edit pedit" onclick="openPartyEditor('main')"><img src="img/ui7/i_crown.webp" alt=""><span>파티 편성</span></button>${ib('dungeon','던전',"go('dungeon')")}${ib('nest','드래곤 둥지',"go('list')")}${ib('hatch','부화소',"go('hatch')",ready||'')}${ib('mix','믹스',"go('mix')")}${ib('dex','도감',"go('dex')")}${ib('bag','가방',"go('bag')")}${ib('shop','상점·뽑기',"go('market','shop')")}</div>
 <button class="mnet ${net>=netCap()?'full':''} ${S.fish&&S.fish.alert?'alert':''}" onclick="go('fish')"><img src="${UI('net')}"><div><b>어망 ${net}/${netCap()}</b><span>${(S.bait||0)<=0?'⚠ 미끼가 없어요':net>=netCap()?'가득 찼어요! 수확하러 가기':`🪱 미끼 ${fmt(S.bait||0)} · 자동 낚시 중`}</span><div class="nbar"><i style="width:${net/netCap()*100}%"></i></div></div></button>
 ${S.auto&&S.cur?`<div class="glass" style="position:absolute;right:16px;top:74px;padding:6px 12px;font-size:15px;font-weight:800;z-index:6">● 자동 전투 중 · ${S.cur}</div>`:''}`},
  after(){questCheck();const w=$('#mmap');if(!w)return;setupHomePan(w);clearInterval(window._nt);window._nt=setInterval(()=>{if(SCENE!=='main'){clearInterval(window._nt);return}const n=netSync();const e=document.querySelector('.mnet b');if(e)e.textContent=`어망 ${n}/${netCap()}`;const c=$('#mclog');if(c)c.innerHTML=chatMini()},5000)}};
@@ -408,7 +408,7 @@ SCENES.dungeon={html(){const lv=S.lab.lv;const done=Object.keys(S.prog).length;
  return `<div style="position:absolute;inset:0;background:linear-gradient(180deg,#1c2a3a,#0f1724)"></div>
 <button class="btn gray back" onclick="go('main')">←</button><div class="title out">던전 입구</div><div style="position:absolute;left:230px;top:28px;font-size:17px;color:#cfd6ff;display:flex;gap:16px;align-items:center"><span style="color:#7df5d6;padding-left:16px;border-left:2px solid #ffffff33">연구소장 Lv.${lv}</span><span>레벨이 오르면 새 던전이 열려요</span></div>
 <div style="position:absolute;left:28px;right:28px;top:84px;bottom:22px;display:grid;grid-template-columns:520px 1fr 1fr;grid-template-rows:1fr 1fr;gap:18px">${DGN.map((g,i)=>{const open=lv>=g.lv;const area=['grid-row:1/3;grid-column:1','grid-row:1;grid-column:2/4','grid-row:2;grid-column:3','grid-row:2;grid-column:2'][i];const kind=['big','wide','sq','sq'][i];
- const lock=open?'':`<span class="dglock">🔒 Lv.${g.lv} 개방</span>`;
+ const lock=open?'':`<span class="dglock">${lockArt()} ${levelArt(g.lv)} 개방</span>`;
  return `<button onclick="${open?g.go:`lockMsg('연구소장 Lv.${g.lv}에 개방됩니다')`}" class="dgc ${kind} ${open?'':'locked'} ${i===0?'hl':''}" style="${area}"><div class="dgart">${dgArt(i)}</div><div class="dgshade"></div>
  <div class="dgtxt"><div class="dgtl"><b>${g.n}</b>${lock}</div><span>${g.d}</span>${i===0?`<div class="dgprog"><div><small>진행 ${done} / 150 스테이지</small><div class="dgbar"><i style="width:${done/30*100}%"></i></div></div><em>입장 ›</em></div>`:''}</div></button>`}).join('')}</div>`}};
 const RESD=[['골드 던전',3,'#ffd43b'],['경험치 던전',5,'#74c0fc'],['둥지 던전',8,'#8ce99a'],['모래시계 던전',10,'#ffa94d'],['촉매 던전',15,'#d0bfff'],['속성 던전',18,'#63e6be']];
@@ -625,13 +625,19 @@ ${op?`<button class="btn ${dn?'':'gold'}" style="padding:12px 18px;font-size:18p
 <button class="btn gray back" style="z-index:6" onclick="go('dungeon')">←</button><div class="title" style="z-index:6;font-size:26px;pointer-events:none;padding:4px 16px;border-radius:14px;background:#0b1230d9;box-shadow:0 0 0 2px #ffd43b88">메인 던전 <span style="font-size:15px;color:#ffe28a">· 지역을 눌러 들어가요</span></div>${panel}`},
  after(){const w=$('#wmap');if(!w)return;if(MAPSX==null){const c=Math.min(CH.length,[...Array(15).keys()].map(i=>i+1).filter(chOpen).pop()||1);MAPSX=Math.max(0,WORLD[c-1][1]-400)}w.scrollLeft=MAPSX;w.addEventListener('scroll',()=>{MAPSX=w.scrollLeft})}};
 // ===== 파티 준비 =====
-let PREP=[1,1];
+let PREP=[1,1],partyEditorOrigin='main';
+function openPartyEditor(origin){
+ partyEditorOrigin=origin;PREP=null;go('prep');
+}
+function finishPartyEditor(){
+ const origin=partyEditorOrigin;partyEditorOrigin='main';go(origin);
+}
 SCENES.prep={after(){prepDrag()},html(){const edit=!PREP;const [c,k]=PREP||[1,1],ch=CH[c-1];const pool=stagePool(c,k);const party=S.party.map(byUid).filter(Boolean);
  const slot=(d,i)=>{if(!d)return `<div class="pwrap"><div class="pslot empty" data-pi="${i}" onclick="lockMsg('아래 목록에서 드래곤을 눌러 넣어요')"><span>+</span></div><div class="pinfo">${i===0?'<b style="color:#ffd43b">👑 파티장 자리</b>':'빈 칸'}</div></div>`;const sp=byId[d.sid];return `<div class="pwrap">${i===0?`<div class="lcrown">👑 파티장</div>`:''}<div class="pslot ${i===0?'lead':''}" data-pi="${i}" data-uid="${d.uid}" style="--t:${SC[sp.t]}"><div class="pface" style="background-image:url(${faceImg(sp.id)})"></div><div class="pgr"><div>${grw(d.g,26)}<small>성장</small></div><div>${gr(d.comp,26)}<small>자질</small></div></div><div class="pnm">${esc(sp.n)}</div></div><div class="pinfo">${sc(sp.t)}<b>Lv.${d.lv}</b></div></div>`};
  const L=[...S.dragons].sort((a,b)=>STARS.indexOf(byId[b.sid].t)-STARS.indexOf(byId[a.sid].t)||G.indexOf(b.comp||b.g)-G.indexOf(a.comp||a.g)||(b.lv||1)-(a.lv||1)||power(stats(b))-power(stats(a)));
  const tp=party.reduce((a,d)=>a+power(stats(d)),0);
  return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#3a2a1a,#140d08 70%)"></div><div class="labgrid" style="opacity:.4"></div>
-${edit?`<button class="btn gray back" onclick="go('main')">←</button><div class="title out" style="font-size:28px">파티 편성</div>`:`<button class="btn gray back" onclick="MAPPANEL=true;MAPCH=${c};go('map')">←</button><div class="title out" style="font-size:28px">${c}장 ${ch.n} <span style="font-size:20px;color:#ffe28a">· ${k===10?'보스':k===5?'5 중간보스':k+'스테이지'}</span></div>`}
+${edit?`<button class="btn gray back" onclick="finishPartyEditor()">←</button><div class="title out" style="font-size:28px">파티 편성</div>`:`<button class="btn gray back" onclick="MAPPANEL=true;MAPCH=${c};go('map')">←</button><div class="title out" style="font-size:28px">${c}장 ${ch.n} <span style="font-size:20px;color:#ffe28a">· ${k===10?'보스':k===5?'5 중간보스':k+'스테이지'}</span></div>`}
 <div class="glass" style="position:absolute;left:20px;right:20px;top:72px;height:330px;padding:14px 20px;display:flex;align-items:center;gap:20px">
 <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px"><b style="font-size:18px;color:#9ec5ff">우리 파티 <span style="color:#ffe14d">⚔ ${fmt(tp)}</span></b><div style="display:flex;gap:10px">${[0,1,2,3].map(i=>slot(party[i],i)).join('')}</div>${S.lab.lv>=5?`<div style="font-size:14px;color:#cfd6ff;font-weight:800">견학: ${S.trip&&byUid(S.trip)?esc(byId[byUid(S.trip).sid].n)+' (경험치 60%)':'없음 · 드래곤 상세에서 보내요'}</div>`:''}</div>
 ${edit?`<div style="width:300px;font-size:16px;color:#cfd6ff;line-height:1.7;font-weight:800">첫 번째 칸이 <b style="color:#ffd43b">파티장</b>이에요.<br>드래곤을 꾹 눌러 다른 칸으로 끌어 놓으면 자리가 바뀌어요.<br>파티는 비워 둘 수도 있어요. 던전에 들어갈 땐 1마리 이상 필요해요.</div>`:`<div class="vs">VS</div>
@@ -639,9 +645,9 @@ ${edit?`<div style="width:300px;font-size:16px;color:#cfd6ff;line-height:1.7;fon
 <div class="glass" style="position:absolute;left:20px;right:300px;top:414px;bottom:14px;padding:10px 12px"><div style="display:flex;align-items:center;font-size:15px;color:#cfd6ff;font-weight:800;margin:0 4px 6px">눌러서 파티에 넣고 빼요 (최대 4마리) · ${S.dragons.length}마리<button class="btn gray" style="margin-left:auto;padding:5px 14px;font-size:14px" onclick="S.party=[];save();go('prep',undefined,true)">일괄 해제</button></div>
 <div class="hscroll" style="position:absolute;left:6px;right:6px;top:42px;bottom:4px"><div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,1fr);gap:10px;height:100%;width:max-content;padding:6px 8px;box-sizing:border-box">${L.map(d=>{const sp=byId[d.sid],inP=S.party.includes(d.uid);return `<button class="pick ${inP?'on':''}" data-lp="${d.uid}" style="--t:${SC[sp.t]}" onclick="if(LPF){LPF=0;return}prepToggle('${d.uid}')"><div class="pface" style="background-image:url(${faceImg(sp.id)})"></div><div class="pgr"><div>${grw(d.g,22)}<small>성장</small></div><div>${gr(d.comp,22)}<small>자질</small></div></div><div class="pst">${sc(sp.t)}</div><div class="plv2">Lv.${d.lv}</div>${inP?'<div class="chk">✔</div>':''}<div class="pnm">${esc(sp.n)}</div></button>`}).join('')}</div></div></div>
 <div style="position:absolute;right:20px;top:414px;bottom:14px;width:264px;display:flex;flex-direction:column;gap:12px;justify-content:center">
-${edit?`<button class="btn gold" style="font-size:26px;padding:22px 0" onclick="go('main')">완료</button>`:`<button class="btn gold" style="font-size:28px;padding:22px 0" onclick="${party.length?`startBattle(${c},${k},false)`:"lockMsg('파티에 드래곤을 넣어 주세요')"}">⚔ 전투 시작</button>
+${edit?`<button class="btn gold" style="font-size:26px;padding:22px 0" onclick="finishPartyEditor()">완료</button>`:`<button class="btn gold" style="font-size:28px;padding:22px 0" onclick="${party.length?`startBattle(${c},${k},false)`:"lockMsg('파티에 드래곤을 넣어 주세요')"}">⚔ 전투 시작</button>
 <button class="btn green" style="font-size:20px;padding:14px 0" onclick="${party.length?`startBattle(${c},${k},true)`:"lockMsg('파티에 드래곤을 넣어 주세요')"}">자동 반복</button>`}
-<button class="btn gray" style="font-size:18px;padding:12px 0" onclick="${edit?"go('main')":`MAPPANEL=true;MAPCH=${c};go('map')`}">취소</button></div>`}};
+${edit?'':`<button class="btn gray" style="font-size:18px;padding:12px 0" onclick="MAPPANEL=true;MAPCH=${c};go('map')">취소</button>`}</div>`}};
 let LPF=0,DBACK=null;
 function lpDetail(uid){LPF=1;setTimeout(()=>LPF=0,700);DBACK='prep';go('detail',uid)}
 function prepDrag(){let src=null,sx=0,sy=0,mv=false,lt=null;document.querySelectorAll('.pslot[data-uid]').forEach(el=>{el.addEventListener('pointerdown',e=>{src=el;sx=e.clientX;sy=e.clientY;mv=false;el.classList.add('lift');e.preventDefault();clearTimeout(lt);lt=setTimeout(()=>{if(src===el&&!mv){src=null;el.classList.remove('lift');lpDetail(el.dataset.uid)}},550)})});

@@ -28,6 +28,33 @@ function leaderBadge(sp, interactive=true) {
   return interactive ? `<button type="button" class="leader-badge" aria-label="${label}" title="${label}" onclick="event.stopPropagation();skPopLd(byId['${sp.id}'])">${content}</button>` : `<span class="leader-badge" title="${label}">${content}</span>`;
 }
 
+function spotlightEggIndex(records){
+  const center=(records.length-1)/2;
+  let best=-1,rank=-1;
+  records.forEach((record,index)=>{
+    const sp=byId[record.sid];
+    if(SNUM(sp.t)<5)return;
+    const value=STARS.indexOf(sp.t);
+    if(value>rank || (value===rank && Math.abs(index-center)<Math.abs(best-center))){
+      best=index;rank=value;
+    }
+  });
+  return best;
+}
+function shellPieces(art){
+  return `<span class="shell-pieces" aria-hidden="true"><span>${art}</span><span>${art}</span></span>`;
+}
+function levelArt(level,end){
+  const digits=String(Math.max(0,Math.floor(level)));
+  const cells=[10,...Array.from(digits,Number)];
+  if(end!=null)cells.push(-1,...Array.from(String(end),Number));
+  const label='Lv.'+digits+(end==null?'':'~'+end);
+  return `<span class="level-art" role="img" aria-label="${label}"><span class="level-readable">${label}</span>${cells.map(n=>n===-1?'<em aria-hidden="true">~</em>':`<i aria-hidden="true" style="background-position:${n%6*20}% ${n<6?0:100}%"></i>`).join('')}</span>`;
+}
+function lockArt(){
+  return '<img class="game-lock" src="img/ui7/i_lock.webp" alt="잠금">';
+}
+
 function collectionGrades(d) {
   return `<span>자질 ${gLetter(d.comp || d.g || 'F',36)}</span><span>성장 ${grw(d.g || 'F',31)}</span>`;
 }
@@ -56,10 +83,9 @@ function collectionCard(sp, record, action, options = {}) {
     <div class="c8top"><span class="c8at">${ai(sp.a,25)}</span>${collectionStars(sp.t,19,record?.p3)}
     ${Number.isFinite(pct) ? `<span class="c8gp ${pct>=100?'hi':''}"><small>성장률</small>${pct}%</span>` : ''}</div>
     ${options.badges ? `<div class="c8bd">${options.badges}</div>` : ''}
-    ${known?leaderBadge(sp):''}
     ${collectionArt(sp,record?.pers)}
-    <div class="roster-identity"><b>${esc(record?.nick || sp.n)}</b>${known ? `<span>Lv. <strong>${record.lv || 1}</strong></span>` : ''}</div>
-    <div class="roster-personality">${known && record.pers ? pchip8(record.pers,16) : ''}</div>
+    <div class="roster-identity"><b>${esc(record?.nick || sp.n)}</b>${known ? levelArt(record.lv||1) : ''}</div>
+    <div class="roster-personality">${known && record.pers ? pchip8(record.pers,16) : ''}${known?leaderBadge(sp):''}</div>
     <div class="c8bt">${known ? collectionGrades(record) + `<span class="pw" title="전투력">⚔ <b>${fmt(options.power ?? record.pw ?? 0)}</b></span>` : '<span class="unregistered">미등록</span>'}</div>
     </div>`;
 }
@@ -287,14 +313,13 @@ function mixResultFooter(eggs) {
   ensureHatchSlots();
   const parent=byUid(MIXP.a), change=!parent||mixLeft(parent)<=0;
   const available=mixBatchLimit(mixInfo()), repeat=Math.min(available,eggs.length);
-  const free=S.slots.filter(x=>!x).length, count=Math.min(free,eggs.length);
-  const time=eggs.length===1?'부화 시간 '+tleft(eggs[0].dur*60000)+' · ':'';
-  const status=count<eggs.length?' · 보관함에 남을 알 '+(eggs.length-count)+'개':'';
+  const single=eggs.length===1;
+  const free=S.slots.filter(x=>!x).length;
   const label=change?'첫 부모 바꾸기':repeat===0?'믹스 재료 부족':repeat<eggs.length?'남은 '+repeat+'회 믹스':'같은 부모로 '+repeat+'회 더';
-  return `<small class="mix-time">${time}빈 둥지 ${free}칸${status}</small>
+  return `${single?'<small class="mix-time">부화 시간 '+tleft(eggs[0].dur*60000)+' · 빈 둥지 '+free+'칸</small>':''}
     <button class="btn gold" onclick="repeatResultMix(this,${repeat})" ${!repeat&&!change?'disabled':''}>${label}</button>
-    <button class="btn lab-incubate">${count?'부화 시작 · '+count+'개':'부화소 보기'}</button>
-    <button class="btn gray" onclick="closeModal();go('mix')">닫기</button>`;
+    ${single?'<button class="btn lab-incubate">'+(free?'부화 시작':'부화소 보기')+'</button>':''}
+    <button class="btn gray mix-result-close" onclick="closeModal();go('mix')">닫기</button>`;
 }
 
 function repeatResultMix(button,count) {

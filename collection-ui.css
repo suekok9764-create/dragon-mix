@@ -139,10 +139,6 @@
 #game button.leader-badge{cursor:pointer}
 #game .leader-badge small{font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap}
 #game .leader-badge .skart{border-radius:6px}
-#game .roster-card>.leader-badge{position:absolute;left:13px;top:92px}
-#game .roster-card:has(>.leader-badge) .c8art{margin-left:48px}
-#game .dimg4>.leader-badge{position:absolute;left:16px;top:15px}
-#game .dimg4:has(>.leader-badge) .breath{max-width:74%}
 #game .dpi8 .leader-badge,#game .lr8 .leader-badge{flex-direction:row;width:auto;min-height:0;padding:3px 6px}
 #game .lr8 .leader-badge .skart{width:20px!important;height:20px!important}
 #game .pc2>.leader-badge{position:absolute;left:7px;top:40px;width:31px;min-height:0;padding:2px;z-index:5}

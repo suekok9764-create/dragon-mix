@@ -155,7 +155,7 @@ function vcard7(x){const d=x.d,sp=byId[d.sid];const gi=gInfo(d);const up=x.lv1>x
  <div class="vlv"><b>Lv.${x.lv}${up?` → <span>${x.lv1}</span>`:''}</b><div class="vx"><i style="width:${up?100:p1}%"></i></div><em>+${fmt(x.g)}</em></div>
  <table class="vt">${rows}</table>
  <div class="vsum">${up?(pct>=0?`<span class="up">기대보다 +${pct}%</span>`:`<span class="dn">기대보다 ${pct}%</span>`):`<span class="mid">경험치 ${p1}% · 레벨업까지 ${100-p1}%</span>`}</div></div>`}
-{const _eb7=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k;const r=_eb7.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('endm');if(!m||m.dataset.v7)return;m.dataset.v7=1;const g=m.querySelector('.glass');if(!g)return;
+{const _eb7=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k;const battle=B,r=_eb7.apply(this,arguments);if(!battle||battle.def)return r;const m=document.getElementById('endm');setTimeout(()=>{if(!m?.isConnected||m.dataset.v7)return;m.dataset.v7=1;const g=m.querySelector('.glass');if(!g)return;
  const ICO7=n=>/모래시계/.test(n)?`<img src="${UIP.hour}">`:/둥지/.test(n)?`<img src="${UIP.nestc}">`:/골드/.test(n)?`<img src="${UIP.gold}">`:'';const chips=[];[...g.querySelectorAll('.rwc,.rw9')].forEach(c=>{const ic=c.querySelector('img,svg');const cl=c.cloneNode(true);cl.querySelectorAll('img,svg').forEach(x=>x.remove());cl.textContent.split('·').map(x=>x.trim()).filter(Boolean).forEach((tx,j)=>{const mm=tx.match(/^(.*?)\s*([\d,]+)$/);const t=mm?mm[1]:tx;chips.push({ic:ICO7(t)||(ic&&j===0?ic.outerHTML.replace(/style="[^"]*"/,''):''),n:mm?mm[2]:'',t})})});const tm=(g.querySelector('.rwr9 em')||{}).textContent||'';
  const cap=[...g.querySelectorAll('button[onclick^="tryCapture"]')];let capHtml='';if(cap.length){capHtml=`<div class="vcap"><b>포획 기회! 한 마리를 골라요</b><div>${cap.map(b=>b.outerHTML).join('')}</div></div>`}
  const res=(B&&B.res)||[];const nx=win&&bk<10;
@@ -230,6 +230,11 @@ let HRES7=[];
 function hresShow7(animate=false,scrollTop=0){
  const dragons=HRES7.map(byUid).filter(Boolean);
  if(!dragons.length)return;
+ const best=spotlightEggIndex(dragons);
+ if(best>=0 && dragons.length>1){
+  const center=Math.floor(Math.min(5,dragons.length)/2);
+  dragons.splice(center,0,dragons.splice(best,1)[0]);
+ }
  document.querySelector('#game .h7')?.remove();
  const modal=document.createElement('div');
  modal.className='modal hatres h7 hatch-reveal';
@@ -238,7 +243,7 @@ function hresShow7(animate=false,scrollTop=0){
   const sp=byId[d.sid],tier=d.pers?persTier(d.pers):'',aura=d.pers&&auraD(d.pers);
   const bonus=d.pers?Object.entries(persBonus(d.pers)).map(([stat,v])=>stat+' +'+v+'%').join(' · '):'';
   return `<button type="button" class="hc7" data-uid="${d.uid}" style="--t:${rarityColor(sp.t,d.p3)};--delay:${Math.min(i,7)*65}ms">
-    <span class="hatch-stage"><span class="hatch-shell">${eggSvg(sp,'',1)}</span>
+    <span class="hatch-stage"><span class="hatch-shell">${shellPieces(eggSvg(sp,'',1))}</span>
     <span class="hatch-creature">${aura?`<img class="hatch-aura" alt="" src="${aura}">`:''}<img class="him" src="${imgT(sp.id)}" alt=""></span>
     <span class="hat">${ai(sp.a,26)} ${sp.a}</span></span>
     <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong>${collectionStars(sp.t,20,d.p3)}</span>

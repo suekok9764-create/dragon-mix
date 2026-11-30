@@ -198,7 +198,7 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
   if(bonus && d.pers==='초연한')bonus.innerHTML='<span>모든 성장치 <b>+9%</b></span>';
   identity.insertAdjacentHTML('afterend',`<div class="detail-grades">${collectionGrades(d)}<button class="btn" onclick="openOwnedComparison('${uid}')">비교</button></div>`);
  }
- if(cb && sp.ld)cb.querySelector('.dimg4')?.insertAdjacentHTML('afterbegin',leaderBadge(sp));
+ if(cb && sp.ld)cb.querySelector('.dn8b')?.insertAdjacentHTML('beforeend',leaderBadge(sp));
  const panel=sc.querySelector('.hd4')?.closest('.glass');
  if(panel){
    panel.classList.add('detail-stats-panel');
@@ -317,7 +317,7 @@ const IC8={home:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 15 
  map:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M4 7l8-3 8 3 8-3v21l-8 3-8-3-8 3z" fill="#fff"/><path d="M12 4v21M20 7v21" stroke="#3b5bdb" stroke-width="2.5"/></svg>',
  re:'<svg viewBox="0 0 32 32" width="28" height="28"><path d="M25 16a9 9 0 1 1-3-6.7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 4h7v7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',
  next:'<svg viewBox="0 0 32 32" width="34" height="34"><path d="M7 5l13 11L7 27z" fill="#5a3a00"/><path d="M17 5l13 11-13 11z" fill="#5a3a00"/></svg>'};
-{const _eb8=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k,auto=S.auto;const r=_eb8.apply(this,arguments);setTimeout(()=>{const m=document.getElementById('endm');if(!m||m.dataset.v8)return;m.dataset.v8=1;
+{const _eb8=endBattle;endBattle=function(win){const bc=B&&B.c,bk=B&&B.k,auto=S.auto;const battle=B,r=_eb8.apply(this,arguments);if(!battle||battle.def)return r;const m=document.getElementById('endm');setTimeout(()=>{if(!m?.isConnected||m.dataset.v8)return;m.dataset.v8=1;
  m.querySelectorAll('.rs7').forEach(c=>{if(/경험치/.test(c.textContent))c.remove()});fitTxt8(m,'.vc7 .vn b',14);
  const vb=m.querySelector('.vbt');if(vb){const nx=win&&bk<10;
   vb.className='vbt8';vb.innerHTML=`${nx?`<button class="btn gold vbn8" onclick="closeModal();startBattle(${bc},${bk+1},${auto})">${IC8.next}다음 스테이지</button>`:''}
