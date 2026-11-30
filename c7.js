@@ -412,14 +412,17 @@ post7('main',()=>{const sc=document.querySelector('#game .scene');if(sc&&!sc.que
 
 // ---------- 13. 메인 화면: 드래곤 크게 · 속성 표시 · 겹치는 칸 정리 · 임무 말풍선 대신 깜빡임 ----------
 post7('main',()=>{const mm=document.querySelector('#mmap');if(!mm)return;const party=[S.main,...(S.party||[])].map(byUid).filter(Boolean);
- mm.querySelectorAll('button.pdr').forEach(b=>{if(b.dataset.s7)return;b.dataset.s7=1;b.style.transform+=' scale(1.32)';b.style.transformOrigin='50% 100%'});
+ const kids=[...mm.querySelectorAll('button.pdr,.mtop,.mtag')];const groups=[];kids.forEach(e=>{const x=parseFloat(e.style.left);let g=groups.find(g=>g.x===x&&g.items.length<3);if(!g){g={x,items:[]};groups.push(g)}g.items.push(e)});
+ const lead=groups.find(g=>g.items.some(e=>e.classList.contains('pdr')&&parseFloat(e.style.top)<450));const front=groups.filter(g=>g!==lead);const cx=lead?lead.x:697,step=205;
+ front.forEach((g,i)=>{const x=cx+(i-(front.length-1)/2)*step;g.items.forEach(e=>{e.style.left=x+'px';if(e.classList.contains('pdr')&&!e.dataset.s7){e.dataset.s7=1;e.style.transform+=' scale(1.12)';e.style.transformOrigin='50% 100%'}})});
+ if(lead){lead.items.forEach(e=>{if(e.classList.contains('pdr')&&!e.dataset.s7){e.dataset.s7=1;e.style.transform+=' scale(1.15)';e.style.transformOrigin='50% 100%'}if(e.classList.contains('mtag')){e.style.top='150px';e.classList.add('ltag7')}if(e.classList.contains('mtop')){e.style.top='190px';e.style.zIndex='3'}})}
  mm.querySelectorAll('.mtag').forEach(t=>{if(t.dataset.s7)return;t.dataset.s7=1;const nm=[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const d=party.find(x=>byId[x.sid].n===nm);if(d){t.insertAdjacentHTML('afterbegin',ai(byId[d.sid].a,24));t.classList.add('mtag7')}});
  const pe=mm.querySelector('.pedit');if(pe){pe.className='pedit btn gold pe7';}});
 {const _ql7=window.qLead;if(_ql7)window.qLead=function(){const r=_ql7.apply(this,arguments);if(SCENE==='main'){document.querySelectorAll('.qlead').forEach(x=>x.remove());const g=document.querySelector('.mguide');if(g)g.classList.toggle('qpulse7',!!S.qready)}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
 .mbar{left:304px !important;right:372px !important;width:auto !important;justify-content:center}
 .mhunt{right:112px !important;bottom:104px !important;height:66px !important;overflow:hidden}.mnet{right:112px !important;bottom:10px !important;height:88px !important;overflow:hidden}
-.mtag7{display:flex;align-items:center;gap:4px}
+.mtag7{display:flex;align-items:center;gap:4px}.ltag7{z-index:3;background:#0b1130e6 !important;box-shadow:0 0 0 2px #ffd43b !important}
 .pe7{position:absolute !important;min-height:48px;padding:6px 16px !important;font-size:18px !important;white-space:nowrap;transform:translateY(-50%)}
 .mguide.qpulse7{box-shadow:0 0 0 3px #ffd43b,0 0 22px #ffd43b !important;animation:rsg9 1.2s infinite}
 `;document.head.appendChild(st)})();
