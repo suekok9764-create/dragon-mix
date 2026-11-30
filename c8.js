@@ -371,13 +371,6 @@ window.gzRoll=function(info){if(!info||!info.row)return null;const stars=info.st
  const flags=Array.from({length:T},(_,i)=>i<k);for(let i=T-1;i>0;i--){const q=Math.floor(rnd()*(i+1));[flags[i],flags[q]]=[flags[q],flags[i]]}
  const steps=[];let c=0;for(const f of flags){if(c>=5){steps.push(null);continue}steps.push({lv:c,ok:f});if(f)c++}
  return {p,k,steps,star:stars[nz[j]]}};
-// 믹스 고르기: 속성은 별 등급 아래 줄로
-post7('mixpick',()=>{const r=document.querySelector('#game .scene .mpf');if(!r||r.dataset.s8)return;r.dataset.s8=1;const sep=r.querySelector('.hfsep');if(!sep)return;const at=[];let n=sep.nextElementSibling;while(n){at.push(n);n=n.nextElementSibling}sep.remove();
- const r2=document.createElement('div');r2.className='hfrow mpf mpf2';r2.innerHTML=`<button class="hfc all7 ${MPF.a.size?'':'on'}" style="--c:#ffe28a" onclick="MPF.a.clear();go('mixpick')">전체</button>`;at.forEach(x=>r2.appendChild(x));r.after(r2);
- const g=document.querySelector('#game .scene .grid5');let c=g;while(c&&c.parentElement&&!c.classList.contains('scene')){if(getComputedStyle(c).position==='absolute'&&c!==g)break;c=c.parentElement}
- if(c&&c!==g&&!c.dataset.s8){c.dataset.s8=1;c.style.top=(parseFloat(getComputedStyle(c).top)+44)+'px'}});
-css8(`.mpf2{top:58px !important}`);
-
 // ---------- 14. 모래시계 일괄 창 새로 ----------
 let HQ8=0;
 window.hourAll=function(){const W=S.slots.map((x,i)=>({i,n:hgNeed(i)})).filter(o=>o.n>0).sort((a,b)=>a.n-b.n);if(!W.length){toast('기다리는 알이 없어요');return}const need=W.reduce((a,o)=>a+o.n,0);HQ8=Math.min(S.hour,need);closeModal7('hq8');const m=document.createElement('div');m.className='modal';m.id='hq8';$('#game').appendChild(m);hqDraw8()};
@@ -415,10 +408,6 @@ const selBtn8=k=>`<button class="btn sel8 ${selOn8(k)?'gold':''}" onclick="pick8
 post7('dex',()=>{const sc=document.querySelector('#game .scene');if(!sc||sc.querySelector('.sel8'))return;const cb=[...sc.querySelectorAll('label,div,button')].find(e=>/등록한 것만/.test(e.textContent)&&e.children.length<4);
  sc.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:210px;top:12px;z-index:40">${selBtn8('dex')}</div>`);
  if(selOn8('dex')){sc.querySelectorAll('.c8').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/dexCard\('([^']+)'/);if(m&&!selOk8('dex',byId[m[1]]))c.style.display='none'});sc.querySelectorAll('.grid5').forEach(g=>{if(![...g.children].some(c=>c.style.display!=='none')){g.style.display='none';const h=g.previousElementSibling;if(h)h.style.display='none'}})}});
-post7('hatch',()=>{const sc=document.querySelector('#game .scene');if(!sc||sc.querySelector('.sel8'))return;const bx=[...sc.querySelectorAll('[onclick^="putEgg"]')];if(!bx.length&&!selOn8('hatch'))return;
- const host=bx[0]?bx[0].parentElement:null;const row=sc.querySelector('.hfrow,.bfrow');
- (row||host).insertAdjacentHTML(row?'beforeend':'beforebegin',selBtn8('hatch'));
- if(selOn8('hatch'))bx.forEach(b=>{const m=b.getAttribute('onclick').match(/putEgg\('([^']+)'/);const e=m&&S.eggs.find(q=>q.eid===m[1]);if(e&&!selOk8('hatch',byId[e.sid]))b.style.display='none'})});
 css8(`.btn.sel8{height:40px;padding:0 14px;font-size:16px;white-space:nowrap;flex:none}`);
 css8(`#game .glt{width:auto !important;height:var(--s) !important;min-width:calc(var(--s)*.9)}#game .glt img{height:100% !important;width:auto !important;max-width:none !important;object-fit:contain}
 .sp4 .glt{--s:32px !important}.sp4 .sr4.tot .glt{--s:34px !important}.gt7 .glt{--s:30px !important}.gt4 td .glt{--s:22px !important}`);
@@ -427,15 +416,6 @@ post7('list',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;
  if(LCOMP&&(LSEL7.t.size||LSEL7.a.size))sc.querySelectorAll('.lr8').forEach(r=>{const m=(r.getAttribute('onclick')||'').match(/'([^']+)'/);const d=m&&byUid(m[1]);if(!d)return;const sp=byId[d.sid];if((LSEL7.t.size&&!LSEL7.t.has(sp.t))||(LSEL7.a.size&&!LSEL7.a.has(sp.a)))r.style.display='none'})});
 
 // ---------- 16. 믹스 결과: 여러 개면 카드 한 장씩(그림자는 카드 안에서만) ----------
-{const _mg8=mixGauge;mixGauge=function(eggs,info,multi){const r=_mg8.apply(this,arguments);const m=[...document.querySelectorAll('#game .modal.gzm')].pop();if(!m)return r;const w=m.querySelector('.gwrap');
- if(!w||!w.classList.contains('multi'))return r;const bt=m.querySelector('.gbtns');
- const fin=()=>{if(w.dataset.r8||!/부화소에 모두 넣기/.test(bt.textContent))return;w.dataset.r8=1;w.classList.add('res8');
-  const t=w.querySelector('.gztitle');if(t)t.textContent=`${eggs.length}번 믹스 결과`;const sb=w.querySelector('.gzsub');if(sb)sb.textContent=`알 ${eggs.length}개가 생겼어요 · 드래곤은 부화할 때 공개돼요`;
-  const tr=w.querySelector('.gztries');if(tr)tr.remove();
-  const row=w.querySelector('.grow');const bx=[...row.querySelectorAll('.gbox')].map((b,j)=>({b,e:eggs[j]}));bx.sort((a,b)=>STARS.indexOf(byId[b.e.sid].t)-STARS.indexOf(byId[a.e.sid].t)).forEach(o=>{row.appendChild(o.b);const sp=byId[o.e.sid];o.b.style.setProperty('--c',SC[sp.t]);
-   const rs=o.b.querySelector('.gres');if(rs)rs.innerHTML=`<b class="gzres" style="--c:${SC[sp.t]}">${collectionStars(sp.t,21,o.e.p3)}</b><span class="gat7">${ai(sp.a,24)}${sp.a}</span>${o.e.pers?'<span class="pq">성격 ?</span>':''}`});
- };
- new MutationObserver(fin).observe(bt,{childList:true,subtree:true});return r}}
 css8(`.gwrap.multi .grow{display:flex;justify-content:center;gap:16px;flex-wrap:nowrap}
 .gwrap.multi .gbox{position:relative;overflow:hidden;border-radius:18px;isolation:isolate}
 .gwrap.multi .gbox .gsil7{height:118% !important;bottom:-8% !important;opacity:.45}

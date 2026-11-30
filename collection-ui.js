@@ -205,12 +205,15 @@ new MutationObserver(records => {
   for (const record of records) for(const node of record.addedNodes) alignDialogDismissals(node);
 }).observe(document.getElementById('game'),{childList:true,subtree:true});
 
-function mixResultFooter(egg, multi) {
-  const parent = byUid(MIXP.a);
-  const change = !parent || mixLeft(parent) <= 0;
-  const note = multi ? '' : `<small class="mix-time">부화 시간 ${tleft(egg.dur*60000)} · 자질은 부화할 때 공개</small>`;
-  return note + `<button class="btn gold" onclick="repeatResultMix(this)">${change?'첫 부모 바꾸기':'같은 부모로 한 번 더'}</button>
-    <button class="btn" onclick="closeModal();${multi?'fillAll();':''}go('hatch')">${multi?'부화소에 모두 넣기':'부화소로'}</button>
+function mixResultFooter(eggs) {
+  ensureHatchSlots();
+  const parent=byUid(MIXP.a), change=!parent||mixLeft(parent)<=0;
+  const free=S.slots.filter(x=>!x).length, count=Math.min(free,eggs.length);
+  const time=eggs.length===1?'부화 시간 '+tleft(eggs[0].dur*60000)+' · ':'';
+  const status=count<eggs.length?' · 보관함에 남을 알 '+(eggs.length-count)+'개':'';
+  return `<small class="mix-time">${time}빈 둥지 ${free}칸${status}</small>
+    <button class="btn gold" onclick="repeatResultMix(this)">${change?'첫 부모 바꾸기':'같은 부모로 한 번 더'}</button>
+    <button class="btn lab-incubate">${count?'부화 시작 · '+count+'개':'부화소 보기'}</button>
     <button class="btn gray" onclick="closeModal();go('mix')">닫기</button>`;
 }
 

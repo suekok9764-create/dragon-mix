@@ -225,15 +225,13 @@ post7('mixpick',()=>{const r=document.querySelector('#game .scene .hfrow.mpf');i
 .all7.fchip,.all7.hfc{font-weight:900}.all7.on{background:linear-gradient(#ffe066,#f08c00) !important;color:#3a2200 !important;box-shadow:0 0 0 2px #fff6 !important}
 `;document.head.appendChild(st)})();
 
-// ---------- 8. 일괄 부화 결과: 좋은 등급부터 · 등급 표시 · 등급 빛 그림 · 눌러서 상세 → 닫으면 다시 결과로 ----------
+// ---------- 8. 일괄 부화 결과: 등급 표시 · 등급 빛 그림 · 눌러서 상세 → 닫으면 다시 결과로 ----------
 let HRES7=[];
 function hresShow7(){document.querySelectorAll('#game .modal.hatres').forEach(m=>m.remove());const L=HRES7.map(byUid).filter(Boolean);if(!L.length)return;
- const si=d=>STARS.indexOf(byId[d.sid].t);L.sort((a,b)=>(si(b)-si(a))||(G.indexOf(b.g)-G.indexOf(a.g))||(G.indexOf(b.comp)-G.indexOf(a.comp)));
- const best=L[0],bs=byId[best.sid];const n=+bs.t[0];
- const m=document.createElement('div');m.className='modal hatres h7';m.innerHTML=`<div class="hr7"><div class="hrt"><b>일괄 부화 · ${L.length}마리</b><span class="hbest" style="--c:${SC[bs.t]}">이번 최고 ${collectionStars(bs.t,19,best.p3)} ${esc(bs.n)}</span></div>
- <div class="hgrid" style="--n:${Math.min(5,L.length)}">${L.map((d,i)=>{const sp=byId[d.sid];const k=+sp.t[0];const bst=k>=7?7:k>=6?6:k>=5?5:0;return `<div class="hc7 pop" style="animation-delay:${(i*.12).toFixed(2)}s;--t:${SC[sp.t]}" onclick="hresOpen7('${d.uid}')">${bst?`<img class="hb7" src="img/ui7/burst${bst}.webp">`:''}<div class="hin"><div class="hat">${ai(sp.a,26)}</div><img class="him" src="${imgT(sp.id)}"><b>${esc(sp.n)}</b><div class="hst">${collectionStars(sp.t,18,d.p3)}</div><div class="hatch-grades">${collectionGrades(d)}</div>${d.pers?`<span class="hpe">${esc(d.pers)}</span>`:'<span class="hpe no"></span>'}</div></div>`}).join('')}</div>
+ const m=document.createElement('div');m.className='modal hatres h7';m.innerHTML=`<div class="hr7"><div class="hrt"><b>일괄 부화 · ${L.length}마리</b></div>
+ <div class="hgrid" style="--n:${Math.min(5,L.length)}">${L.map((d,i)=>{const sp=byId[d.sid];const k=+sp.t[0];const bst=k>=7?7:k>=6?6:k>=5?5:0;return `<div class="hc7 pop" style="animation-delay:${(i* .035).toFixed(2)}s;--t:${SC[sp.t]}" onclick="hresOpen7('${d.uid}')">${bst?`<img class="hb7" src="img/ui7/burst${bst}.webp">`:''}<div class="hin"><div class="hat">${ai(sp.a,26)}</div><img class="him" src="${imgT(sp.id)}"><b>${esc(sp.n)}</b><div class="hst">${collectionStars(sp.t,18,d.p3)}</div><div class="hatch-grades">${collectionGrades(d)}</div>${d.pers?`<span class="hpe">${esc(d.pers)}</span>`:'<span class="hpe no"></span>'}</div></div>`}).join('')}</div>
  <div class="hbtn"><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button></div></div>`;$('#game').appendChild(m);
- if(n>=5)m.querySelector('.hr7').classList.add('shake7')}
+}
 window.hresOpen7=function(uid){window.REOPEN7=()=>hresShow7();document.querySelectorAll('#game .modal').forEach(x=>x.remove());go('detail',uid)};
 {const _ha7=hatchAll;hatchAll=function(){const before=new Set(S.dragons.map(d=>d.uid));const r=_ha7.apply(this,arguments);const nw=S.dragons.filter(d=>!before.has(d.uid)).map(d=>d.uid);if(nw.length){HRES7=nw;setTimeout(hresShow7,20)}return r}}
 (function(){const st=document.createElement('style');st.textContent=`
@@ -480,10 +478,6 @@ function hgPop7(pd,i){closeModal7('hg7');const hg=pd.querySelector('.hgp'),ht=pd
 `;document.head.appendChild(st)})();
 
 // ---------- 16. 믹스: 고른 부모는 맨 앞에 · 가리지 않게 / 결과 알에 속성 + 뒤에 드래곤 실루엣 / 빛·어둠 확률 합치기 ----------
-post7('mixpick',()=>{const g=document.querySelector('#game .scene .grid5');if(!g)return;const me=MIXP[MIXP.pickFor],ot=MIXP.pickFor==='a'?MIXP.b:MIXP.a;const cards=[...g.children];
- const cur=me&&cards.find(c=>(c.getAttribute('onclick')||'').includes(`'${me}'`)),oth=cards.find(c=>(c.getAttribute('onclick')||'')==='mixSwap()');
- if(oth){oth.querySelectorAll('div').forEach(x=>{if(/background:\s*#000a|rgba\(0, 0, 0, 0\.667\)/.test(x.getAttribute('style')||''))x.remove()});oth.insertAdjacentHTML('beforeend',`<div class="sel7 o">${MIXP.pickFor==='a'?'두 번째 부모':'첫 부모'} · 누르면 자리 바꾸기</div>`);g.prepend(oth)}
- if(cur){cur.insertAdjacentHTML('beforeend',`<div class="sel7">지금 ${MIXP.pickFor==='a'?'첫 부모':'두 번째 부모'}</div>`);g.prepend(cur)}});
 {const _gr7=gReveal;gReveal=function(box,pl,e,hint){const r=_gr7.apply(this,arguments);try{const sp=byId[e.sid];if(!box.querySelector('.gsil7')){const eg=box.querySelector('.gegg');if(eg){eg.insertAdjacentHTML('afterbegin',`<img class="gsil7" src="${imgT(sp.id)}">`)}const rs=box.querySelector('.gres');if(rs)rs.insertAdjacentHTML('afterbegin',`<span class="gat7">${ai(sp.a,26)}${sp.a}</span>`)}}catch(x){}return r}}
 post7('mix',()=>{const chips=[...document.querySelectorAll('#game .scene .glass div[style*="border-radius:20px"]')].filter(c=>/%/.test(c.textContent));const ld=chips.filter(c=>{const im=c.querySelector('img');return im&&/light|dark/.test(im.getAttribute('src')||'')});
  if(ld.length>=1){const tot=ld.reduce((a,c)=>a+parseFloat(c.textContent)||0,0);const f=ld[0];f.innerHTML=`${ai('빛',22)}${ai('어둠',22)} 빛·어둠 ${+tot.toFixed(2)}%`;ld.slice(1).forEach(c=>c.remove())}});
@@ -493,7 +487,6 @@ post7('mix',()=>{const chips=[...document.querySelectorAll('#game .scene .glass 
 @keyframes sil7{from{opacity:0;transform:translateX(-50%) scale(.85)}to{opacity:.55;transform:translateX(-50%) scale(1)}}
 .gat7{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:10px;background:#0b1130;box-shadow:inset 0 0 0 2px #ffffff33;font-weight:900;font-size:16px;margin-right:6px}
 `;document.head.appendChild(st)})();
-{const _mg7=mixGauge;mixGauge=function(eggs,info,multi){const r=_mg7.apply(this,arguments);const m=[...document.querySelectorAll('#game .modal.gzm')].pop();if(m){const boxes=[...m.querySelectorAll('.gbox')];const ob=new MutationObserver(()=>{boxes.forEach((b,i)=>{if(!b.classList.contains('done')||b.dataset.s7||!eggs[i])return;b.dataset.s7=1;const sp=byId[eggs[i].sid];const eg=b.querySelector('.gegg');if(eg)eg.insertAdjacentHTML('afterbegin',`<img class="gsil7" src="${imgT(sp.id)}">`);const rs=b.querySelector('.gres');if(rs)rs.insertAdjacentHTML('afterbegin',`<span class="gat7">${ai(sp.a,24)}${sp.a}</span>`)})});ob.observe(m,{subtree:true,attributes:true,attributeFilter:['class']})}return r}}
 // 알 껍질: 누르면 설명 창 (예시 포함) → 그 안에서 쓰기
 post7('mix',()=>{const b=document.querySelector('#game .shg');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.stopPropagation();shellInfo7()}}
  const info=mixInfo();if(info&&info.err&&/횟수/.test(info.err)){const box=[...document.querySelectorAll('#game .scene .glass')].find(g=>g.textContent.includes('횟수를 다 썼어요'));if(box&&!box.querySelector('.rp7'))box.insertAdjacentHTML('beforeend',`<div class="rp7"><button class="btn gold" onclick="MIXP.pickFor='a';go('mixpick')">다른 첫 부모 고르기</button><button class="btn" onclick="mixSwap()">두 부모 자리 바꾸기</button></div>`)}});
