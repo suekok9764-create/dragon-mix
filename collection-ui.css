@@ -192,3 +192,43 @@
 
 #game .compare-meta .leader-badge{flex-direction:row;min-height:0;width:auto;padding:2px 5px}
 #game .compare-meta .leader-badge .skart{width:18px!important;height:18px!important}
+
+#game .mk8wrap:has(.stock-heading){display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;background:#15223bec}
+#game .mk8top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#game .mk8box{background:#1d304a;box-shadow:inset 0 0 0 1px #455978;padding:9px 12px}
+#game .mk8box .mk8b{min-width:62px;font-size:17px!important;padding-inline:12px!important}
+#game .stock-heading{display:flex;align-items:center;justify-content:space-between}
+#game .stock-heading>b{font-size:23px}
+#game .stock-heading .ref{flex:none;background:none;box-shadow:none;padding:0;gap:12px}
+#game .stock-heading .ref .mk8t{flex-direction:row;align-items:center;gap:6px}
+#game .stock-heading .ref .mk8t b{color:#b7c7db;font-size:15px}
+#game .mk8grid:not(.sell){grid-template-rows:repeat(2,minmax(0,1fr))}
+#game .mk8grid:not(.sell) .mk8it{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto auto;align-content:center;gap:5px 8px;background:#1b2943;padding:10px 14px}
+#game .mk8grid:not(.sell) .mk8it.rare{box-shadow:inset 0 0 0 2px #cbab64}
+#game .mk8grid:not(.sell) .mk8ii{grid-column:1;grid-row:1/3;width:54px}
+#game .mk8grid:not(.sell) .mk8it b{font-size:18px;white-space:normal}
+#game .mk8grid:not(.sell) .mk8it .mk8b{grid-column:1/-1;width:100%;margin-top:4px;padding-block:3px!important}
+#game .draw-market{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;max-width:1160px;margin:8px auto;align-content:start}
+.draw-stock,.draw-wallet{border:1px solid #52627e;border-radius:16px;background:#192941;padding:20px 22px}
+.draw-market header,.draw-sheet header,.draw-market footer,.draw-sheet footer,.purchase-actions,.coin-choices{display:flex;align-items:center;gap:12px}
+.draw-stock header img{width:50px;height:50px;object-fit:contain}
+.draw-market h2,.draw-market h3{margin:0}
+.draw-stock header span{margin-left:auto;color:#b6c6d9;font-size:18px}.draw-stock header span b{font-size:26px;color:#fff}
+.tier-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
+.tier-counts div{display:flex;align-items:center;justify-content:space-between;background:#101e34;border-left:3px solid var(--tier);border-radius:7px;padding:9px 12px}
+.tier-counts span{color:var(--tier)}.tier-counts b{font-size:21px}
+.legend-stock{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:8px 0 13px}
+.legend-stock span{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid #bbcff222}
+.legend-stock b,.draw-market small{color:#b7c9df}
+.draw-wallet{display:flex;flex-direction:column;gap:10px}.draw-wallet strong{display:flex;align-items:center;gap:12px;color:#85e4d8;font-size:30px}
+.fragment{display:flex;justify-content:space-between;margin-top:12px;padding-top:15px;border-top:1px solid #59708a}
+.draw-market footer{grid-column:1/-1;justify-content:flex-end}.draw-market footer .gray{margin-right:auto}
+.draw-market footer small{margin-left:10px;color:inherit;font-size:15px}
+.coin-choices{justify-content:flex-end;margin-top:9px}.purchase-actions{width:100%;justify-content:flex-end;margin-top:5px}
+#game .purchase-actions .bq8go{min-width:175px;height:52px}
+#game .mk8big:disabled,#game .draw-market button:disabled,#game .bq8 button:disabled,#game .draw-result button:disabled,#game .coin-choices button:disabled{opacity:.55;filter:grayscale(.65)}
+#game .draw-sheet{width:max-content;min-width:520px;max-width:96%;padding:22px}
+.draw-sheet header{justify-content:space-between;margin-bottom:16px}.draw-sheet header b{font-size:26px}.draw-sheet header span{color:#c8d8e9}
+.draw-cards{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,190px));gap:12px;justify-content:center}
+#game .draw-cards .gcard{width:100%;height:124px;border:0;background:transparent;color:#fff;font:inherit}
+.draw-sheet footer{margin-top:17px;justify-content:flex-end}

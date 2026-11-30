@@ -13,17 +13,22 @@ css8(`.nopop8 .pop,.nopop8.pop,.nopop8 .glass{animation:none !important}
 
 // ---------- 1. 구매 확인 창 (수량 · 금액 계산) ----------
 let BQ8=null;
-window.buyPop8=function(o){closeModal7('bq8');BQ8={o,n:1};const m=document.createElement('div');m.className='modal';m.id='bq8';$('#game').appendChild(m);bqDraw8()};
-function bqMax8(){const o=BQ8.o;let mx=o.max==null?9999:o.max;if(o.costN){let k=0;while(k<mx&&o.costN(k+1)<=(o.sell?Infinity:S.gold))k++;return Math.max(1,Math.min(mx,o.sell?mx:Math.max(k,1)))}return Math.max(1,mx)}
+window.buyPop8=function(o){closeModal7('bq8');BQ8={o,n:Math.min(o.max??9999,Math.max(1,o.initial||1))};const m=document.createElement('div');m.className='modal';m.id='bq8';$('#game').appendChild(m);bqDraw8()};
+function bqMax8(){
+ const o=BQ8.o;let lo=0,hi=o.max??9999;
+ if(o.sell)return hi;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(o.costN(mid)<=S.gold)lo=mid;else hi=mid-1}
+ return Math.max(1,lo);
+}
 window.bqSet8=function(v){if(!BQ8)return;const mx=BQ8.o.max==null?9999:BQ8.o.max;BQ8.n=Math.max(1,Math.min(mx,Math.floor(+v||1)));bqDraw8(true)};
 function bqDraw8(keepInput){const m=document.getElementById('bq8');if(!m||!BQ8)return;const o=BQ8.o,n=BQ8.n,mx=o.max==null?9999:o.max;const cost=o.costN(n);const after=o.sell?S.gold+cost:S.gold-cost;const lack=!o.sell&&after<0;
- const inp=m.querySelector('.bq8in');if(keepInput&&inp&&document.activeElement===inp){m.querySelector('.bq8sum').innerHTML=sum();m.querySelector('.bq8go').className='btn '+(lack?'gray':'gold')+' bq8go';return}
- function sum(){return `<div class="bq8line"><span>${o.unit?`개당 ${fmt(o.unit)}`:'가격'}${n>1&&o.unit?` × ${fmt(n)}개`:''}</span><b>${o.sell?'+':''}${fmt(cost)} 골드</b></div><div class="bq8line sm"><span>지금 골드 ${fmt(S.gold)}</span><span>→</span><b class="${lack?'no':''}">${o.sell?'판매':'구매'} 후 ${fmt(after)}</b></div>${lack?'<div class="bq8warn">골드가 부족해요</div>':''}`}
- m.innerHTML=`<div class="glass pop bq8"><button class="x7" onclick="closeModal7('bq8')">✕</button><div class="t7">${o.sell?'판매 확인':'구매 확인'}</div>
+ const inp=m.querySelector('.bq8in');if(keepInput&&inp){if(document.activeElement!==inp)inp.value=n;m.querySelector('.bq8sum').innerHTML=sum();m.querySelector('.bq8go').disabled=lack;return}
+ function sum(){return `${o.coinBalance?`<div class="bq8line sm"><span>연구 코인</span><b>${fmt(S.coin)} → ${fmt(S.coin+n)}개</b></div>`: ''}<div class="bq8line"><span>${o.unit?`개당 ${fmt(o.unit)}`:'가격'}${n>1&&o.unit?` × ${fmt(n)}개`:''}</span><b>${o.sell?'+':''}${fmt(cost)} 골드</b></div><div class="bq8line sm"><span>지금 골드 ${fmt(S.gold)}</span><span>→</span><b class="${lack?'no':''}">${o.sell?'판매':'구매'} 후 ${fmt(after)}</b></div>${lack?'<div class="bq8warn">골드가 부족해요</div>':''}`}
+ m.innerHTML=`<div class="glass pop bq8"><div class="t7">${o.sell?'판매 확인':'구매 확인'}</div>
  <div class="bq8it"><div class="bq8ic">${o.icon||''}</div><div class="bq8nm"><b>${o.name}</b><span>${o.desc||''}</span></div></div>
- ${mx>1?`<div class="bq8q"><button class="btn gray" onclick="bqSet8(BQ8.n-10)">−10</button><button class="btn gray" onclick="bqSet8(BQ8.n-1)">−1</button><input class="bq8in" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" oninput="bqSet8(this.value)"><button class="btn gray" onclick="bqSet8(BQ8.n+1)">+1</button><button class="btn gray" onclick="bqSet8(BQ8.n+10)">+10</button><button class="btn blue8" onclick="bqSet8(${o.sell?mx:'bqMax8()'})">최대</button></div><div class="bq8lim">${o.limTxt||`최대 ${fmt(mx)}개`}</div>`:''}
+ ${mx>1?`<div class="bq8q"><button class="btn gray" onclick="bqSet8(BQ8.n-10)">−10</button><button class="btn gray" onclick="bqSet8(BQ8.n-1)">−1</button><input class="bq8in" type="number" inputmode="numeric" min="1" max="${mx}" value="${n}" oninput="if(this.value) bqSet8(this.value);else this.closest('.bq8').querySelector('.bq8go').disabled=true" onchange="bqSet8(this.value);this.value=BQ8.n"><button class="btn gray" onclick="bqSet8(BQ8.n+1)">+1</button><button class="btn gray" onclick="bqSet8(BQ8.n+10)">+10</button><button class="btn blue8" onclick="bqSet8(${o.sell?mx:'bqMax8()'})">최대</button></div><div class="bq8lim">${o.limTxt||`최대 ${fmt(mx)}개`}</div>`:''}
  <div class="bq8sum">${sum()}</div>
- <button class="btn ${lack?'gray':'gold'} bq8go" onclick="bqGo8()">${o.sell?'판매':'구매'}</button></div>`}
+ <footer class="purchase-actions"><button class="btn gold bq8go" ${lack?'disabled':''} onclick="bqGo8()">${o.sell?'판매':'구매'}</button><button class="btn gray" onclick="closeModal7('bq8')">닫기</button></footer></div>`}
 window.bqGo8=function(){if(!BQ8)return;const o=BQ8.o,n=BQ8.n,c=o.costN(n);if(!o.sell&&S.gold<c){lockMsg('골드가 부족해요');return}closeModal7('bq8');const r=o.go(n,c);BQ8=null;if(r!==false&&o.after)o.after()};
 css8(`.bq8{width:660px;padding:20px 28px 20px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
 .bq8it{display:flex;align-items:center;gap:16px;background:#0a1236;border-radius:16px;padding:12px 18px;width:100%;box-sizing:border-box}
@@ -43,18 +48,33 @@ const ICON8=(label,sz)=>{const L=String(label);if(/유인/.test(L))return AI('lu
 {const _rw8=rwIcon;rwIcon=function(label,sz=24){const L=String(label);if(/유인/.test(L))return AI('lure',sz);if(/환원/.test(L))return AI('rorb',sz);return _rw8(label,sz)}}
 const SHOPD8={'모래시계 조각':'모아서 모래시계를 만들어요','모래시계':'알 부화 시간을 줄여요','둥지':'믹스할 때 써요','물고기':'드래곤에게 먹이면 경험치','촉매':'드래곤에게 장착해요','속성석':'속성을 바꿀 때 써요','랜덤 알':'부화소에 넣어요','랜덤알':'부화소에 넣어요','영웅알':'부화소에 넣어요','전설알':'부화소에 넣어요','일반알':'부화소에 넣어요','오리하르콘':'촉매 강화 재료','안정 시약':'믹스 최저 등급 보장','유인 향':'메인 승리 10번 동안 포획 2배','각성의 정수':'각성 재료','황금 둥지':'믹스 시 둥지 대신 써요','환원 구슬':'드래곤을 알로 되돌려요','미끼':'어망이 한 번 걸릴 때 1개','연구 코인':'뽑기 상자에서 1번 뽑기에 1개'};
 const sdesc8=n=>{for(const k in SHOPD8)if(n.includes(k))return SHOPD8[k];return ''};
-window.shopBuy8=function(j){const sl=S.shop.slots[j];if(sl.b)return;const it=SHOPP[sl.i];buyPop8({name:it[0],icon:ICON8(it[0],66),desc:sdesc8(it[0]),unit:it[2],max:1,costN:n=>it[2]*n,go:()=>{shopBuy(j)}})};
+window.shopBuy8=function(j){const sl=S.shop.slots[j];if(sl.b)return;const it=SHOPP[sl.i];buyPop8({name:it[0],icon:ICON8(it[0],66),desc:sdesc8(it[0]),unit:it[2],max:1,costN:n=>it[2]*n,go:()=>{shopSync();if(S.shop.slots[j]!==sl){go('market','shop',true);toast('진열 상품이 갱신됐어요');return false}shopBuy(j)}})};
 window.fixBuy8=function(j){const it=SHOPFIX[j];const left=it[1]-(S.daily.fix[j]||0);if(left<=0){lockMsg('오늘 구매 한도를 다 채웠어요');return}
  buyPop8({name:it[0],icon:ICON8(it[0],66),desc:sdesc8(it[0])+` · 오늘 남은 ${left}개`,unit:it[2],max:left,limTxt:`오늘 ${left}개까지 살 수 있어요`,costN:n=>it[2]*n,go:n=>{S.gold-=it[2]*n;S.daily.fix[j]=(S.daily.fix[j]||0)+n;for(let i=0;i<n;i++)it[3]();save(true);toast(`${it[0]} ${n}개 샀어요`);go('market','shop',true)}})};
 window.baitBuy8=function(){buyPop8({name:'미끼',icon:AI('bait',66),desc:`보유 ${fmt(S.bait||0)}개 · 어망이 한 번 걸릴 때 1개`,unit:20,max:99999,limTxt:'원하는 만큼 살 수 있어요',costN:n=>n*20,go:n=>{S.gold-=n*20;S.bait=(S.bait||0)+n;save(true);toast(`미끼 ${fmt(n)}개 샀어요`);go(SCENE,SCENE==='market'?'shop':undefined,true)}})};
 window.netUp8=function(){const nx=NETUP.find(x=>x[0]>netCap());if(!nx){lockMsg('어망이 최대(300칸)예요');return}buyPop8({name:`어망 ${netCap()}칸 → ${nx[0]}칸`,icon:AI('net',66),desc:'물고기를 더 많이 담아요',unit:0,max:1,costN:()=>nx[1],go:()=>{netUp()}})};
-window.coinBuy8=function(){const n0=S.daily.coin;const left=100-n0;if(left<=0){lockMsg('오늘은 100개까지 샀어요');return}const cost=k=>{let c=0;for(let i=0;i<k;i++)c+=coinPrice(n0+i+1);return c};
- buyPop8({name:'연구 코인',icon:AI('coin',66),desc:'뽑기 상자에서 1번 뽑기에 1개 써요',max:left,limTxt:`오늘 ${left}개 더 살 수 있어요 · 살수록 비싸져요`,costN:cost,go:k=>{coinBuy(k)}})};
+window.coinBuy8=function(initial=1){initContent();const dest=MKTAB==='gacha'?'gacha':'coin';const n0=S.daily.coin;const left=100-n0;if(left<=0){lockMsg('오늘은 100개까지 샀어요');return}const cost=k=>{let c=0;for(let i=0;i<k;i++)c+=coinPrice(n0+i+1);return c};
+ buyPop8({name:'연구 코인',initial,coinBalance:true,icon:AI('coin',66),desc:'뽑기 상자에서 1번 뽑기에 1개 써요',max:left,limTxt:`오늘 ${left}개 더 살 수 있어요 · 살수록 비싸져요`,costN:cost,go:k=>{initContent();if(S.daily.coin!==n0){go('market',dest,true);toast('오늘 가격이 바뀌었어요. 수량과 금액을 다시 확인해 주세요');return false}coinBuy(k,dest)}})};
 window.sell8=function(k){const n=IT(k);if(!n)return;buyPop8({sell:1,name:k,icon:itIco(k,66),desc:`보유 ${n}개`,unit:SELLP[k],max:n,limTxt:`${n}개까지 팔 수 있어요`,costN:q=>q*SELLP[k],go:q=>{S.gold+=q*SELLP[k];itAdd(k,-q);save(true);toast(`${k} ${q}개 · 골드 +${fmt(q*SELLP[k])}`);go('market','sell',true)}})};
-// 뽑기 상자는 처음부터 열어요
-{const src=gachaPull.toString().replace(/if\(S\.lab\.lv<10\)\{[^}]*\}/,'');gachaPull=eval('('+src+')')}
+function marketPull(n){
+ gachaSync();
+ if(!S.gacha.lock && S.coin<n){coinBuy8(n-S.coin);return}
+ gachaPull(n);
+}
+function marketDrawPanel(){
+ const g=S.gacha,total=Object.values(g.left).reduce((a,b)=>a+b,0);
+ const colors=['#afbdd2','#70baff','#c2a1ff','#ffd46d'];
+ const list=[...new Set(g.leg)].map(n=>`<span>${esc(n)} <b>×${g.leg.filter(v=>v===n).length}</b></span>`).join('');
+ return `<div class="draw-market"><section class="draw-stock"><header><img src="${UI('gacha')}" alt=""><h2>뽑기 상자</h2><span>남은 카드 <b>${total}</b> / 300</span></header>
+ <div class="tier-counts">${Object.entries(g.left).map(([k,v],i)=>`<div style="--tier:${colors[i]}"><span>${k}</span><b>${v}장</b></div>`).join('')}</div>
+ <h3>남은 전설 보상</h3><div class="legend-stock">${list||'전설 보상을 모두 받았어요'}</div>
+ <small>${g.lock?'새 상자까지 '+tleft(g.lock-Date.now()):'전설 15장을 모두 뽑으면 6시간 뒤에 새 상자가 열려요.'}</small></section>
+ <aside class="draw-wallet"><h3>연구 코인</h3><strong>${AI('coin',42)} ${fmt(S.coin)}개</strong><button class="btn" onclick="coinBuy8()">코인 구매</button><div class="fragment"><span>코인 조각</span><b>${fmt(g.frag)} / 500</b></div><button class="btn" ${g.frag<500?'disabled':''} onclick="fragTrade()">신화알 교환</button></aside>
+ <footer><button class="btn gray" onclick="gachaReset()">상자 초기화</button>${[1,10].map(n=>`<button class="btn ${n===10?'gold':''}" ${g.lock?'disabled':''} onclick="marketPull(${n})">${S.coin<n?n+'회분 채우기':n+'회 뽑기'} <small>${S.coin<n?'코인 '+(n-S.coin)+'개 부족':'코인 '+n+'개'}</small></button>`).join('')}</footer></div>`;
+}
 {const _mk8=SCENES.market.html;SCENES.market.html=function(tab){if(tab)MKTAB=tab;
- if(MKTAB==='gacha'||MKTAB==='bank'){const lv=S.lab.lv;S.lab.lv=Math.max(lv,10);let h;try{h=_mk8(tab)}finally{S.lab.lv=lv}h=h.replace('상자 수동 초기화 (1시간 1번)','상자 초기화 · 1시간 1번').replace(/<div style="font-size:14px;color:#cfd6ff;margin-top:8px">전설 남은 것: ([^<]*)<\/div>/,(a,t)=>`<div class="gl8"><span class="h">전설 남은 것</span>${t==='없음'?'<i>없음</i>':t.split(' · ').map(x=>`<i>${x}</i>`).join('')}</div>`).replace('<div style="font-size:14px;color:#aab3d6;margin-top:6px">보유 코인','<div class="gn8">보유 코인');
+ if(MKTAB==='gacha')return _mk8(tab).replace('🪙 코인',AI('coin',30)+' 코인');
+ if(MKTAB==='bank'){const lv=S.lab.lv;S.lab.lv=Math.max(lv,10);let h;try{h=_mk8(tab)}finally{S.lab.lv=lv}h=h.replace('상자 수동 초기화 (1시간 1번)','상자 초기화 · 1시간 1번').replace(/<div style="font-size:14px;color:#cfd6ff;margin-top:8px">전설 남은 것: ([^<]*)<\/div>/,(a,t)=>`<div class="gl8"><span class="h">전설 남은 것</span>${t==='없음'?'<i>없음</i>':t.split(' · ').map(x=>`<i>${x}</i>`).join('')}</div>`).replace('<div style="font-size:14px;color:#aab3d6;margin-top:6px">보유 코인','<div class="gn8">보유 코인');
  return h.replace('🪙 코인',AI('coin',30)+' 코인').replace(/>사기</g,'>구매<')}
  let h=_mk8(tab);h=h.replace('🪙 코인',AI('coin',30)+' 코인');
  const i0=h.indexOf('<div class="glass scroll" style="position:absolute;left:24px;right:24px;top:140px;bottom:18px;padding:16px 18px">');if(i0<0)return h;
@@ -62,15 +82,15 @@ window.sell8=function(k){const n=IT(k);if(!n)return;buyPop8({sell:1,name:k,icon:
  if(MKTAB==='shop'){fishInit();const left=7200000-((Date.now()+9*3600000)%7200000);const nx=NETUP.find(x=>x[0]>netCap());
   const top=`<div class="mk8top">
    <div class="mk8box"><div class="mk8ic">${AI('bait',46)}</div><div class="mk8t"><b>미끼 ${fmt(S.bait||0)}개</b><span>개당 20골드</span></div><button class="btn gold mk8b" onclick="baitBuy8()">구매</button></div>
-   <div class="mk8box"><div class="mk8ic">${AI('net',46)}</div><div class="mk8t"><b>어망 ${netCap()}칸</b><span>${nx?'+50칸 늘리기':'최대예요'}</span></div>${nx?`<button class="btn green mk8b" onclick="netUp8()">확장</button>`:''}</div>
-   ${SHOPFIX.map((x,j)=>`<div class="mk8box"><div class="mk8ic">${ICON8(x[0],46)}</div><div class="mk8t"><b>${x[0]}</b><span>오늘 ${S.daily.fix[j]||0}/${x[1]}</span></div><button class="btn gold mk8b" onclick="fixBuy8(${j})">구매</button></div>`).join('')}
-   <div class="mk8box ref"><div class="mk8t"><b>무료 갱신</b><span>${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분</span></div><button class="btn green mk8b" onclick="shopRef()">갱신 ${fmt(REFP(S.daily.ref))}</button></div></div>`;
+   <div class="mk8box"><div class="mk8ic">${AI('net',46)}</div><div class="mk8t"><b>어망 ${netCap()}칸</b><span>${nx?fmt(nx[1])+' 골드':'최대예요'}</span></div>${nx?`<button class="btn green mk8b" onclick="netUp8()">확장</button>`:''}</div>
+   ${SHOPFIX.map((x,j)=>`<div class="mk8box"><div class="mk8ic">${ICON8(x[0],46)}</div><div class="mk8t"><b>${x[0]}</b><span>${fmt(x[2])} 골드 · 남은 ${x[1]-(S.daily.fix[j]||0)}개</span></div><button class="btn gold mk8b" ${(S.daily.fix[j]||0)>=x[1]?'disabled':''} onclick="fixBuy8(${j})">구매</button></div>`).join('')}
+   </div><div class="stock-heading"><b>진열 상품</b><div class="mk8box ref"><div class="mk8t"><b>다음 무료 갱신</b><span>${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분</span></div><button class="btn green mk8b" onclick="shopRef()">지금 갱신 · ${fmt(REFP(S.daily.ref))} 골드</button></div></div>`;
   body=top+`<div class="mk8grid">${S.shop.slots.map((sl,j)=>{const it=SHOPP[sl.i];const rare=it[1]<=1;return `<div class="mk8it ${sl.b?'sold':''} ${rare?'rare':''}"><div class="mk8ii">${ICON8(it[0],58)}</div><b>${it[0]}</b><span class="pr">${AI('gold',20)}${fmt(it[2])}</span><button class="btn ${sl.b?'gray':'gold'} mk8b" ${sl.b?'disabled':''} onclick="shopBuy8(${j})">${sl.b?'구매 완료':'구매'}</button></div>`}).join('')}</div>`}
  if(MKTAB==='coin'){const n=S.daily.coin;body=`<div class="mk8coin"><div class="mk8cl">${AI('coin',110)}<b>연구 코인</b><span>보유 ${S.coin}개</span></div><div class="mk8cr">
   <div class="mk8use">뽑기 상자에서 1번 뽑을 때 1개 써요</div>
   <div class="mk8row"><span>오늘 산 개수</span><b>${n} / 100</b></div><div class="mk8row"><span>다음 1개 가격</span><b>${n<100?fmt(coinPrice(n+1)):'-'} 골드</b></div>
   <div class="mk8tier">${COINT.map(t=>`<div class="${n+1>=t[0]&&n+1<=t[1]?'on':''}"><span>${t[0]}~${t[1]}번째</span><b>${fmt(t[2])}</b></div>`).join('')}</div>
-  <button class="btn gold mk8big" onclick="coinBuy8()">구매</button></div></div>`}
+  <div class="coin-choices"><button class="btn" onclick="go('market','gacha',true)">뽑기 상자</button><button class="btn gold" ${n>=100?'disabled':''} onclick="coinBuy8()">코인 구매</button></div></div></div>`}
  if(MKTAB==='sell'){body=`<div class="mk8grid sell">${Object.keys(SELLP).map(k=>`<div class="mk8it"><div class="mk8ii">${itIco(k,58)}</div><b>${k}</b><span class="pr">개당 ${AI('gold',20)}${fmt(SELLP[k])}</span><span class="own">보유 ${IT(k)}개</span><button class="btn ${IT(k)?'gold':'gray'} mk8b" ${IT(k)?'':'disabled'} onclick="sell8('${k}')">판매</button></div>`).join('')}</div><div class="mk8note">물고기는 경험치용이라 팔 수 없어요 · 촉매는 가방에서 팔아요</div>`}
  return h.slice(0,i0)+`<div class="glass mk8wrap ${MKTAB!=='shop'?'fit':''}">${body}</div>`};}
 css8(`.mk8wrap{position:absolute;left:24px;right:24px;top:140px;bottom:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
