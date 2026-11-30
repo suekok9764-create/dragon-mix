@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611300740';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611301129';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -2406,7 +2406,7 @@ window.mpClr=function(){MPF.t.clear();MPF.a.clear();go('mixpick')};
  const run=()=>{tm=0;const g=document.getElementById('game');if(!g)return;const L=g.querySelectorAll('*:not([data-fb])');const todo=[];
   for(const e of L){e.dataset.fb=1;if(e.tagName==='svg'||e.closest('svg'))continue;let t=false;for(const n of e.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=true;break}}if(!t)continue;const fs=parseFloat(getComputedStyle(e).fontSize);if(fs&&fs<MAX)todo.push([e,fs])}
   for(const [e,fs] of todo)e.style.fontSize=Math.round(Math.max(MIN,fs*RATE)*10)/10+'px'};
- const kick=()=>{if(!tm)tm=setTimeout(run,60)};
+ const kick=()=>{if(typeof SCENE!=='undefined'&&SCENE==='battle'){if(!tm)tm=setTimeout(run,60)}else run()};
  const start=()=>{const g=document.getElementById('game');if(!g){setTimeout(start,300);return}new MutationObserver(kick).observe(g,{childList:true,subtree:true});kick()};start()})();
 try{GDS.list=GDS.list.map(s=>s.q==='.fcard .fst4'?{...s,q:'.fcard .fst6'}:s.q==='.fcard .gm'?{...s,q:'.fcard .glt:not(.gw)',x:'금속 글자가 <b>자질</b>이에요. 태어날 때 정해지는 타고난 재능이고, F부터 SSS까지 있어요.'}:s.q==='.fcard .grw4'?{...s,q:'.fcard .glt.gw',x:'작은 ▲가 붙은 글자는 <b>성장 등급</b>이에요. 레벨업 할 때 능력치가 얼마나 잘 크는지 보여줘요.'}:s)}catch(e){}
 (function(){const st=document.createElement('style');st.textContent=`.fcard .glt.gw,.dcard .glt.gw{--s:30px !important}.fcard .glt:not(.gw),.dcard .glt:not(.gw){--s:26px !important}`;document.head.appendChild(st)})();
