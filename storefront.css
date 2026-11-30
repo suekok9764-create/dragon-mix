@@ -1,0 +1,53 @@
+#game .storefront{position:absolute;inset:0;display:grid;grid-template:70px minmax(0,1fr)/184px minmax(0,1fr);gap:14px 20px;padding:8px 26px 20px 18px;box-sizing:border-box;color:#f0f5fa;background:linear-gradient(105deg,#101e31f7,#10293aee 65%,#132c3beb),url(img/bg_market.webp) center/cover;font-variant-numeric:tabular-nums}
+.storefront h1,.storefront h2,.storefront h3,.storefront p,.store-check h2{margin:0}
+.storefront button,.store-check button{cursor:pointer;font-family:inherit;color:inherit}
+.storefront button:disabled,.store-check button:disabled{cursor:default}
+.store-top{grid-column:1/-1;display:flex;align-items:center;gap:16px;border-bottom:1px solid #6db4b94d}
+.store-top h1{font-size:30px;letter-spacing:-1px}
+.store-return{border:1px solid #648198;background:#20394e;border-radius:13px;width:52px;height:48px;font-size:38px;line-height:34px}
+.store-balances{margin-left:auto;display:flex;align-items:center;gap:10px}
+.store-balances span,.store-balances button{display:flex;align-items:center;gap:10px;border:1px solid #465e72;background:#112334;border-radius:24px;min-height:43px;padding:0 14px;font-size:21px}
+.store-balances i{color:#9bebd8;font-style:normal;background:#284a50;border-radius:50%;width:24px;line-height:24px;text-align:center}
+.store-nav{display:flex;flex-direction:column;gap:9px;padding:5px 14px 0 0;border-right:1px solid #64809350}
+.store-nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;height:62px;border:1px solid transparent;border-radius:13px;background:transparent;font-size:19px;text-align:left;white-space:nowrap}
+.store-nav img{width:38px;height:38px;object-fit:contain}
+.store-nav button.active{background:linear-gradient(110deg,#236354,#203b4a);border-color:#70cfb899;box-shadow:inset 4px 0 #79ebcd;color:#e9fff8}
+.store-main{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:0 2px 6px}
+.store-hero{isolation:isolate;position:relative;flex:none;height:187px;display:flex;align-items:center;gap:15px;padding:0 28px;border:1px solid #a3c8ac;border-radius:22px;overflow:hidden;background:linear-gradient(94deg,#073f47ed 0%,#136964c9 35%,#144d583b 64%,#10343cdb 100%),url(img/bg_market.webp) center 42%/cover}
+.store-hero-title{position:relative;z-index:1}
+.store-hero-title span{display:inline-flex;align-items:center;padding:4px 10px;font-size:15px;color:#d9fff0;background:#0e3d40;border-radius:7px}
+.store-hero-title h1{font-size:41px;color:#fff8d9;text-shadow:0 2px 2px #084137;letter-spacing:-1.2px;line-height:1.28;margin:8px 0 4px}
+.store-hero-title p{font-size:20px;color:#e3fff3}
+.store-mascot{position:absolute;z-index:-1;left:43%;bottom:-11%;height:116%;transform:rotate(4deg);filter:drop-shadow(0 6px 5px #052f3d85);pointer-events:none}
+.store-drawbar{margin-left:auto;display:grid;grid-template-columns:1fr;gap:8px;min-width:216px}
+.store-pull,.store-primary,.store-secondary{border:1px solid #718d9d;border-radius:10px;font-size:18px;font-family:inherit;padding:8px 15px}
+#game .store-pull{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:53px;background:#193f49;color:#eafffc;border-color:#9dd9cf}
+#game .store-pull b{font-size:21px}#game .store-pull small{font-size:15px}
+#game .store-pull.ten,#game .store-primary{background:linear-gradient(#ffdc7e,#efb64f);color:#38270c;border-color:#ffe5a4}
+#game .store-secondary{background:#233c4d;color:#dfedf2}
+#game .store-primary:disabled,#game .store-pull:disabled{background:#344451;color:#c2cbd3;border-color:#536672}
+.store-subhead,.store-section-title{display:flex;align-items:center;gap:12px}
+.store-subhead h2,.store-draw-info h2{font-size:24px}.store-subhead>span{margin-left:auto;color:#bed1df;font-size:16px}
+.store-shelves{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(143px,1fr));gap:12px}
+#game .store-tile{min-width:0;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:7px 9px 10px;border:1px solid #507484;border-radius:15px;background:radial-gradient(ellipse at 50% 32%,#335467,#1b3546 69%,#192d40);font-size:18px}
+#game .store-tile.rare{border-color:#b99a57;background:radial-gradient(ellipse at 50% 28%,#646044,#34424a 65%,#273348)}
+#game .store-art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#game .store-art img,#game .store-art svg{max-height:74px;max-width:84px;object-fit:contain}
+.store-tile strong{font-size:18px;text-align:center;line-height:1.12}.store-tile small{color:#b6d5de}
+.store-price{width:100%;min-height:30px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:7px;background:#101f30bb;color:#ffe098;font-size:18px}
+.store-tile:disabled{filter:saturate(.5);opacity:.7}
+.store-section-title{height:104px;padding:0 28px;border-radius:18px;background:linear-gradient(100deg,#17464ded,#15485299),url(img/bg_market.webp) center 55%/cover}
+.store-section-title h1{font-size:34px}
+.store-shelves.supply{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:226px;flex:none}
+#game .supply .store-art img{max-height:100px}
+.store-draw-info{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:14px;flex:1;min-height:min-content}
+.store-draw-info section,.store-draw-info aside,.store-check{border:1px solid #466878;border-radius:18px;background:#1a3144;padding:18px 20px}
+.store-draw-info aside{display:flex;flex-direction:column;gap:14px}.store-draw-info aside>strong{font-size:32px;color:#c2fae8}.store-draw-info aside small{color:#b6cdd9;font-size:15px}
+.store-draw-info aside>small{margin-top:auto}.store-draw-info progress{accent-color:#79dfc3;width:100%}
+.store-tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 20px}
+.store-tiers span{display:flex;flex-direction:column;gap:4px;color:var(--tier);padding:9px 12px;border-left:3px solid var(--tier);background:#102639;border-radius:8px}
+.store-tiers b{font-size:23px;color:#f4f7fc}.store-legends{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.store-legends span{display:flex;justify-content:space-between;border-bottom:1px solid #3b5467;padding:8px 0;color:#dce9ee}
+.store-check{width:520px;box-shadow:0 10px 35px #07152099}.store-check h2{font-size:29px;margin-bottom:14px}
+.store-check>div{display:flex;justify-content:space-between;border-bottom:1px solid #486172;padding:11px 0;font-size:19px}
+.store-check>div b{color:#ffe49d}.store-check p{font-size:16px;color:#c5d8dc}.store-check footer{display:flex;justify-content:flex-end;gap:10px}
+.store-main.bank .bankgrid{flex:none}.store-main.bank .stock{background:#1b3347;border:1px solid #4b687c}

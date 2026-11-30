@@ -410,22 +410,34 @@ const GRAR=[[()=>{S.hour+=3;return '모래시계 3'},25],[()=>{S.nest+=1;return 
 const GHERO=[[[1,10],55],[[11,30],27],[[31,60],11],[[61,100],5],[[101,149],1],[[150,150],1]];
 function gachaNew(){S.gacha={left:{일반:150,희귀:90,영웅:45,전설:15},leg:GLEG.flatMap(x=>Array(x[1]).fill(x[0])),lock:0,frag:(S.gacha&&S.gacha.frag)||0,reset:(S.gacha&&S.gacha.reset)||0,log:[]}}
 function gachaSync(){initContent();if(!S.gacha)gachaNew();if(S.gacha.lock&&Date.now()>=S.gacha.lock)gachaNew()}
-function gachaPull(n){gachaSync();const g=S.gacha;if(g.lock){lockMsg('상자가 비어 잠겼어요 · 새 상자까지 기다려요');return}if(S.coin<n){lockMsg(`연구 코인이 부족해요 (${n}개)`);return}
- const out=[];for(let i=0;i<n&&!g.lock;i++){S.coin--;g.frag++;const tier=wpick(Object.entries(g.left).filter(x=>x[1]>0));g.left[tier]--;let txt;
+function gachaPull(n,quote){
+ gachaSync();const g=S.gacha;
+ if(g.lock){lockMsg('새 상자가 열릴 때까지 기다려 주세요');return}
+ const current=drawPrice(n);
+ if(current.need && (!quote || current.gold>quote.gold || current.need>quote.need)){
+   marketPull(n);return;
+ }
+ if(current.reason){lockMsg(current.reason);return}
+ const out=[];let paid=0;
+ for(let i=0;i<current.count&&!g.lock;i++){
+  if(S.coin>0){S.coin--}else{const price=coinPrice(++S.daily.coin);S.gold-=price;paid+=price}
+  g.frag++;const tier=wpick(Object.entries(g.left).filter(x=>x[1]>0));g.left[tier]--;let txt;
   if(tier==='일반')txt=wpick(GNOR)();else if(tier==='희귀')txt=wpick(GRAR)();else if(tier==='영웅'){const r=wpick(GHERO);const v=r[0]+Math.floor(rnd()*(r[1]-r[0]+1));S.hour+=v;txt=`모래시계 상자 · 모래시계 ${v}`}
   else{const j=Math.floor(rnd()*g.leg.length);const nm=g.leg.splice(j,1)[0];txt=GLEG.find(x=>x[0]===nm)[2]();txt=`${nm} → ${txt}`;if(!g.leg.length){g.lock=Date.now()+6*3600000}}
-  out.push([tier,txt])}save(true);gachaShow(out,n)}
-function gachaShow(out,requested){
+  out.push([tier,txt])}save(true);gachaShow(out,n,paid)}
+function gachaShow(out,requested,paid=0){
+ const returnTab=MKTAB;
  const colors={일반:'#adb5bd',희귀:'#4dabf7',영웅:'#b983ff',전설:'#ffb020'};
  const m=document.createElement('div');m.className='modal draw-result';
  const hidden=out.some(([tier])=>tier==='영웅'||tier==='전설');
- m.innerHTML=`<div class="glass pop draw-sheet"><header><b>뽑기 결과</b><span>${out.length}장 · 남은 코인 ${fmt(S.coin)}개</span></header>
+ m.innerHTML=`<div class="glass pop draw-sheet"><header><b>뽑기 결과</b><span>${out.length}장${paid?' · 사용 '+fmt(paid)+' 골드':''} · 남은 코인 ${fmt(S.coin)}개</span></header>
  <div class="draw-cards" style="--cols:${Math.min(5,out.length)}">${out.map(([tier,reward])=>`<button class="gcard ${tier==='영웅'||tier==='전설'?'hid':''}" style="--c:${colors[tier]}" onclick="this.classList.remove('hid')"><div class="gf"><b>${tier}</b><span>${esc(reward)}</span></div><div class="gb">?<small>눌러서 뒤집기</small></div></button>`).join('')}</div>
  <footer>${hidden?'<button class="btn reveal-all">모두 뒤집기</button>':''}<button class="btn gold again"></button><button class="btn gray close-draw">닫기</button></footer></div>`;
  const again=m.querySelector('.again');
- again.textContent=S.gacha.lock?'상자 잠김':S.coin<requested?'부족한 코인 구매':requested+'회 더 뽑기';
- again.disabled=!!S.gacha.lock;
- const close=()=>{m.remove();go('market','gacha',true)};
+ const next=drawPrice(requested);
+ again.textContent=next.reason||next.count+'회 더 뽑기';
+ again.disabled=!!next.reason;
+ const close=()=>{m.remove();go('market',returnTab,true)};
  m.querySelector('.close-draw').onclick=close;
  again.onclick=()=>{close();marketPull(requested)};
  const all=m.querySelector('.reveal-all');
@@ -452,24 +464,12 @@ const COINT=[[1,10,2000],[11,20,5000],[21,30,12000],[31,60,25000],[61,100,39000]
 function coinBuy(k,returnTab='coin'){initContent();let cost=0,n=S.daily.coin;for(let i=0;i<k;i++){if(n+i>=100)break;cost+=coinPrice(n+i+1)}const got=Math.min(k,100-n);if(!got){lockMsg('오늘은 100개까지 샀어요');return}if(S.gold<cost){lockMsg(`골드가 부족해요 (${fmt(cost)})`);return}S.gold-=cost;S.coin+=got;S.daily.coin+=got;save(true);toast(`연구 코인 ${got}개 샀어요`);go('market',returnTab,true)}
 const SELLP={진주:100,큰진주:800,흑진주:5000};
 function sellAll(k){const n=IT(k);if(!n)return;S.gold+=n*SELLP[k];itAdd(k,-n);save(true);toast(`${k} ${n}개 · 골드 +${fmt(n*SELLP[k])}`);go(SCENE,SCENE==='market'?'sell':undefined,true)}
-let MKTAB='shop';
-SCENES.market={html(tab){if(tab)MKTAB=tab;initContent();shopSync();gachaSync();const T=[['shop','상점','shop'],['gacha','뽑기 상자','gacha'],['bank','은행','bank'],['coin','연구 코인','coinbuy'],['sell','판매','sell']];let body='';
- if(MKTAB==='shop'){const left=7200000-((Date.now()+9*3600000)%7200000);
-  body=`<div style="display:flex;gap:10px;margin-bottom:10px">${SHOPFIX.map((x,j)=>`<div class="shopfix"><b>${x[0]}</b><span>오늘 ${S.daily.fix[j]||0}/${x[1]}</span><button class="btn gold" onclick="fixBuy(${j})">${fmt(x[2])}</button></div>`).join('')}<div style="margin-left:auto;text-align:right;font-size:14px;color:#cfd6ff">무료 갱신까지 ${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분<br><button class="btn green" style="margin-top:4px" onclick="shopRef()">지금 갱신 ${fmt(REFP(S.daily.ref))} (${S.daily.ref}/20)</button></div></div>
-<div class="shopgrid">${S.shop.slots.map((sl,j)=>{const it=SHOPP[sl.i];const rare=it[1]<=1;return `<div class="shopit ${sl.b?'sold':''} ${rare?'rare':''}">${rwIcon(it[0],56)}<b>${it[0]}</b><span>${fmt(it[2])} 골드</span><button class="btn ${sl.b?'gray':'gold'}" ${sl.b?'disabled':''} onclick="shopBuy(${j})">${sl.b?'구매 완료':'사기'}</button></div>`}).join('')}</div>`}
- if(MKTAB==='gacha')body=marketDrawPanel();
- if(MKTAB==='bank'){const bp=bankPath();const left=TICK-Date.now()%TICK;let val=0;
-  body=`<div style="font-size:14px;color:#cfd6ff;margin-bottom:8px">20분마다 시세가 바뀌어요 (친구 모두 같은 시세) · 수수료 1% · 상장폐지 없음 · 다음 갱신 ${Math.floor(left/60000)}분 ${Math.floor(left%60000/1000)}초${bp.NEWS.length?` · <span style="color:#ffd43b">📰 ${bp.NEWS.map(([i,up])=>`${STOCKS[i][0]} ${up?'호재':'악재'}`).join(', ')}</span>`:''}</div><div class="bankgrid">${STOCKS.map((s,i)=>{const P=bp.P[i];const p=P[P.length-1],p0=P[Math.max(0,P.length-4)];const ch=(p-p0)/p0*100;const h=S.bank[i]||{q:0,c:0};val+=h.q*p;const pl=h.q?(h.q*p*.99-h.c):0;
+function marketBankBody(){const bp=bankPath();const left=TICK-Date.now()%TICK;let val=0;
+  return `<div style="font-size:14px;color:#cfd6ff;margin-bottom:8px">20분마다 시세가 바뀌어요 (친구 모두 같은 시세) · 수수료 1% · 상장폐지 없음 · 다음 갱신 <span class="store-bank-time">${tleft(left)}</span>${bp.NEWS.length?` · <span style="color:#ffd43b">📰 ${bp.NEWS.map(([i,up])=>`${STOCKS[i][0]} ${up?'호재':'악재'}`).join(', ')}</span>`:''}</div><div class="bankgrid">${STOCKS.map((s,i)=>{const P=bp.P[i];const p=P[P.length-1],p0=P[Math.max(0,P.length-4)];const ch=(p-p0)/p0*100;const h=S.bank[i]||{q:0,c:0};val+=h.q*p;const pl=h.q?(h.q*p*.99-h.c):0;
    return `<div class="stock"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px">${s[0]}</b><span class="sty">${s[1]}</span><span style="margin-left:auto;font-size:20px">${fmt(p)}</span><span style="color:${ch>=0?'#ff6b6b':'#4dabf7'};font-size:14px">${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(1)}%</span></div>${spark(P,ch>=0?'#ff6b6b':'#4dabf7')}
 <div style="font-size:13px;color:#cfd6ff">보유 ${h.q}/${bankLimit(i)}주${h.q?` · 평가 ${fmt(h.q*p)} · <span style="color:${pl>=0?'#ff6b6b':'#4dabf7'}">${pl>=0?'+':''}${fmt(pl)}</span>`:''}</div><div style="display:flex;gap:4px;margin-top:4px;align-items:center">${[1,10,100].map(q=>`<button class="chip ${(BQ[i]||1)===q?'on':''}" onclick="BQ[${i}]=${q};go('market','bank',true)">${q}주</button>`).join('')}<button class="btn red" style="margin-left:auto;padding:5px 12px" onclick="bankTrade(${i},1)">사기</button><button class="btn" style="padding:5px 12px;background:#1c7ed6" onclick="bankTrade(${i},0)">팔기</button></div></div>`}).join('')}</div>`}
- if(MKTAB==='coin'){const n=S.daily.coin;body=`<div class="cbox" style="font-size:16px;line-height:1.8">오늘 산 연구 코인 <b style="color:#ffd43b">${n} / 100</b> · 다음 1개 가격 <b>${n<100?fmt(coinPrice(n+1)):'-'}</b> 골드<br><span style="font-size:14px;color:#aab3d6">1~10번째 2천 · 11~20번째 5천 · 21~30번째 1.2만 · 31~60번째 2.5만 · 61~100번째 3.9만 (100개 다 사면 250만)</span></div><div style="display:flex;gap:10px;margin-top:14px">${[1,10,30].map(k=>`<button class="btn gold" style="flex:1;font-size:20px" onclick="coinBuy(${k})">${k}개 사기</button>`).join('')}</div>`}
- if(MKTAB==='sell'){body=`<div class="shopgrid">${Object.keys(SELLP).map(k=>`<div class="shopit">${itIco(k,54)}<b>${k} ×${IT(k)}</b><span>개당 ${fmt(SELLP[k])} 골드</span><button class="btn gold" ${IT(k)?'':'disabled'} onclick="sellAll('${k}')">모두 팔기 (+${fmt(IT(k)*SELLP[k])})</button></div>`).join('')}</div><div style="font-size:14px;color:#aab3d6;margin-top:10px">물고기는 팔 수 없어요 (경험치용) · 촉매는 가방에서 팔아요</div>`}
- return `<div style="position:absolute;inset:0;background:linear-gradient(#1a100866,#1a1008aa),url(img/bg_market.webp) center/cover"></div><div class="labgrid" style="opacity:.3"></div>
-<button class="btn gray back" onclick="go('main')">←</button><div class="title out">장터</div><div style="position:absolute;right:16px;top:14px;display:flex;gap:8px"><span class="rpill"><img src="${UI('gold')}">${fmt(S.gold)}</span><span class="rpill" style="color:#9ec5ff">🪙 코인 ${S.coin}</span><span class="rpill"><img src="${UI('hour')}">${S.hour}</span></div>
-<div style="position:absolute;left:24px;top:80px;display:flex;gap:8px">${T.map(([k,t,ic])=>`<button class="tab lg ${MKTAB===k?'on':''}" style="font-size:19px;padding:10px 20px;display:flex;align-items:center;gap:6px" onclick="go('market','${k}',true)"><img src="${UI(ic)}" style="width:30px;height:30px;object-fit:contain">${t}</button>`).join('')}</div>
-<div class="glass scroll" style="position:absolute;left:24px;right:24px;top:140px;bottom:18px;padding:16px 18px">${body}</div>`},
- after(){clearInterval(window._mkt);window._mkt=setInterval(()=>{if(SCENE!=='market'){clearInterval(window._mkt);return}if(document.querySelector('.modal'))return;
- if(MKTAB==='bank'||(MKTAB==='gacha'&&S.gacha.lock)||(MKTAB==='shop'&&S.shop.blk!==H2()))go('market',MKTAB,true)},30000)}};
+let MKTAB='shop';
+
 
 // ---------- 가방 ----------
 let BAGTAB='egg',BAGSL=0;
@@ -560,10 +560,9 @@ setInterval(huntTick,1000);
 
 // ---------- 상점: 미끼 · 어망 확장 ----------
 const NETUP=[[150,50000],[200,150000],[250,400000],[300,1000000]];
-function baitBuy(n){const c=n*20;if(S.gold<c){lockMsg('골드가 부족해요');return}S.gold-=c;S.bait=(S.bait||0)+n;save(true);toast(`미끼 ${fmt(n)}개 샀어요`);go(SCENE,SCENE==='market'?'shop':undefined,true)}
-function netUp(){fishInit();const cap=netCap();const nx=NETUP.find(x=>x[0]>cap);if(!nx){lockMsg('어망이 최대(300칸)예요');return}if(S.gold<nx[1]){lockMsg(`골드가 부족해요 (${fmt(nx[1])})`);return}S.gold-=nx[1];S.fish.cap=nx[0];save(true);toast(`어망 ${nx[0]}칸으로 늘렸어요`);go(SCENE,SCENE==='market'?'shop':undefined,true)}
-{const _mk=SCENES.market.html;SCENES.market.html=function(t){let h=_mk(t);if(MKTAB!=='shop')return h;fishInit();const nx=NETUP.find(x=>x[0]>netCap());
- return h.replace('<div style="display:flex;gap:10px;margin-bottom:10px">',`<div class="baitrow"><span style="font-size:40px">🪱</span><div><b style="font-size:19px">미끼</b><div style="font-size:13px;color:#cfd6ff">언제나 개당 20골드 · 수량 제한 없음 · 한 번 걸릴 때 1개 · 보유 <b style="color:#ffe066">${fmt(S.bait||0)}</b></div></div>${[100,1000,5000].map(n=>`<button class="btn gold" onclick="baitBuy(${n})">${fmt(n)}개 · ${fmt(n*20)}</button>`).join('')}<div style="margin-left:auto;text-align:right"><b>어망 ${netCap()}칸</b><br>${nx?`<button class="btn green" onclick="netUp()">+50칸 · ${fmt(nx[1])}</button>`:'<span style="color:#ffe066">최대</span>'}</div></div><div style="display:flex;gap:10px;margin-bottom:10px">`)}}
+function baitBuy(n){const c=n*20;if(S.gold<c){lockMsg('골드가 부족해요');return}S.gold-=c;S.bait=(S.bait||0)+n;save(true);toast(`미끼 ${fmt(n)}개 샀어요`);go(SCENE,SCENE==='market'?MKTAB:undefined,true)}
+function netUp(){fishInit();const cap=netCap();const nx=NETUP.find(x=>x[0]>cap);if(!nx){lockMsg('어망이 최대(300칸)예요');return}if(S.gold<nx[1]){lockMsg(`골드가 부족해요 (${fmt(nx[1])})`);return}S.gold-=nx[1];S.fish.cap=nx[0];save(true);toast(`어망 ${nx[0]}칸으로 늘렸어요`);go(SCENE,SCENE==='market'?MKTAB:undefined,true)}
+
 
 // ---------- 부화소 신속 인큐베이터 (Lv35, 10칸 추가) ----------
 {const _hh=SCENES.hatch.html;SCENES.hatch.html=function(){if(S.lab.lv>=35&&S.slots.length<15){while(S.slots.length<15)S.slots.push(null)}let h=_hh();if(S.slots.length>5){h=h.split('class="glass" style="flex:1;height:210px;').join('class="glass" style="width:148px;flex:none;height:190px;padding:6px;gap:2px;transform-origin:top;').replace('<div style="position:absolute;left:20px;right:20px;top:80px;display:flex;gap:12px">','<div class="htray">').replace('<div class="glass" style="position:absolute;left:20px;right:20px;top:310px;bottom:20px;padding:14px 16px">','<div class="glass" style="position:absolute;left:20px;right:20px;top:400px;bottom:14px;padding:12px 16px">').replace('max-height:310px','max-height:240px')}return h}}
@@ -1379,7 +1378,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611302046';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611302101';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
