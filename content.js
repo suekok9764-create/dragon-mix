@@ -1369,7 +1369,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2611301133';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2611301233';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1846,7 +1846,7 @@ window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;w
  const fit3=()=>{const w=document.getElementById('wrap'),g=document.getElementById('game');if(!w||!g)return;
   w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 6px) 0 0 0';
   const cs=getComputedStyle(w);const W=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(W<50||H<50)return;
-  const port=H>W*1.1;const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;g.style.width=gw+'px';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
+  const port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;g.style.width=gw+'px';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
  fit3();addEventListener('resize',()=>{fit3();setTimeout(fit3,300)});addEventListener('orientationchange',()=>setTimeout(fit3,400));setTimeout(fit3,800);setTimeout(fit3,2000)})();
 (function(){const st=document.createElement('style');st.textContent=`.fbg{width:100% !important;height:100% !important;object-fit:cover}`;document.head.appendChild(st)})();
 (function(){const st=document.createElement('style');st.textContent=`#field{left:calc(50% - 640px) !important;right:auto !important;width:1280px}`;document.head.appendChild(st)})();
@@ -2282,7 +2282,7 @@ GDS.map=[{t:'지역 고르기',x:'지도에서 <b>불이 켜진 지역</b>이 �
   const portRaw=vh0>vw*1.1;let FX={ext:0,top:22};try{Object.assign(FX,JSON.parse(localStorage.getItem('dmFit')||'{}'))}catch(e){}const vh=vh0+(+FX.ext||0);if(FX.ext>0){document.documentElement.style.height=vh+'px';document.body.style.height=vh+'px'}else{document.documentElement.style.height='';document.body.style.height=''}
   w.style.cssText=`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + ${+FX.top||0}px) 0 0 0`;
   const cs=getComputedStyle(w);const W=vw,H=vh-parseFloat(cs.paddingTop);if(W<50||H<50)return;
-  const port=H>W*1.1;const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
+  const port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
   g.style.width=gw+'px';if('zoom' in g.style){g.style.zoom=k;g.style.transform=port?'rotate(90deg)':'none'}else{g.style.zoom='';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}};
  window.fit3=fit4;fit4();addEventListener('resize',()=>{fit4();setTimeout(fit4,300)});addEventListener('orientationchange',()=>setTimeout(fit4,400));setTimeout(fit4,800);setTimeout(fit4,2000)})();
 COUPONS['LDEGG10']={name:'빛·어둠 3성 랜덤 알 10개 (2탄)',give:()=>{const P=DR.filter(d=>d.t==='3성 희귀'&&(d.a==='빛'||d.a==='어둠'));for(let k=0;k<10;k++){const sp=P[Math.floor(Math.random()*P.length)];S.eggs.push(makeEgg(sp.id))}return '빛·어둠 3성 랜덤 알 10개'}};

@@ -82,7 +82,7 @@ let SCENE='main';
 function go(name,arg,quiet){SCENE=name;stopBattle();const f=SCENES[name];$('#game').innerHTML=`<div class="scene" ${quiet?'style="animation:none"':''}>${f.html(arg)}</div>${hud(name)}`;f.after&&f.after(arg);renderChat()}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#game').appendChild(e);setTimeout(()=>e.remove(),2500)}
 let ROT=false,SCL=1;function gdel(dx,dy){return ROT?[dy/SCL,-dx/SCL]:[dx/SCL,dy/SCL]}
-function fit(){const W=innerWidth,H=innerHeight,port=H>W*1.1;const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;$('#game').style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}
+function fit(){const W=innerWidth,H=innerHeight,port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;$('#game').style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}
 let triedFS=false;addEventListener('pointerdown',()=>{if(triedFS)return;triedFS=true;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{once:false});
 addEventListener('orientationchange',()=>setTimeout(fit,200));
 addEventListener('resize',fit);
