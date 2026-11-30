@@ -341,17 +341,32 @@ window.dxTip7=function(btn,nm,ds){document.querySelectorAll('.dxtip7').forEach(x
 function dxStats7(sid,g,mine){const sp=byId[sid];const lv=DX7.lv;const rec=S.dex[sid];const d=mine&&rec&&rec.uid?byUid(rec.uid):null;
  if(d){const gw=growth(d);return {st:ST.map((_,i)=>Math.round(sp.l[i]*d.r[i]+gw[i]*(lv-1))),g:d.g,comp:d.comp,pers:d.pers,mine:true}}
  const gi=G.indexOf(g);const b=PER_BAND[gi];const r=(b[0]+b[1])/2;const gg=G[Math.min(gi,6)];return {st:ST.map((_,i)=>Math.round(sp.l[i]*r+sp.g[i]*GM[gg]*(1+(r-1)/2)*(lv-1))),g:gg,comp:g}}
-function dxCard7(sid,side,o,other){const sp=byId[sid];const un=!S.dex[sid];const pw=Math.round(o.st[0]/4+o.st.slice(1).reduce((a,b)=>a+b,0));const opw=other?Math.round(other.st[0]/4+other.st.slice(1).reduce((a,b)=>a+b,0)):null;const gk=side==='L'?'ga':'gb',mk=side==='L'?'ma':'mb';const reg=S.dex[sid]&&S.dex[sid].uid&&byUid(S.dex[sid].uid);
- return `<div class="dc7" style="--t:${SC[sp.t]}"><div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`<span class="vp">${esc(o.pers)}</span>`:''}</div></div></div>
+function dxCard7(sid,side,o,other,solo=false){const sp=byId[sid];const un=!S.dex[sid];const pw=Math.round(o.st[0]/4+o.st.slice(1).reduce((a,b)=>a+b,0));const opw=other?Math.round(other.st[0]/4+other.st.slice(1).reduce((a,b)=>a+b,0)):null;const gk=side==='L'?'ga':'gb',mk=side==='L'?'ma':'mb';const reg=S.dex[sid]&&S.dex[sid].uid&&byUid(S.dex[sid].uid);
+ return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`<span class="vp">${esc(o.pers)}</span>`:''}</div></div></div>`}
+
  <div class="dcg">${o.mine?`<span class="mine7">내 드래곤 · 자질 ${gr(o.comp,24)} 성장 ${gr(o.g,24)}</span>`:G.map(g=>`<button class="${DX7[gk]===g?'on':''}" onclick="DX7.${gk}='${g}';dxDraw7()">${g}</button>`).join('')}</div>
  <table class="vt dct">${ST.map((s,i)=>{const v=o.st[i],w=other?other.st[i]:null;return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv"><b class="${w==null?'':v>w?'up':v<w?'dn':''}">${fmt(v)}</b></td></tr>`}).join('')}<tr class="tt"><td class="sn">전투력</td><td class="sv"><b class="${opw==null?'':pw>opw?'up':pw<opw?'dn':''}">${fmt(pw)}</b></td></tr></table>
  ${reg?`<button class="mybtn7 ${DX7[mk]?'on':''}" onclick="DX7.${mk}=!DX7.${mk};dxDraw7()">${DX7[mk]?'등급으로 보기':'내 드래곤으로 비교해 보기'}</button>`:'<div class="mybtn7 off">도감 대표 드래곤이 없어요</div>'}</div>`}
+function dxLevel7(input){
+ DX7.lv=Number(input.value);
+ input.previousElementSibling.textContent='Lv.'+DX7.lv;
+ const a=dxStats7(DX7.a,DX7.ga,DX7.ma),b=DX7.b?dxStats7(DX7.b,DX7.gb,DX7.mb):null;
+ const cards=input.closest('.dx7').querySelectorAll('.dc7');
+ cards[0].outerHTML=dxCard7(DX7.a,'L',a,b,!b);
+ if(b)cards[1].outerHTML=dxCard7(DX7.b,'R',b,a);
+}
 function dxDraw7(){closeModal7('dx7m');const m=document.createElement('div');m.className='modal';m.id='dx7m';m.style.background='rgba(3,4,12,.92)';const A=DX7.a,Bs=DX7.b;
  const oa=dxStats7(A,DX7.ga,DX7.ma),ob=Bs?dxStats7(Bs,DX7.gb,DX7.mb):null;
- m.innerHTML=`<div class="glass pop dx7"><button class="x7" onclick="closeModal7('dx7m')">✕</button><div class="t7">${Bs?'도감 비교':'도감'}</div>
- <div class="dxm7 ${Bs?'two':''}">${skCol7(A,'L')}${dxCard7(A,'L',oa,ob)}${Bs?`<div class="vs7">VS</div>${dxCard7(Bs,'R',ob,oa)}${skCol7(Bs,'R')}`:`<div class="dxside7"><button class="btn gold" onclick="DX7.pick=true;dxPick7()">다른 드래곤과 비교</button><button class="btn" onclick="closeModal7('dx7m');window._dxOld('${A}',false)">스킬 · 이야기 자세히</button></div>`}</div>
- <div class="dxlv7"><button onclick="DX7.lv=Math.max(1,DX7.lv-1);dxDraw7()">−</button><b>Lv.${DX7.lv}</b><input type="range" min="1" max="100" value="${DX7.lv}" oninput="DX7.lv=+this.value;this.previousElementSibling.textContent='Lv.'+this.value" onchange="dxDraw7()"><button onclick="DX7.lv=Math.min(100,DX7.lv+1);dxDraw7()">+</button>${Bs?`<button class="sw7" onclick="DX7.b=null;dxDraw7()">비교 끝내기</button>`:''}</div></div>`;
- $('#game').appendChild(m);const rg=m.querySelector('input[type=range]');if(rg)rg.addEventListener('input',()=>{DX7.lv=+rg.value;clearTimeout(DX7.tm);DX7.tm=setTimeout(()=>{dxDraw7()},120)})}
+ const body=Bs
+  ? `<div class="dxm7 two">${skCol7(A,'L')}${dxCard7(A,'L',oa,ob)}<div class="vs7">VS</div>${dxCard7(Bs,'R',ob,oa)}${skCol7(Bs,'R')}</div>`
+  : `<div class="dxm7 dex-split"><div class="dex-art-column">${dexArtwork(byId[A],S.dex[A])}${skCol7(A,'L')}</div>
+    <div class="dex-stat-column">${dxCard7(A,'L',oa,null,true)}<div class="dxside7">
+    <button class="btn gold" onclick="DX7.pick=true;dxPick7()">다른 드래곤과 비교</button>
+    <button class="btn" onclick="closeModal7('dx7m');window._dxOld('${A}',false)">스킬 · 이야기 자세히</button></div></div></div>`;
+ m.innerHTML=`<div class="glass pop dx7"><div class="t7">${Bs?'도감 비교':'도감 상세보기'}</div>
+ ${body}
+ <div class="dxlv7"><button onclick="DX7.lv=Math.max(1,DX7.lv-1);dxDraw7()">−</button><b>Lv.${DX7.lv}</b><input type="range" min="1" max="100" value="${DX7.lv}" aria-label="도감 능력치 레벨" oninput="dxLevel7(this)"><button onclick="DX7.lv=Math.min(100,DX7.lv+1);dxDraw7()">+</button>${Bs?`<button class="sw7" onclick="DX7.b=null;dxDraw7()">비교 끝내기</button>`:''}<button class="btn gray dex-close" onclick="closeModal7('dx7m')">닫기</button></div></div>`;
+ $('#game').appendChild(m)}
 window.dxPick7=function(){closeModal7('dxp7');const t=DX7.pt||byId[DX7.a].t;const L=DR.filter(d=>d.t===t&&d.id!==DX7.a);const m=document.createElement('div');m.className='modal';m.id='dxp7';
  m.innerHTML=`<div class="glass pop dxp7"><button class="x7" onclick="closeModal7('dxp7')">✕</button><div class="t7">비교할 드래곤 고르기</div><div class="dpt7">${STARS.map(s=>`<button class="${s===t?'on':''}" style="--c:${SC[s]}" onclick="DX7.pt='${s}';dxPick7()">${s.split(' ')[0]}</button>`).join('')}</div><div class="dpg7">${L.map(d=>`<button onclick="DX7.b='${d.id}';closeModal7('dxp7');dxDraw7()"><img class="${S.dex[d.id]?'':'un7'}" src="${faceImg(d.id)}"><span>${esc(d.n)}</span></button>`).join('')}</div></div>`;$('#game').appendChild(m)};
 dexCard=function(sid,friend){if(friend&&window._dxOld)return window._dxOld(sid,friend);closeModal();DX7={...DX7,a:sid,b:null,pt:null,ma:false,mb:false};if(S.dex[sid]&&S.dex[sid].comp)DX7.ga=S.dex[sid].comp;dxDraw7()};

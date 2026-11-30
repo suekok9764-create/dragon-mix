@@ -192,15 +192,14 @@ SCENES.fish={after(){clearInterval(FISHT);FISHT=setInterval(fishTick,1000);fishT
 function mainPartner(){const m=S.main&&byUid(S.main);return m||null}
 SCENES.main={html(){if(!S.started)return startHtml();
  const mp=mainPartner();const party=S.party.map(byUid).filter(d=>d&&(!mp||d.uid!==mp.uid)).slice(0,4);
- const PX=804,gap=186;const xs=party.map((_,i)=>PX+(i-(party.length-1)/2)*gap);
- const unit=(d,x,y,big,lead)=>{
+ const unit=(d,big,lead)=>{
   const sp=byId[d.sid],aura=d.pers&&auraD(d.pers);
-  return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" style="left:${x}px;top:${y}px;--aura:${AC[sp.a]}">
-   <span class="home-art">${aura?`<img class="home-aura" src="${aura}" alt="">`:''}<img class="home-sprite" src="${imgT(sp.id)}" alt=""></span>
-   <span class="home-caption"><span class="home-id"><strong>${esc(d.nick||sp.n)}</strong><small>Lv.${d.lv}</small></span>
-   <span class="home-trait">${collectionStars(sp.t,15,d.p3)}${d.pers?`<span>${esc(d.pers)}</span>`:''}</span>
+  return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" title="${esc(d.nick||sp.n)}">
+   <span class="home-art">${aura?`<img class="home-aura" src="${aura}" alt="">`:''}<img class="home-sprite" src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt=""></span>
+   <span class="home-caption"><span class="home-id">${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}<strong>${esc(d.nick||sp.n)}</strong><small>Lv.${d.lv}</small></span>
+   <span class="home-trait">${collectionStars(sp.t,13,d.p3)}${d.pers?`<span>${esc(d.pers)}</span>`:''}</span>
    <span class="home-grades"><span>자질 ${gLetter(d.comp||d.g||'F',24)}</span><span>성장 ${grw(d.g||'F',22)}</span></span></span>
-   ${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}</button>`;
+   </button>`;
  };
  const hot=(x,y,w,h,ic,label,on,sub='')=>`<button class="home-facility" data-site="${ic}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" onclick="${on}"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
  const q=QUESTS[S.quest];const ready=S.slots.filter(x=>x&&Date.now()>=x.start+x.dur*60000).length;const net=netSync();
@@ -208,12 +207,12 @@ SCENES.main={html(){if(!S.started)return startHtml();
  const leadUid=S.party[0];
  return `<div id="mmap" tabindex="0" aria-label="연구소 광장"><div class="home-world">
 ${hot(358,110,278,185,'hatch','부화소',"go('hatch')",ready?'부화 완료 '+ready:'')}
-${hot(804,77,325,177,'dungeon','던전 입구',"go('dungeon')")}
+${hot(804,63,325,146,'dungeon','던전 입구',"go('dungeon')")}
 ${hot(1285,95,380,218,'mix','믹스 연구소',"go('mix')")}
 ${hot(1654,175,200,157,'nest','드래곤 둥지',"go('list')")}
 ${hot(1953,128,250,202,'market','장터',"go('market','shop')")}
 ${hot(2257,181,308,204,'fish','낚시터',"go('fish')")}
-${mp?unit(mp,PX,263,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}${party.map((d,i)=>unit(d,xs[i],495,false,d.uid===leadUid)).join('')}
+${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}<div class="home-party-row">${party.map(d=>unit(d,false,d.uid===leadUid)).join('')}</div>
 <button class="pedit home-party-edit" onclick="PREP=null;go('prep')">파티 편성 · ${S.party.length}/4</button></div></div>
 <button class="mprof" onclick="openProfile()"><img src="${UI('prof')}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)">
 <div><div class="out" style="font-weight:900;font-size:18px">나의 연구소</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="out" style="font-size:14px;font-weight:900;color:#7df5d6">연구소장 Lv.${S.lab.lv}</span><div style="width:80px;height:6px;border-radius:3px;background:#0009"><div style="width:${Math.min(100,S.lab.exp/labNeed()*100)}%;height:6px;border-radius:3px;background:#7df5d6"></div></div></div></div></button>
@@ -692,21 +691,13 @@ ${ST.map((n,i)=>`<b style="color:${STC[n]};font-size:20px">${n}</b><span>${un?''
  const GR=G;const grow=`<div style="font-size:14px;color:#cfd6ff;margin-bottom:8px">레벨이 1 오를 때마다 오르는 능력치 (자질 B 기준). 등급이 높을수록 더 많이 올라요.</div>
 <table style="width:100%;border-collapse:collapse;text-align:center;font-size:17px"><tr style="color:#ffe28a;font-weight:800;height:34px"><td>성장</td>${ST.map(n=>`<td style="color:${STC[n]}">${n}</td>`).join('')}<td>합계</td></tr>${GR.map(g=>`<tr style="height:33px;border-top:1px solid #ffffff12;${!un&&g===r.g?'background:#ffd43b22;outline:2px solid #ffd43b':''}${(LOWT(sp.t)&&G.indexOf(g)>5)||G.indexOf(g)>8?';opacity:.45':''}"><td>${gr(g,24)}</td>${sp.g.map(v=>`<td>${(v*GM[g]).toFixed(2)}</td>`).join('')}<td><b>${(sp.g.reduce((a,b)=>a+b,0)*GM[g]).toFixed(1)}</b></td></tr>`).join('')}</table>
 <div style="font-size:15px;color:#aab3d6;margin-top:8px">${LOWT(sp.t)?'1~3성은 부화 때 성장 A가 최대예요. 흐린 줄은 각성으로만 닿는 등급이에요.':'부화 때 최대 S · S+·SS는 각성으로 · 흐린 줄은 아직 열리지 않은 등급이에요.'}</div>`;
- m.innerHTML=`<div id="cardw" style="perspective:900px"><div id="card3" style="width:380px;height:600px;border-radius:26px;padding:9px;background:linear-gradient(135deg,${tc},#fff8 25%,${tc} 50%,#fff6 75%,${tc});box-shadow:0 20px 50px #000c,0 0 50px ${tc}88;transition:transform .08s;transform-style:preserve-3d" class="pop">
-<div style="position:relative;height:100%;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,${AC[sp.a]},${AD[sp.a]} 55%,#0a0d1e)"><div class="sweep"></div><div id="glare" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffffff40,transparent 50%);mix-blend-mode:overlay"></div>
-<div style="position:absolute;left:0;right:0;top:80px;height:380px;display:flex;align-items:center;justify-content:center"><img src="${img(sp.id)}" style="${isz(sp,215,340,340)};filter:${un?'brightness(0) opacity(.6) drop-shadow(0 0 16px #fff6)':`drop-shadow(0 0 18px ${AC[sp.a]})`}"></div>${un?'<div class="out" style="position:absolute;left:0;right:0;top:230px;text-align:center;font-size:70px;font-weight:900;color:#ffffff66">?</div>':''}
-<div style="position:absolute;left:0;right:0;top:0;padding-top:16px;text-align:center;background:linear-gradient(#000a,transparent)"><b class="out" style="font-size:28px">${esc(sp.n)}</b></div>
-<div style="position:absolute;left:12px;top:8px;width:66px;height:66px;background:radial-gradient(circle at 40% 30%,#fff3c0,#e0a526 60%,#7a4a08);clip-path:polygon(50% 0,61% 32%,98% 35%,68% 57%,79% 92%,50% 72%,21% 92%,32% 57%,2% 35%,39% 32%);display:flex;align-items:center;justify-content:center"><b style="color:#5a2a00;font-size:17px;margin-top:6px">${un?'?':r.g}</b></div>
-<div style="position:absolute;left:0;bottom:86px;padding:5px 22px 5px 14px;border-radius:0 30px 30px 0;background:linear-gradient(90deg,#3a1a4a,#6a2a6a);box-shadow:0 0 0 2px ${tc}"><b style="color:#ffe28a;font-size:18px">No.${String(no).padStart(3,'0')} / 440</b></div>
-<div style="position:absolute;left:14px;bottom:20px;display:flex;gap:6px;align-items:center">${ai(sp.a,36)}${sc(sp.t)}</div><div class="out" style="position:absolute;right:16px;bottom:14px;font-weight:900">${un?'<span style="font-size:18px;color:#ffffffaa">미등록</span>':`<span style="font-size:14px">레벨</span> <span style="font-size:38px">${r.lv}</span>`}</div></div></div></div>
+ m.innerHTML=`<div class="dex-record-art">${dexArtwork(sp,r0)}<small>No.${String(no).padStart(3,'0')} / ${DR.length}</small></div>
 <div class="slidein" style="width:600px;height:600px;margin-left:28px;border-radius:26px;padding:4px;background:linear-gradient(160deg,${tc},${tc}33 40%,${tc}22 70%,${tc});box-shadow:0 20px 50px #000c,0 0 36px ${tc}55"><div style="position:relative;height:100%;border-radius:22px;background:radial-gradient(ellipse at 20% 0%,${AC[sp.a]}44,transparent 55%),linear-gradient(180deg,#1a2148f5,#0b1024f8);display:flex;flex-direction:column;padding:18px 20px 16px">
 <div style="display:flex;align-items:center;gap:10px"><b class="out" style="font-size:30px">${esc(sp.n)}</b>${ai(sp.a,30)}${sc(sp.t)}<span style="margin-left:auto;color:${tc};font-weight:900;font-size:15px">No.${String(no).padStart(3,'0')}</span></div>
 <div style="height:2px;margin:10px 0 12px;background:linear-gradient(90deg,${tc},transparent)"></div>
 <div class="scroll" style="flex:1;min-height:0">${DXTAB==='grow'?grow:info}</div>
-<div style="display:flex;gap:10px;margin-top:12px"><button class="btn ${DXTAB==='grow'?'gold':''}" style="flex:1;font-size:16px" onclick="DXTAB=DXTAB==='grow'?'info':'grow';dexCard('${sid}',${friend?'true':'false'},1)">${DXTAB==='grow'?'정보 보기':'성장치 보기 (F~SSS)'}</button><button class="btn gray" style="flex:.6;font-size:16px" onclick="closeModal()">닫기</button></div></div></div>`;
- m.style.display='flex';$('#game').appendChild(m);const c=m.querySelector('#card3'),gl=m.querySelector('#glare');
- c.onpointermove=e=>{const b=c.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform=`rotateY(${x*24}deg) rotateX(${-y*20}deg)`;gl.style.background=`radial-gradient(circle at ${(x+.5)*100}% ${(y+.5)*100}%,#ffffff70,transparent 45%)`};
- c.onpointerleave=()=>{c.style.transform='';gl.style.background=''}}
+<div style="display:flex;gap:10px;margin-top:12px"><button class="btn ${DXTAB==='grow'?'gold':''}" style="flex:1;font-size:16px" onclick="DXTAB=DXTAB==='grow'?'info':'grow';window._dxOld('${sid}',${friend?'true':'false'},1)">${DXTAB==='grow'?'정보 보기':'성장치 보기 (F~SSS)'}</button><button class="btn gray" style="flex:.6;font-size:16px" onclick="closeModal()">닫기</button></div></div></div>`;
+ m.classList.add('dex-record');$('#game').appendChild(m)}
 
 // ===== 친구 =====
 let FRIENDS=[],PROF={};

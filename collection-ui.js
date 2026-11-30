@@ -38,6 +38,16 @@ function collectionArt(sp, pers) {
     <img class="collection-dragon" src="${imgT(sp.id)}" loading="lazy" decoding="async" alt=""></div>`;
 }
 
+function dexArtwork(sp,record) {
+  const plus=record?.p3;
+  return `<section class="dex-specimen ${record?'':'unregistered'}" aria-label="드래곤과 알">
+    <header><div class="dex-species-name">${ai(sp.a,30)}<strong>${esc(sp.n)}</strong></div>
+    <div class="dex-species-meta">${collectionStars(sp.t,19,plus)}<span>${record?'등록 완료':'미등록'}</span></div></header>
+    <div class="dex-art-pair"><figure class="dex-adult"><img src="${img(sp.id)}" alt="${esc(sp.n)}"><figcaption>드래곤</figcaption></figure>
+    <figure class="dex-egg"><div class="dex-egg-art">${eggSvg(sp,'',1.5)}</div><figcaption>알</figcaption></figure></div>
+  </section>`;
+}
+
 function collectionCard(sp, record, action, options = {}) {
   const known = !!record;
   const pct = options.percent;
