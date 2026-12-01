@@ -367,7 +367,7 @@ const MIX_REWARD_POINTS={'4x4':1,'4x4+':2,'4+x4':2,'4+x4+':3};
 const mixRewardReceipts=new WeakMap();
 function mixRewardMeter(info){
  const balance=S.mixRewardPoints||0, gain=MIX_REWARD_POINTS[info?.key]||0;
- return `<div class="mix-intro mix-reward-meter"><div><strong>5성~5성+ 랜덤알</strong> <span>${balance} / ${MIX_REWARD_COST}P</span>${gain?` <b>이번 조합 +${gain}P</b>`:''}</div>
+ return `<div class="mix-intro mix-reward-meter"><div><strong>${ai('전체',20)} 5성~5성+ 랜덤알</strong> <span>${balance} / ${MIX_REWARD_COST}P</span>${gain?` <b>이번 조합 +${gain}P</b>`:''}</div>
  <progress aria-label="5성~5성+ 랜덤알 누적 포인트" max="${MIX_REWARD_COST}" value="${balance}"></progress></div>`;
 }
 function creditMixReward(info,egg){
@@ -805,8 +805,13 @@ const SVG2AI={'안정 시약':'reag','각성의 정수':'ess','돌파의 불씨'
 {const _s=svgI;svgI=(k,sz)=>SVG2AI[k]&&UIP[SVG2AI[k]]?AI(SVG2AI[k],sz):_s(k,sz)}
 {const _ci=catIco;catIco=(c,s=40)=>UIP.catplate?`<img class="aico" src="${UIP.catplate}" style="width:${s}px;height:${s}px;filter:drop-shadow(0 0 ${Math.max(2,s/10)}px ${c}) drop-shadow(0 0 2px ${c})">`:_ci(c,s)}
 function eggKey(L){return /빛|어둠|암/.test(L)?'egg5':/6성|신화|5성|전설/.test(L)?'egg4':/4성|영웅/.test(L)?'egg3':/3성|희귀/.test(L)?'egg2':/2성|고급/.test(L)?'egg1':'egg0'}
+function eggRewardArt(label,size=24){
+ const result=String(label).split('→').pop().trim();
+ const element=ATTRS.find(a=>(' '+result).includes(' '+a+' 알'))||'전체';
+ return `<span class="egg-reward-art" style="width:${size}px;height:${size}px">${AI(eggKey(result),size)}${ai(element,Math.max(13,Math.round(size*.45)))}</span>`;
+}
 function orbKey(L){return /전설/.test(L)?'orb3':/영웅/.test(L)?'orb2':/희귀/.test(L)?'orb1':'orb0'}
-{const _rw=rwIcon;rwIcon=function(label,sz=24){const L=String(label);if(L.includes('코인 조각'))return AI('coinp',sz);if(L.includes('보주'))return AI(orbKey(L),sz);if(/알($|\s|\(|·|×|\d)/.test(L)&&!L.includes('알림'))return AI(eggKey(L),sz);return _rw(label,sz)}}
+{const _rw=rwIcon;rwIcon=function(label,sz=24){const L=String(label);if(L.includes('코인 조각'))return AI('coinp',sz);if(L.includes('보주'))return AI(orbKey(L),sz);if(/알($|\s|\(|·|×|\d)/.test(L)&&!L.includes('알림'))return eggRewardArt(L,sz);return _rw(label,sz)}}
 function sdSideImg(){const m={c1:'img/bg_cfire.webp',c2:'img/bg_crock.webp',c3:'img/bg_cshadow.webp'};return m[SUBSEL]||UI(SDCARD[SUBSEL[0]==='c'&&SUBSEL!=='attrd'?'cat':SUBSEL])}
 const BTI=[0,0,1,2,0,3,1,2,0,1,4];
 const btBg=(c,i)=>`url(img/bt/c${Math.max(1,Math.min(15,c))}.webp) ${i*25}% 0/500% 100% no-repeat`;
@@ -1274,7 +1279,7 @@ function tutEgg(){const a=wpick([...BASE6.map(x=>[x,16.5]),['빛',.5],['어둠',
 const TUTIC={egg3:'egg0',lab:'labexp',gold:'gold',hour:'hour',nest:'nestc',gnest:'gnest',coin:'coin'};
 const ICRAR={egg0:3,labexp:2,gold:0,hour:1,nestc:1,gnest:4,coin:2,blood:5,ess:4,reag:2,scale:6};
 const ifr=(r,html)=>`<span class="ifr" style="--fr:url(${UI('ifr'+Math.max(0,Math.min(6,r|0)))})">${html}</span>`;
-function rwCell(ic,label,num){return `<div class="tutrw">${ifr(ICRAR[ic]??1,`<img src="${UI(ic)}">`)}<span>${label}</span>${num!==''?`<em>×${num}</em>`:''}</div>`}
+function rwCell(ic,label,num){return `<div class="tutrw">${ifr(ICRAR[ic]??1,ic==='egg0'?eggRewardArt(label,60):`<img src="${UI(ic)}">`)}<span>${label}</span>${num!==''?`<em>×${num}</em>`:''}</div>`}
 function rwBig(r){return Object.entries(r).map(([k,v])=>rwCell(TUTIC[k]||'gift',RN[k],k==='egg3'?v:fmt(v))).join('')}
 const tutSec=(ic,label,html)=>`<div class="tutsec"><div class="tutsl">${ic} ${label}</div>${html}</div>`;
 function tutWin(kick,title,body,btn,on,face){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="glass pop tutwin" style="position:relative"><button class="btn xbtn tutx" aria-label="닫기" onclick="this.closest('.modal').remove()">닫기</button><div class="tuthd"><span class="tutava"><img src="${UI(face||'dodam0')}"></span><div><small>${kick}</small><b>${title}</b></div></div>${body}<button class="btn gold tutbtn" id="tutok">${btn}</button></div>`;$('#game').appendChild(m);m.querySelector('#tutok').onclick=()=>{m.remove();on&&on()}}
@@ -1544,7 +1549,7 @@ SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612011850';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612011902';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();

@@ -112,11 +112,10 @@ const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const img=id=>`img/${id}.webp`;const USE_T=/github\.io$|^localhost$|^127\./.test(location.hostname);const imgT=id=>USE_T&&/^D\d+$/.test(id)?`img/t/${id}.webp`:img(id);
 const TMUL={'1성 일반':1,'2성 고급':1.07,'3성 희귀':1.14,'4성 영웅':1.24,'4성 영웅+':1.28,'5성 전설':1.38,'5성 전설+':1.42,'6성 신화':1.52,'6성 신화+':1.56,'7성 태초':1.66};
 function isz(sp,base,maxW,maxH){const m=(typeof IMGM!=='undefined'&&IMGM[sp.id])||[600,560,160000];const k=base*TMUL[sp.t]/(Math.pow(Math.max(m[0],m[1]),.7)*Math.pow(Math.sqrt(m[2]),.3));let w=m[0]*k,h=m[1]*k;const f=Math.min(1,maxW/w,maxH/h);return `width:${Math.round(w*f)}px;height:${Math.round(h*f)}px`}
-const ELEMENT_STONES={불:'fire',물:'water',풀:'grass',바람:'wind',바위:'rock',전기:'elec',빛:'light',어둠:'dark'};
+const ELEMENT_STONES={불:'fire',물:'water',풀:'grass',바람:'wind',바위:'rock',전기:'elec',빛:'light',어둠:'dark',전체:'all'};
 function ai(element, size=24) {
-  if (element==='전체') return `<span class="all-element-stone" aria-hidden="true" style="width:${size}px;height:${size}px"></span>`;
   if (!Object.hasOwn(ELEMENT_STONES,element)) return '';
-  return `<img class="aem" src="img/elements/${ELEMENT_STONES[element]}.webp" width="${size}" height="${size}" alt="${element} 속성" style="width:${size}px;height:${size}px">`;
+  return `<img class="aem" src="img/elements/${ELEMENT_STONES[element]}.webp" width="${size}" height="${size}" alt="${element==='전체'?'속성 전체':element+' 속성'}" style="width:${size}px;height:${size}px">`;
 }
 let gr=(g,s=24)=>{const c=GC[g];const bg=c==='rb'?'linear-gradient(135deg,#ff5f6d,#ffc371,#47e891,#3fa7ff,#b06bff)':`linear-gradient(180deg,${c},${c}cc)`;return `<span class="gr" style="min-width:${s}px;height:${s}px;font-size:${Math.round(s*.5)}px;background:${bg}">${g}</span>`};
 const SNUM=t=>+t[0];const sc=(t,big)=>{const n=SNUM(t),plus=t.includes('+'),c=SC[t];return `<span class="sc" style="background:linear-gradient(180deg,${c},${c}bb);font-size:${big?17:14}px;padding:${big?'3px 11px':'2px 8px'};border-radius:9px;color:#140c00;box-shadow:0 0 0 2px #0006,0 0 ${n>=5?12:6}px ${c}${n>=5?'cc':'77'}"><span style="letter-spacing:-2px;font-size:${big?14:11}px;vertical-align:1px">${'★'.repeat(Math.min(n,7))}</span>${plus?'<b style="margin-left:1px">+</b>':''} ${SL(t)}</span>`};

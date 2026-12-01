@@ -2,15 +2,16 @@
 .scene>.lab-filters{position:absolute;right:18px;top:12px;padding:6px;border-radius:14px;background:#101c34ed}
 .lab-filter-trigger,.lab-route{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:0 17px;border-radius:11px;border:1px solid #567288;background:#182e46;color:#f0f7ff;font:inherit;font-size:19px;cursor:pointer}
 .lab-filter-trigger small{font-size:16px;color:#aac8d8}.lab-filter-trigger i{color:#a5dfd4;font-size:16px;font-style:normal}.lab-filters>span{padding:0 10px;font-size:17px}
-.all-element-stone{
-  display:inline-block;position:relative;flex:none;width:24px;height:26px;
-  clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
-  background:conic-gradient(from -22.5deg,#ff5461 0 45deg,#32a9ff 45deg 90deg,#8cda27 90deg 135deg,#2fe1cd 135deg 180deg,#bc783b 180deg 225deg,#ffcb30 225deg 270deg,#f2eed9 270deg 315deg,#a55aef 315deg);
-}
-.all-element-stone::after{
-  content:"";position:absolute;inset:0;clip-path:polygon(50% 9%,85% 29%,85% 71%,50% 91%,15% 71%,15% 29%);
-  background:linear-gradient(143deg,#fff9,transparent 41%,#10173745 77%,#fff6);
-}
+/* The egg keeps its grade art; its corner stone identifies the element. */
+.egg-reward-art{position:relative;display:inline-block;vertical-align:middle;flex:none;aspect-ratio:1;line-height:0}
+#game .egg-reward-art>img:first-child{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+#game .egg-reward-art>img.aem{position:absolute;right:0;bottom:0;margin:0}
+#game .tutrw .egg-reward-art{margin:0}
+#dxp7 .dpt7{flex:none;flex-wrap:wrap;align-items:center}
+#dxp7 .dpt7 button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;white-space:nowrap}
+#dxp7 .dex-pick-elements button{min-width:75px}
+#dxp7 .dpg7{min-height:0;overflow-y:auto;overflow-x:hidden;grid-template-columns:repeat(8,minmax(0,1fr))}
+#dxp7 .dpg7 p{grid-column:1/-1;text-align:center;color:#bdcce0}
 .reward-element-stones{position:relative;display:inline-block;vertical-align:middle;flex:none}
 .reward-element-stones .aem{position:absolute;top:8%;left:0}
 .reward-element-stones .aem + .aem{inset:auto 0 8% auto}

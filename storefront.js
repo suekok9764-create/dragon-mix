@@ -63,8 +63,8 @@ function storeDrawStock(){
  const g=S.gacha;
  const colors=['#c0cfdb','#8ccffd','#c3a5ff','#ffce65'];
  return `<div class="store-draw-info"><section><h2>상자 구성</h2><div class="store-tiers">${Object.entries(g.left).map(([k,v],i)=>`<span style="--tier:${colors[i]}">${k}<b>${v}장</b></span>`).join('')}</div>
- <h3>남은 전설 보상</h3><div class="store-legends">${[...new Set(g.leg)].map(n=>`<span>${esc(n)} <b>×${g.leg.filter(x=>x===n).length}</b></span>`).join('')||'모두 획득했어요'}</div></section>
- <aside><h2>코인 조각</h2><strong>${fmt(g.frag)} <small>/ 500</small></strong><progress value="${Math.min(g.frag,500)}" max="500"></progress><button class="store-primary" ${g.frag<500?'disabled':''} onclick="fragTrade()">신화알 교환</button>
+ <h3>남은 전설 보상</h3><div class="store-legends">${[...new Set(g.leg)].map(n=>`<span>${n.includes('알')?ai('전체',18):''}${esc(n)} <b>×${g.leg.filter(x=>x===n).length}</b></span>`).join('')||'모두 획득했어요'}</div></section>
+ <aside><h2>코인 조각</h2><strong>${fmt(g.frag)} <small>/ 500</small></strong><progress value="${Math.min(g.frag,500)}" max="500"></progress><button class="store-primary" ${g.frag<500?'disabled':''} onclick="fragTrade()">${ai('전체',20)} 신화알 교환</button>
  <small>전설을 모두 뽑으면 6시간 뒤 새 상자가 열려요.</small><button class="store-secondary" onclick="gachaReset()">상자 초기화</button></aside></div>`;
 }
 

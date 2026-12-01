@@ -359,7 +359,7 @@ function dexSync7(){Object.entries(S.dex||{}).forEach(([sid,x])=>{const d=x&&x.u
 `;document.head.appendChild(st)})();
 
 // ---------- 10. 도감: 회색 실루엣 · 등급별 능력치 + 레벨 막대 · 두 마리 비교 ----------
-let DX7={a:null,b:null,lv:1,ga:'B',gb:'B',ma:false,mb:false,pick:false,pt:null};
+let DX7={a:null,b:null,lv:1,ga:'B',gb:'B',ma:false,mb:false,pick:false,pt:null,pa:'전체'};
 const SKSLOT7=[['l','리더'],['p','패시브'],['기본 공격','기본 공격'],['스킬 1','스킬 1'],['스킬 2','스킬 2'],['필살기','필살기']];
 function skCol7(sid,side){const sp=byId[sid];const S_=SKI[sid]||{};return `<div class="dsk7 ${side}">${SKSLOT7.map(([k,lab])=>{let slot=null,nm='',ds='';
  if(k==='l'){if(sp.ld){slot='l';nm=sp.ld[0];ds=sp.ld[1]}}else if(k==='p'){if(sp.p&&S_.p!=null){slot='p';const pp=Array.isArray(sp.p)?sp.p:[sp.p];nm=pp.length>1?pp[0]:'패시브';ds=pp.length>1?pp[1]:pp[0]}}
@@ -399,12 +399,40 @@ function dxDraw7(){closeModal7('dx7m');const m=document.createElement('div');m.c
  <div class="dxlv7"><button onclick="DX7.lv=Math.max(1,DX7.lv-1);dxDraw7()">−</button><b>Lv.${DX7.lv}</b><input type="range" min="1" max="100" value="${DX7.lv}" aria-label="도감 능력치 레벨" oninput="dxLevel7(this)"><button onclick="DX7.lv=Math.min(100,DX7.lv+1);dxDraw7()">+</button>${Bs?`<button class="sw7" onclick="DX7.b=null;dxDraw7()">비교 끝내기</button>`:''}<button class="btn gray dex-close" onclick="closeModal7('dx7m')">닫기</button></div></div>`;
  $('#game').appendChild(m)}
 function compareDexSpecies(sid){
- DX7={...DX7,a:sid,b:null,pt:null,ma:false,mb:false,ga:S.dex[sid]?.comp||'B',gb:'B'};
+ DX7={...DX7,a:sid,b:null,pt:null,pa:'전체',ma:false,mb:false,ga:S.dex[sid]?.comp||'B',gb:'B'};
  dxDraw7();dxPick7();
 }
-window.dxPick7=function(){closeModal7('dxp7');const t=DX7.pt||byId[DX7.a].t;const L=DR.filter(d=>d.t===t&&d.id!==DX7.a);const m=document.createElement('div');m.className='modal';m.id='dxp7';
- m.innerHTML=`<div class="glass pop dxp7"><button class="x7" onclick="closeModal7('dxp7')">✕</button><div class="t7">비교할 드래곤 고르기</div><div class="dpt7">${STARS.map(s=>`<button class="${s===t?'on':''}" style="--c:${SC[s]}" onclick="DX7.pt='${s}';dxPick7()">${s.split(' ')[0]}</button>`).join('')}</div><div class="dpg7">${L.map(d=>`<button onclick="DX7.b='${d.id}';closeModal7('dxp7');dxDraw7()"><img class="${S.dex[d.id]?'':'un7'}" src="${faceImg(d.id)}"><span>${esc(d.n)}</span></button>`).join('')}</div></div>`;$('#game').appendChild(m)};
-dexCard=function(sid,friend){if(friend&&window._dxOld)return window._dxOld(sid,friend);closeModal();DX7={...DX7,a:sid,b:null,pt:null,ma:false,mb:false};if(S.dex[sid]&&S.dex[sid].comp)DX7.ga=S.dex[sid].comp;dxDraw7()};
+window.dxPick7=function(){
+ closeModal7('dxp7');
+ const modal=document.createElement('div');modal.className='modal';modal.id='dxp7';
+ modal.setAttribute('role','dialog');modal.setAttribute('aria-labelledby','dex-pick-title');
+ const grades=['전체',...STARS],elements=['전체',...ATTRS];
+ const gradeName=t=>t==='전체'?'전체 등급':SNUM(t)+'성'+(t.endsWith('+')?'+':'');
+ modal.innerHTML=`<div class="glass pop dxp7"><button class="x7" aria-label="닫기" onclick="closeModal7('dxp7')">✕</button>
+  <div class="t7" id="dex-pick-title">비교할 드래곤 고르기</div>
+  <div class="dpt7" role="group" aria-label="별 등급">${grades.map(t=>`<button data-grade="${t}" style="--c:${SC[t]||'#b4c6d9'}">${gradeName(t)}</button>`).join('')}</div>
+  <div class="dpt7 dex-pick-elements" role="group" aria-label="속성">${elements.map(a=>`<button data-element="${a}" aria-label="${a==='전체'?'속성 전체':a}" style="--c:${AC[a]||'#b4c6d9'}">${ai(a,25)}${a}</button>`).join('')}</div>
+  <div class="dpg7"></div></div>`;
+ const grid=modal.querySelector('.dpg7');
+ const draw=()=>{
+  const grade=DX7.pt||byId[DX7.a].t,element=DX7.pa;
+  for(const button of modal.querySelectorAll('[data-grade],[data-element]')){
+   const active=button.dataset.grade===grade||button.dataset.element===element;
+   button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));
+  }
+  const matches=DR.filter(d=>d.id!==DX7.a&&(grade==='전체'||d.t===grade)&&(element==='전체'||d.a===element));
+  grid.innerHTML=matches.map(d=>`<button data-species="${d.id}"><img loading="lazy" decoding="async" width="96" height="96" alt="" class="${S.dex[d.id]?'':'un7'}" src="${faceImg(d.id)}"><span>${esc(d.n)}</span></button>`).join('')||'<p role="status">이 조건에 맞는 비교 대상이 없어요.</p>';
+  grid.scrollTop=0;
+ };
+ modal.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  if(button.dataset.grade){DX7.pt=button.dataset.grade;draw()}
+  else if(button.dataset.element){DX7.pa=button.dataset.element;draw()}
+  else if(button.dataset.species){DX7.b=button.dataset.species;modal.remove();dxDraw7()}
+ });
+ draw();$('#game').appendChild(modal);
+};
+dexCard=function(sid,friend){if(friend&&window._dxOld)return window._dxOld(sid,friend);closeModal();DX7={...DX7,a:sid,b:null,pt:null,pa:'전체',ma:false,mb:false};if(S.dex[sid]&&S.dex[sid].comp)DX7.ga=S.dex[sid].comp;dxDraw7()};
 (function(){const st=document.createElement('style');st.textContent=`
 .fcard.un .fart img,.fcard.un img.fimg,.fcard.un .fart{filter:grayscale(1) brightness(.62) contrast(1.15) drop-shadow(0 0 1.5px #9aa3c8) !important;opacity:.95}
 .un7{filter:grayscale(1) brightness(.62) contrast(1.15)}
@@ -516,7 +544,7 @@ function mailFix7(root){root.querySelectorAll('.mlc').forEach(c=>{if(c.dataset.f
 {const _mo7=window.mailOpen;window.mailOpen=function(){const r=_mo7.apply(this,arguments);const m=[...document.querySelectorAll('#game .modal')].pop();if(m)mailFix7(m);return r}}
 {const _ma7=mailAll;mailAll=async function(){const sum={};let eggs=0;(S.mail||[]).forEach(x=>{Object.entries(x.rw||{}).forEach(([k,v])=>sum[k]=(sum[k]||0)+v);if(x.egg)eggs++});(typeof MAILDB!=='undefined'?MAILDB:[]).forEach(x=>{if(x.egg)eggs++});const n0=S.eggs.length;
  await _ma7.apply(this,arguments);eggs=Math.max(eggs,S.eggs.length-n0);const items=Object.entries(sum).map(([k,v])=>[MLBL7(RW[k]||ITN[k]||k),v]);if(eggs)items.push(['알',eggs]);if(!items.length)return;
- closeModal7('mr7');const m=document.createElement('div');m.className='modal';m.id='mr7';m.innerHTML=`<div class="glass pop mr7"><button class="x7" onclick="closeModal7('mr7')">✕</button><div class="t7">우편 모두 받기</div><div class="mrg7">${items.map(([n,v])=>`<button class="mri" onclick="itemPop('${n.replace(/'/g,'')}')">${n==='알'?`<img src="${UIP.egg0}" style="width:70px;height:70px">`:IICO7(n,70)||`<img src="img/ui4/i_gift.webp" style="width:70px">`}<b>${fmt(v)}</b><span>${esc(n)}</span></button>`).join('')}</div><button class="btn gold" style="min-width:220px;min-height:56px;font-size:21px" onclick="closeModal7('mr7')">확인</button></div>`;$('#game').appendChild(m)}}
+ closeModal7('mr7');const m=document.createElement('div');m.className='modal';m.id='mr7';m.innerHTML=`<div class="glass pop mr7"><button class="x7" onclick="closeModal7('mr7')">✕</button><div class="t7">우편 모두 받기</div><div class="mrg7">${items.map(([n,v])=>`<button class="mri" onclick="itemPop('${n.replace(/'/g,'')}')">${n==='알'?eggRewardArt(n,70):IICO7(n,70)||`<img src="img/ui4/i_gift.webp" style="width:70px">`}<b>${fmt(v)}</b><span>${esc(n)}</span></button>`).join('')}</div><button class="btn gold" style="min-width:220px;min-height:56px;font-size:21px" onclick="closeModal7('mr7')">확인</button></div>`;$('#game').appendChild(m)}}
 // 가방: 탭 가운데 · 크게 · 별 등급 배경색 · 눌러서 아이템 창
 post7('bag',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;const tb=[...sc.children].find(x=>x.querySelector&&x.querySelector('button.tab.lg'));if(tb){tb.classList.add('bt7');tb.removeAttribute('style')}
  sc.querySelectorAll('.bgit').forEach(t=>{if(t.querySelector('button')||t.getAttribute('onclick'))return;const b=t.querySelector('b');if(!b)return;const n=b.textContent.replace(/×.*$/,'').trim();if(IDESC7[n]){t.style.cursor='pointer';t.onclick=()=>itemPop(n)}})});

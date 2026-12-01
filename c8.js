@@ -44,7 +44,7 @@ css8(`.bq8{width:660px;padding:20px 28px 20px;text-align:center;position:relativ
 `);
 
 // ---------- 2. 장터 다시 그리기 ----------
-const ICON8=(label,sz)=>{const L=String(label);if(/유인/.test(L))return AI('lure',sz);if(/환원/.test(L))return AI('rorb',sz);if(/영웅알|전설알|일반알|랜덤 알|랜덤알|신화알/.test(L))return `<img src="${UI('egg0')||''}" style="width:${sz}px;height:${sz}px;object-fit:contain">`;if(/연구 코인|코인/.test(L))return AI('coin',sz);if(/미끼/.test(L))return AI('bait',sz);return rwIcon(L,sz)};
+const ICON8=(label,sz)=>{const L=String(label);if(/유인/.test(L))return AI('lure',sz);if(/환원/.test(L))return AI('rorb',sz);if(/연구 코인|코인/.test(L))return AI('coin',sz);if(/미끼/.test(L))return AI('bait',sz);return rwIcon(L,sz)};
 {const _rw8=rwIcon;rwIcon=function(label,sz=24){const L=String(label);if(/유인/.test(L))return AI('lure',sz);if(/환원/.test(L))return AI('rorb',sz);return _rw8(label,sz)}}
 const SHOPD8={'모래시계 조각':'모아서 모래시계를 만들어요','모래시계':'알 부화 시간을 줄여요','둥지':'믹스할 때 써요','물고기':'드래곤에게 먹이면 경험치','촉매':'드래곤에게 장착해요','속성석':'속성을 바꿀 때 써요','랜덤 알':'부화소에 넣어요','랜덤알':'부화소에 넣어요','영웅알':'부화소에 넣어요','전설알':'부화소에 넣어요','일반알':'부화소에 넣어요','오리하르콘':'촉매 강화 재료','안정 시약':'믹스 최저 등급 보장','유인 향':'메인 승리 10번 동안 포획 2배','각성의 정수':'각성 재료','황금 둥지':'믹스 시 둥지 대신 써요','환원 구슬':'드래곤을 알로 되돌려요','미끼':'어망이 한 번 걸릴 때 1개','연구 코인':'뽑기 상자에서 1번 뽑기에 1개'};
 const sdesc8=n=>{for(const k in SHOPD8)if(n.includes(k))return SHOPD8[k];return ''};
