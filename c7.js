@@ -539,7 +539,7 @@ post7('bag',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;c
 `;document.head.appendChild(st)})();
 // 알 껍질: 누르면 설명 창 (예시 포함) → 그 안에서 쓰기
 post7('mix',()=>{const b=document.querySelector('#game .shg');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.stopPropagation();shellInfo7()}}
- const info=mixInfo();if(info&&info.err&&/횟수/.test(info.err)){const box=[...document.querySelectorAll('#game .scene .glass')].find(g=>g.textContent.includes('횟수를 다 썼어요'));if(box&&!box.querySelector('.rp7'))box.insertAdjacentHTML('beforeend',`<div class="rp7"><button class="btn gold" onclick="MIXP.pickFor='a';go('mixpick')">다른 첫 부모 고르기</button><button class="btn" onclick="mixSwap()">두 부모 자리 바꾸기</button></div>`)}});
+});
 window.shellInfo7=function(){closeModal7('sh7');const ch=S.mixCh||0,sh=S.shell||0;const m=document.createElement('div');m.className='modal';m.id='sh7';
  m.innerHTML=`<div class="glass pop shw7"><button class="x7" onclick="closeModal7('sh7')">✕</button><div class="t7">알 껍질</div>
  <div class="shb7"><img src="img/ui6/shell.webp"><div><div class="shbar7"><i style="width:${Math.min(100,sh/SHELL_ONE*100)}%"></i><b>${sh} / ${SHELL_ONE}</b></div><div class="shch7">즉시 회복 ${ch} / ${SHELL_MAXCH}</div></div></div>
@@ -547,7 +547,6 @@ window.shellInfo7=function(){closeModal7('sh7');const ch=S.mixCh||0,sh=S.shell||
  <div class="shbt7"><button class="btn gold" ${ch?'':'disabled'} onclick="closeModal7('sh7');shUse()">즉시 회복 쓰기</button><button class="btn" onclick="closeModal7('sh7');go('hatch')">알 팔러 가기</button></div></div>`;$('#game').appendChild(m)};
 (function(){const st=document.createElement('style');st.textContent=`
 .gzm .gztitle{margin-top:22px}
-.rp7{display:flex;gap:10px;justify-content:center;margin-top:14px}.rp7 .btn{min-height:50px;font-size:18px}
 .shw7{width:820px;padding:22px 26px;position:relative;display:flex;flex-direction:column;gap:14px}.shb7{display:flex;gap:18px;align-items:center}.shb7 img{width:110px}
 .shb7>div{flex:1}.shbar7{position:relative;height:30px;border-radius:15px;background:#0a1030;box-shadow:inset 0 0 0 2px #d4a84a88;overflow:hidden}.shbar7 i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffe066,#f08c00)}.shbar7 b{position:relative;display:block;text-align:center;line-height:30px;font-size:18px;text-shadow:0 1px 3px #000}
 .shch7{margin-top:8px;font-size:18px;color:#ffe28a;font-weight:900}.shx7{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.shx7>div{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:#0b1230aa}.shx7 b{font-size:18px;color:#ffe28a}.shx7 span{font-size:16px;color:#cfd6ff;line-height:1.4}

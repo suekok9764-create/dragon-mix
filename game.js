@@ -296,8 +296,107 @@ function showFeedGrade(header,grade){
  }
  header.querySelector('.feed-fish-summary').innerHTML=selected ? `<span>${selected} · 보유 ${fmt(S.fishInv[selected])}마리</span><span>한 마리당 경험치 +${fmt(FEXP[selected])}</span>`
   : FG.some(g=>S.fishInv[g]>0) ? '먹일 물고기를 선택하세요' : '보유한 물고기가 없어요';
+ header.dispatchEvent(new Event('feedgradechange'));
  return selected;
 }
+function openFeedCard(row,header,updated){
+ const uid=row.dataset.uid, d=byUid(uid), sp=byId[d.sid];
+ const panel=row.closest('.nqp,.fpick'), list=row.closest('.nqdl,.fpl');
+ if(panel.querySelector('.feed-focus-layer'))return;
+ const footer=panel.querySelector('.nqbtns,.feed-picker-footer');
+ const layer=document.createElement('div');
+ layer.className='feed-focus-layer';
+ const role=uid===S.main?'대표':S.party.includes(uid)?'파티':'';
+ layer.innerHTML=`<section class="feed-focus" role="dialog" aria-label="${esc(d.nick||sp.n)} 물고기 먹이기" style="--t:${rarityColor(sp.t,d.p3)}">
+  <header class="focus-tools"><div class="focus-fish"></div><div class="focus-amounts">${['1','10','all'].map(n=>`<button type="button" data-serve="${n}"><b>${n==='all'?'전부':n+'마리'} 먹이기</b><small></small></button>`).join('')}</div></header>
+  <div class="focus-card"><img class="focus-portrait" src="${faceImg(d.sid)}" alt="">
+   <div class="focus-id"><div class="focus-name">${ai(sp.a,34)}<b>${esc(d.nick||sp.n)}</b>${role?`<small>${role}</small>`:''}${role||d.feedFavorite?'<span aria-label="즐겨찾기">★</span>':''}</div>
+    <div class="focus-rank">${collectionStars(sp.t,24,d.p3)}<span class="focus-grades">${collectionGrades(d,28)}</span><span data-focus-level></span></div>
+    <div class="focus-xp-label"><b>경험치 <em></em></b><span></span></div>
+    <div class="focus-track" role="progressbar" aria-label="드래곤 경험치" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+   </div></div>
+  <section class="focus-gains" hidden><h3></h3><div></div></section>
+  <footer><span class="focus-feedback" role="status"></span><button type="button" data-focus-close>닫기</button></footer>
+ </section>`;
+ panel.appendChild(layer);list.inert=true;if(footer)footer.inert=true;
+ const sheet=layer.firstElementChild,buttons=[...sheet.querySelectorAll('[data-serve]')];
+ const fish=sheet.querySelector('.focus-fish'),gains=sheet.querySelector('.focus-gains');
+ const status=sheet.querySelector('.focus-feedback'),badge=sheet.querySelector('[data-focus-level]');
+ const track=sheet.querySelector('.focus-track'),fill=track.firstElementChild;
+ const percent=document.createTextNode(''),numbers=document.createTextNode('');
+ sheet.querySelector('.focus-xp-label em').append(percent);sheet.querySelector('.focus-xp-label span').append(numbers);
+ let grade=header.dataset.selectedFeedGrade, frame=0, drawnLevel;
+ function drawFish(){
+  const stock=S.fishInv[grade]||0,limit=dragonFeedPlan(d,grade,stock).count;
+  fish.innerHTML=fishIco(grade,44)+'<div><b>'+grade+' 물고기</b><small>보유 '+fmt(stock)+'마리</small></div>';
+  for(const button of buttons){
+   const count=button.dataset.serve==='all'?limit:Number(button.dataset.serve);
+   button.disabled=!count||count>limit;
+   button.querySelector('small').textContent=button.dataset.serve==='all'?fmt(limit)+'마리':('+'+fmt(count*FEXP[grade])+' EXP');
+  }
+ }
+ function drawXp(lv,xp){
+  const capped=lv>=100,need=needExp(lv),ratio=capped?1:xp/need;
+  if(lv!==drawnLevel){badge.innerHTML=levelArt(lv);drawnLevel=lv}
+  const pc=capped?100:Math.min(99,Math.floor(100*ratio));
+  percent.data=capped?'최고 레벨':pc+'%';
+  numbers.data=capped?'Lv.100':fmt(Math.floor(xp))+' / '+fmt(need);
+  fill.style.transform='scaleX('+ratio+')';
+  track.setAttribute('aria-valuenow',pc);
+ }
+ function animateXp(start,exp,gain){
+  cancelAnimationFrame(frame);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawXp(d.lv,d.exp);return}
+  const duration=start===d.lv?550:1050,begin=performance.now();
+  function tick(now){
+   if(!layer.isConnected)return;
+   const t=Math.min(1,(now-begin)/duration);
+   if(t>=1){drawXp(d.lv,d.exp);return}
+   let level=start,value=exp+gain*t;
+   while(level<d.lv && value>=needExp(level)){value-=needExp(level);level++}
+   drawXp(level,Math.floor(value));frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function syncGrade(){
+  if(header.dataset.selectedFeedGrade)grade=header.dataset.selectedFeedGrade;
+  drawFish();
+ }
+ function close(){
+  cancelAnimationFrame(frame);header.removeEventListener('feedgradechange',syncGrade);
+  panel.removeEventListener('keydown',key);list.inert=false;if(footer)footer.inert=false;
+  layer.remove();
+  const focus=list.querySelector('[data-uid="'+CSS.escape(uid)+'"]')||header.querySelector('[aria-pressed="true"],button:enabled')||footer?.querySelector('button');
+  focus?.focus({preventScroll:true});
+ }
+ function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}
+ layer.onclick=e=>{
+  e.stopPropagation();
+  if(e.target.closest('[data-focus-close]')){close();return}
+  const button=e.target.closest('[data-serve]');
+  if(!button||button.disabled||byUid(uid)!==d)return;
+  const stock=S.fishInv[grade]||0,qty=button.dataset.serve==='all'?stock:Number(button.dataset.serve);
+  const plan=dragonFeedPlan(d,grade,qty);
+  if(!plan.count||(plan.count!==qty&&button.dataset.serve!=='all')){drawFish();return}
+  const oldLv=d.lv,oldXp=d.exp||0;
+  const oldStats=plan.lv>oldLv?baseStats(d).map(Math.round):null;
+  applyDragonFeed(d,plan,true);
+  if(oldStats){
+   const current=baseStats(d).map(Math.round);
+   gains.hidden=false;
+   gains.querySelector('h3').textContent='레벨 업!   Lv.'+oldLv+' → Lv.'+d.lv;
+   gains.querySelector('div').innerHTML=ST.map((s,i)=>`<span><small>${s}</small><b>${fmt(current[i])}</b><em>+${fmt(current[i]-oldStats[i])}</em></span>`).join('');
+  }
+  const gained=d.lv===100?Array.from({length:100-oldLv},(_,i)=>needExp(oldLv+i)).reduce((a,b)=>a+b,0)-oldXp:plan.gain;
+  status.textContent=grade+' '+fmt(plan.count)+'마리 · 경험치 +'+fmt(gained)+(d.lv===100?' · 최고 레벨':'');
+  updated(showFeedGrade(header,grade),true);
+  const scroll=list.scrollTop;list.innerHTML=feedDragonChoices(list.classList.contains('nqdl'));list.scrollTop=scroll;
+  animateXp(oldLv,oldXp,gained);
+ };
+ header.addEventListener('feedgradechange',syncGrade);panel.addEventListener('keydown',key);
+ drawFish();drawXp(d.lv,d.exp||0);(buttons.find(b=>!b.disabled)||sheet.querySelector('[data-focus-close]')).focus({preventScroll:true});
+}
+
 function handleFeedPickerClick(e,panel,updated){
  const gradeButton=e.target.closest('[data-feed-grade]'), row=e.target.closest('.nqd[data-uid]');
  if(!gradeButton && !row)return;
@@ -311,14 +410,7 @@ function handleFeedPickerClick(e,panel,updated){
   updated(showFeedGrade(header,''),false);
   toast(header.querySelector('.feed-fish-summary').textContent);return;
  }
- feedFor(row.dataset.uid,grade,(choice,fed)=>{
-  if(!panel.isConnected)return;
-  updated(showFeedGrade(header,choice),fed);
-  if(!fed)return;
-  const list=row.closest('.nqdl,.fpl'), scroll=list.scrollTop;
-  list.innerHTML=feedDragonChoices(list.classList.contains('nqdl'));
-  list.scrollTop=scroll;
- });
+ openFeedCard(row,header,updated);
 }
 function feedPick(grade){
  if(!(S.fishInv[grade]>0)){lockMsg('그 등급 물고기가 없어요');return}
@@ -364,6 +456,12 @@ function dragonFeedPlan(d,choice,quantity=1){
  }
  return {use,count,gain,lv,xp:lv===100?0:xp};
 }
+function applyDragonFeed(d,plan,inlineFeedback=false){
+ ensureAcc(d);
+ for(const [g,n] of Object.entries(plan.use))S.fishInv[g]-=n;
+ while(d.lv<plan.lv)levelUp(d,{inlineFeedback});
+ d.exp=plan.xp;save(true);
+}
 function feedFor(uid,initialGrade,onClose){
  const d=byUid(uid);if(!d)return;
  fishInit();
@@ -407,10 +505,7 @@ function feedFor(uid,initialGrade,onClose){
   if(!modal.isConnected)return false;
   const plan=dragonFeedPlan(d,choice,quantity);
   if(!plan.count)return false;
-  ensureAcc(d);
-  for(const [g,n] of Object.entries(plan.use))S.fishInv[g]-=n;
-  while(d.lv<plan.lv)levelUp(d);
-  d.exp=plan.xp;fed=true;save(true);
+  applyDragonFeed(d,plan);fed=true;
   draw();
   return true;
  }
@@ -746,7 +841,7 @@ function mixNext(d){mixSync(d);if(!d.mlock)return '';const ms=MIXRG-(Date.now()-
 function mixInfo(){const A=byUid(MIXP.a),B=byUid(MIXP.b);if(!A||!B)return null;const ta=byId[A.sid].t,tb=byId[B.sid].t;
  if(!(ta in SCODE)||!(tb in SCODE))return {err:'2채널 1차는 1~4성 믹스만 돼요'};
  if(A.uid===B.uid)return {err:'서로 다른 두 마리를 골라 주세요'};
- if(mixLeft(A)<=0)return {err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>${mixNext(A)} · 두 번째 부모로는 계속 쓸 수 있어요`};
+ if(mixLeft(A)<=0)return {exhausted:true,err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>${mixNext(A)} · 두 번째 부모로는 계속 쓸 수 있어요`};
  const key=mixGradeKey(A,B),row=MIX[key];
  if(!row)return {err:'이 두 등급은 조합할 수 없어요'};
  const nest=NEST[STARS[Math.max(STARS.indexOf(ta),STARS.indexOf(tb))]];
@@ -777,8 +872,10 @@ SCENES.mix={html(){if(!MIXOK())return `<div style="position:absolute;inset:0;bac
 <svg class="magic" viewBox="0 0 200 200" style="position:absolute;width:290px;height:290px;top:-10px;opacity:${can?.95:.5}"><circle cx="100" cy="100" r="92" fill="none" stroke="#ffe28a" stroke-width="2" stroke-dasharray="4 6"/><circle cx="100" cy="100" r="78" fill="none" stroke="${ca}" stroke-width="3"/><circle cx="100" cy="100" r="64" fill="none" stroke="${cb}" stroke-width="2" stroke-dasharray="14 8"/>${[0,1,2,3,4,5].map(i=>{const a=i*60*Math.PI/180;return `<circle cx="${(100+Math.cos(a)*78).toFixed(1)}" cy="${(100+Math.sin(a)*78).toFixed(1)}" r="5" fill="#ffe28a"/>`}).join('')}<polygon points="100,22 168,139 32,139" fill="none" stroke="#ffe28a66" stroke-width="2"/><polygon points="100,178 32,61 168,61" fill="none" stroke="#ffe28a66" stroke-width="2"/></svg>
 <div style="position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,${can?'#fff7d6aa':'#ffffff33'},transparent)"></div>
 <img src="img/mixegg.webp" class="${can?'eggdance':'eggidle'}" style="position:relative;height:200px;filter:drop-shadow(0 0 ${can?24:10}px ${can?'#ffe28a':'#9ec5ff'})"></div>
-<div class="glass mix-preview ${ready?'':'lab-mix-empty'}">
- ${ready?mixPanel(info):`<p>${info?info.err:'부모 두 마리를 고르면 확률과 예상 능력치가 보여요. 믹스 후에도 두 부모는 그대로 남아요.'}</p><button type="button" class="mxtbl" onclick="mixTable()">전체 확률표</button>`}
+<div class="glass mix-preview ${ready?'':'lab-mix-empty'} ${info?.exhausted?'lab-mix-recovery':''}">
+ ${ready?mixPanel(info):`<p>${info?info.err:'부모 두 마리를 고르면 확률과 예상 능력치가 보여요. 믹스 후에도 두 부모는 그대로 남아요.'}</p>
+ <div class="${info?.exhausted?'mix-recovery-actions':''}"><button type="button" class="mxtbl" onclick="mixTable()">전체 확률표</button>
+ ${info?.exhausted?`<button class="btn gold" onclick="MIXP.pickFor='a';go('mixpick')">다른 첫 부모 고르기</button><button class="btn" onclick="mixSwap()" ${mixLeft(B)>0?'':'disabled'}>두 부모 자리 바꾸기</button>`:''}</div>`}
 </div>
 ${A&&B?'<button class="mixswap" onclick="mixSwap()">⇄ 부모 바꾸기</button>':''}
 ${chips.length?`<div class="mixchips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}

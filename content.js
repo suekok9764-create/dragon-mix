@@ -419,7 +419,7 @@ let MIXOPT={reag:[],stone:null,sn:0,scale:false};
 window.mixInfo=function(){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(!A||!Bd)return null;const ta=byId[A.sid].t,tb=byId[Bd.sid].t;
  if(A.uid===Bd.uid)return {err:'서로 다른 두 마리를 골라 주세요'};const lo=(ta in SCODE)&&(tb in SCODE),hi=(ta in S56)&&(tb in S56);
  if(!lo&&!hi)return {err:'1~4성끼리, 5~6성끼리만 섞을 수 있어요<br>7성 태초는 믹스 결과로만 나와요'};
- if(mixLeft(A)<=0)return {err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>${mixNext(A)}<br>두 번째 부모로는 계속 쓸 수 있어요`};
+ if(mixLeft(A)<=0)return {exhausted:true,err:`${esc(byId[A.sid].n)}${josa(byId[A.sid].n)} 첫 부모 횟수를 다 썼어요<br>${mixNext(A)}<br>두 번째 부모로는 계속 쓸 수 있어요`};
  const ra=STARS.indexOf(ta),rb=STARS.indexOf(tb),hs=STARS[Math.max(ra,rb)];
  const key=mixGradeKey(A,Bd),row=mixGradeRow(key),stars=lo?MIXSTAR:STAR56;
  if(!row)return {err:'이 두 등급은 조합할 수 없어요'};
@@ -1194,7 +1194,7 @@ let DETX=false;
 
 // --- 레벨업 표시 ---
 let LVQ={},LVT=null;
-{const _lu=levelUp;levelUp=function(d){let pre=null;if(d&&d.uid){try{pre={lv:d.lv,b:baseStats(d),g:gradesNow(d)}}catch(e){}}_lu(d);if(!pre)return;d.pg=pre.g;if(!LVQ[d.uid])LVQ[d.uid]=pre;clearTimeout(LVT);LVT=setTimeout(lvShow,250)}}
+{const _lu=levelUp;levelUp=function(d,options){let pre=null;if(d&&d.uid){try{pre={lv:d.lv,b:baseStats(d),g:gradesNow(d)}}catch(e){}}_lu(d);if(!pre)return;d.pg=pre.g;if(options?.inlineFeedback)return;if(!LVQ[d.uid])LVQ[d.uid]=pre;clearTimeout(LVT);LVT=setTimeout(lvShow,250)}}
 function lvShow(){if(document.querySelector('#game .modal')){clearTimeout(LVT);LVT=setTimeout(lvShow,700);return}const ids=Object.keys(LVQ);const q=LVQ;LVQ={};document.querySelectorAll('.lvpan').forEach(x=>x.remove());
  ids.slice(-2).forEach((uid,k)=>{const d=byUid(uid);if(!d)return;const pre=q[uid];const sp=byId[d.sid],thr=topThr(sp),b=baseStats(d),g=gradesNow(d);
   const el=document.createElement('div');el.className='lvpan';el.style.top=(80+k*300)+'px';el.onclick=()=>el.remove();
@@ -1516,7 +1516,7 @@ SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612011733';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612011836';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
