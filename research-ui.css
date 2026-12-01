@@ -811,3 +811,5 @@
 #game .hatch-reveal .hatch-creature .trait-stage{inset:0}
 #game .hatch-reveal .hr7[data-count="1"] .hatch-stage .him{max-width:100%}
 #game .mix-reward-meter{gap:1px}#game .mix-reward-meter img{vertical-align:middle}
+
+#game .hatch-reveal .hr7[data-count="1"] .trait-frame{top:50%;bottom:auto;transform:translate(-50%,-50%)}
