@@ -151,8 +151,6 @@ const POST7={};let LASTARG7=undefined,DBACK7=null;
 const post7=(n,f)=>{(POST7[n]=POST7[n]||[]).push(f)};
 window.detailBack7=function(){const b=DBACK7;DBACK7=null;if(b&&b.s&&b.s!=='detail'){go(b.s,b.a,true);if(b.re)setTimeout(b.re,0)}else go('list')};
 post7('detail',()=>{const bk=document.querySelector('#game .scene > button.back, #game .scene button.btn.gray.back');if(bk){bk.removeAttribute('onclick');bk.onclick=e=>{e.stopPropagation();detailBack7()}}});
-// 믹스 확률 칸에 확률 버튼
-post7('mix',()=>{const tabs=[...document.querySelectorAll('#game .scene button.tab')].find(b=>/확률/.test(b.textContent));const row=tabs&&tabs.parentNode;if(row&&!row.querySelector('.pbtn7')){const info=mixInfo();const k=info&&!info.err?info.key:'';const tab=info&&info.hi?'m56':(k&&Object.keys(PK7).find(t=>PK7[t].includes(k)))||'m3';row.style.alignItems='center';row.insertAdjacentHTML('beforeend',`<span style="margin-left:auto"></span>${probBtn(tab,k)}`)}});
 
 // ---------- 6. 전투 결과 창: 왼쪽 보상 · 가운데 VICTORY · 오른쪽 버튼 · 아래 드래곤 카드 크게 ----------
 const SC7=['체력','물공','물방','마공','마방','속도'];

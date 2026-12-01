@@ -145,18 +145,13 @@ function startHatchClock() {
 post7('mix',()=>{
   if(!MIXOK())return;
   const sc=document.querySelector('#game .mix-lab-scene')||document.querySelector('#game .scene');
-  const controls=sc.querySelector('#gn')?.parentElement?.parentElement?.parentElement;
-  if(controls)controls.classList.add('lab-mix-actions');
   const batch=sc.querySelector('button[onclick^="mixMany"]');
   const golden=sc.querySelector('#gn');
   if(golden && batch)golden.addEventListener('change',()=>{
     const n=mixBatchLimit(mixInfo());batch.disabled=n<2;batch.textContent=n>=2?n+'회 연속':'연속 믹스';
     batch.onclick=()=>mixMany(n);
   });
-  const panel=sc.querySelector(':scope>.glass');
-  if(panel&&!mixInfo())panel.classList.add('lab-mix-empty');
-  const wallet=sc.querySelector('.pill')?.parentElement;
-  if(wallet)wallet.insertAdjacentHTML('afterbegin','<button class="lab-route" onclick="go(\'hatch\')">부화소 ›</button>');
+
 });
 post7('hatch',()=>{
   const tray=document.querySelector('.hstore');

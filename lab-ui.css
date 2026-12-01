@@ -31,11 +31,7 @@
 #game .mix-lab-scene .mixslot.empty{animation:none;background:linear-gradient(150deg,#122943df,#14203ae8);border:2px dashed #7a9eb1}
 #game .mix-lab-scene .plus{width:70px;height:70px;background:#2d4a60;color:#c2f8ef}
 #game .mix-lab-scene>div:first-child::after{width:clamp(530px,49%,800px);height:422px;background-position:50% 75%;mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(to bottom,#000 80%,transparent);mask-composite:intersect}
-#game .mix-lab-scene .lab-mix-empty{top:391px!important;height:88px!important;display:grid;align-content:center;background:#142339e6;text-align:center}
-#game .lab-mix-empty>div{margin-top:0!important}
-#game .lab-mix-actions{bottom:17px!important;min-height:108px;border-radius:16px;background:#111e32d9;border:1px solid #466073;gap:9px!important}
-#game .lab-mix-actions button{min-height:51px;min-width:106px;padding:8px 18px!important;font-size:19px!important}
-#game .lab-mix-actions .gold{min-width:150px}
+
 #game .gzm .gwrap,#game .gzm .gwrap.multi{position:relative;isolation:isolate;overflow:hidden;zoom:1;width:max-content;min-width:600px;max-width:calc(100% - 56px);max-height:calc(100% - 44px);padding:24px!important;border-radius:22px;background:linear-gradient(150deg,#223953,#15233d 65%);border:2px solid #60949f;box-shadow:0 12px 36px #060d20aa}
 #game .gzm .gztitle{margin:0;font-size:28px;color:#f4f5e6;text-shadow:none}
 #game .gzm .grow{flex-wrap:nowrap;gap:12px}.gzm .gwrap .gbox{min-width:0}

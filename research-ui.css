@@ -252,9 +252,42 @@
 @keyframes hatch-shell-open{0%,20%{opacity:1;transform:none}32%,60%{opacity:1;transform:rotate(-6deg)}46%,72%{opacity:1;transform:rotate(5deg)}86%{opacity:1;transform:scale(1.09);filter:brightness(1.7)}100%{opacity:0;transform:scale(.9)}}
 @keyframes hatch-arrival{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 /* Keep repeat, incubation, combat and exit distinguishable even in the same footer. */
-#game .lab-mix-actions button,#game .gzm .gbtns .btn,#game .lab-hatch-actions .btn,#game .lab-filter-sheet footer .btn{min-height:82px!important;min-width:152px;padding:10px 21px!important;font-size:23px!important}
-#game .gzm :is(.mix-open-all,.rvskip),#game .mix-lab-scene .lab-route{min-height:72px;padding-inline:18px}
-#game .mix-lab-scene .lab-mix-actions label{display:inline-flex;align-items:center;min-height:46px}
+#game .gzm .gbtns .btn,#game .lab-hatch-actions .btn,#game .lab-filter-sheet footer .btn{min-height:82px!important;min-width:152px;padding:10px 21px!important;font-size:23px!important}
+#game .gzm :is(.mix-open-all,.rvskip){min-height:72px;padding-inline:18px}
+/* Reserve separate space for the wallet, odds and mix actions. */
+#game .mix-toolbar{position:absolute;inset:10px 16px auto 205px;height:56px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#game .mix-intro{flex:1;min-width:0;white-space:normal;font-size:16px;line-height:1.25;color:#cfdeef}
+#game .mix-toolbar .lab-route,#game .mix-stock{height:52px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;box-sizing:border-box;border-radius:12px}
+#game .mix-toolbar .lab-route{min-height:0}
+#game .mix-stock{background:#111d32ed;border:1px solid #45596e;font-size:17px}
+#game .mix-stock img{width:32px;height:32px;object-fit:contain}
+#game .mix-stock b{font-variant-numeric:tabular-nums}
+#game .mix-preview{position:absolute;left:346px;right:346px;top:318px;bottom:162px;display:flex;flex-direction:column;gap:8px;min-height:0;padding:12px 14px;box-sizing:border-box;overflow:hidden}
+#game .mix-preview.lab-mix-empty{top:388px;bottom:auto;padding:15px 18px;align-items:center;gap:10px;text-align:center}
+#game .mix-preview p{margin:0;color:#d7e6f2;font-size:18px;line-height:1.35}
+#game .mix-preview-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:6px}
+#game .mix-preview-tabs button{margin:0;min-width:0;padding-inline:5px!important;white-space:nowrap}
+#game .mix-attributes{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px}
+#game .mix-attributes:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+#game .mix-attributes>div{justify-content:center;gap:3px!important;padding:3px!important}
+#game .mix-table-heading{display:flex;align-items:center;gap:16px}
+#game .mix-table-heading .mxtbl{margin:0;min-height:44px}
+#game .mix-preview .mxtbl{min-height:44px;white-space:nowrap}
+#game .lab-mix-empty .mxtbl{margin:0;padding-inline:24px}
+#game .mix-preview .mxbody{min-height:0;max-height:none;overflow:auto}
+#game .lab-mix-actions{position:absolute;left:346px;right:346px;bottom:14px;height:136px;box-sizing:border-box;display:grid;grid-template-rows:34px minmax(0,1fr);gap:8px;padding:8px 13px 12px;border:1px solid #4a6276;border-radius:16px;background:#111e32eb}
+#game .mix-cost,#game .mix-cost>span,#game .mix-cost label{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#game .mix-cost{gap:18px;font-size:17px}
+#game .mix-cost b{color:#94e8b1}
+#game .mix-cost img{width:24px;height:24px;object-fit:contain}
+#game .mix-cost input{width:20px;height:20px;margin:0}
+#game .mix-cost label:has(:disabled){opacity:.55}
+#game .mix-cost small{color:#c0d0df;font-size:15px}
+#game .mix-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#game .lab-mix-actions .mix-buttons button{height:100%;min-height:0;min-width:0;margin:0;padding:8px 10px!important;font-size:22px!important;white-space:nowrap}
+#game .mix-lab-scene .mixchips,#game .mix-shortage{position:absolute;top:520px;bottom:auto;width:296px;box-sizing:border-box}
+#game .mix-lab-scene .mixchips{left:27px;right:auto;flex-wrap:wrap}
+#game .mix-shortage{right:27px;text-align:center;color:#ffadb0;font-size:16px}
 #game .lab-mix-actions .btn[onclick^="doMix"],#game .gzm .btn.gzgo,#game .gzm .btn[onclick^="repeatResultMix"]{background:#ffd077!important;border-color:#ffe8a9!important;color:#402b11!important}
 #game .lab-mix-actions .btn[onclick^="mixMany"],#game .gzm .btn.gzauto{background:#c7adf4!important;color:#30204d!important;border-color:#e4d8ff!important}
 #game .gzm .btn.lab-incubate,#game .hacts .btn[onclick^="hatchAll"],#game .hatch-layout .btn.podgo{background:#78dac6!important;border-color:#b8f7df!important;color:#10392f!important}
@@ -582,16 +615,16 @@
 #game .nqdl>.nqe,#game .fpick .fpl>.nqe {grid-column:1/-1;align-self:center}
 #game .feed-choice-card {position:relative;min-width:0;container-type:inline-size}
 #game button.nqd {
-  height:100%;display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;
-  gap:6px 12px;width:100%;min-width:0;margin:0;padding:8px 12px;
+  height:100%;display:grid;grid-template-columns:94px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;
+  gap:4px 12px;width:100%;min-width:0;margin:0;padding:8px 12px;
   border:1px solid color-mix(in srgb,var(--t) 36%,#3b4f64);border-radius:10px;
   background:#142337;box-shadow:none;color:#f0f6fa;font:inherit;text-align:left;
 }
 #game button.nqd:focus-visible {outline:2px solid #c3f1e6;outline-offset:-2px}
 #game .nqd .pface {
-  width:60px;height:60px;align-self:center;border-radius:8px;border:1px solid color-mix(in srgb,var(--t) 54%,#374658);
+  grid-column:1;grid-row:1/3;width:94px;height:94px;align-self:center;border-radius:8px;border:1px solid color-mix(in srgb,var(--t) 54%,#374658);
 }
-#game .feed-choice-id {display:grid;gap:4px;min-width:0}
+#game .feed-choice-id {grid-column:2;grid-row:1;display:grid;gap:4px;min-width:0}
 #game .feed-choice-name,#game .feed-choice-rank {display:flex;align-items:center;gap:8px;min-width:0}
 #game .feed-choice-name {padding-right:42px}
 #game .feed-favorite {
@@ -626,7 +659,7 @@
 #game .feed-choice-rank .level-art {font-size:23px}
 #game .feed-choice-rank .level-art>i:not(:first-of-type) {filter:grayscale(1) contrast(1.35) brightness(1.65)}
 #game .nqd .dragon-xp-meter {
-  grid-column:1/-1;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;
+  grid-column:2;grid-row:2;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;
   gap:2px 10px;width:100%;min-width:0;
 }
 #game .nqd .dragon-xp-line {grid-column:1;grid-row:1;gap:6px}
