@@ -70,6 +70,9 @@ function collectionGrades(d,size=26) {
   return `${quality}<span class="growth-pair" title="체력 성장 / 나머지 5종 종합 성장" aria-label="성장 체력 ${hp||'미확인'}, 종합 ${total||'미확인'}">성장 ${letter(hp)}<i>/</i>${letter(total)}</span>`;
 }
 
+function comparePortrait(sp, face, muted=false) {
+  return `<span class="compare-portrait"><img class="${muted?'un7':''}" src="${face}" alt="" loading="lazy"><i title="${esc(sp.a)} 속성">${ai(sp.a,25)}</i></span>`;
+}
 function collectionArt(sp, pers) {
   const portrait = traitPortrait(sp,pers,{lazy:true});
   return `<div class="c8art">${portrait || `<img class="collection-dragon" src="${imgT(sp.id)}" loading="lazy" decoding="async" alt="">`}</div>`;
@@ -134,7 +137,7 @@ function openOwnedComparison(initialUid,friend=null) {
     modal.querySelector('.compare-pair').innerHTML = pair.map((d,i) => {
       const sp = byId[d.sid];
       const options = roster.map(other => `<option value="${esc(other.uid)}" ${other.uid===d.uid?'selected':''} ${other.uid===pair[1-i].uid?'disabled':''}>${esc(labels.get(other.uid))}</option>`).join('');
-      return `<section style="--sc:${SC[sp.t]}"><img class="compare-face" src="${faceImg(sp.id)}" alt="">
+      return `<section style="--sc:${SC[sp.t]}">${comparePortrait(sp,faceImg(sp.id))}
         <div><label>${i ? '비교 드래곤' : '기준 드래곤'}${friend&&d===friend?`<strong class="friend-fixed">${esc(d.nick||sp.n)} · Lv.${d.lv||'—'}</strong>`:`<select data-side="${i}">${options}</select>`}</label>
         <div class="compare-meta">${leaderBadge(sp)}${collectionStars(sp.t,16,d.p3)} ${d.pers ? pchip8(d.pers,14) : ''}</div></div>
         <div class="compare-grades">${collectionGrades(d)}</div></section>`;

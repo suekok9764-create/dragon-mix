@@ -373,7 +373,7 @@ function dxStats7(sid,g,mine){const sp=byId[sid];const lv=DX7.lv;const rec=S.dex
  if(d){const gw=growth(d);return {st:ST.map((_,i)=>Math.round(sp.l[i]*d.r[i]+gw[i]*(lv-1))),g:d.g,comp:d.comp,pers:d.pers,mine:true}}
  const gi=G.indexOf(g);const b=PER_BAND[gi];const r=(b[0]+b[1])/2;const gg=G[Math.min(gi,6)];return {st:ST.map((_,i)=>Math.round(sp.l[i]*r+sp.g[i]*GM[gg]*(1+(r-1)/2)*(lv-1))),g:gg,comp:g}}
 function dxCard7(sid,side,o,other,solo=false){const sp=byId[sid];const un=!S.dex[sid];const pw=Math.round(o.st[0]/4+o.st.slice(1).reduce((a,b)=>a+b,0));const opw=other?Math.round(other.st[0]/4+other.st.slice(1).reduce((a,b)=>a+b,0)):null;const gk=side==='L'?'ga':'gb',mk=side==='L'?'ma':'mb';const reg=S.dex[sid]&&S.dex[sid].uid&&byUid(S.dex[sid].uid);
- return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`${pchip8(o.pers,15)}`:''}</div></div></div>`}
+ return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch">${comparePortrait(sp,faceImg(sp.id),un)}<div><div class="dcn"><b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`${pchip8(o.pers,15)}`:''}</div></div></div>`}
 
  <div class="dcg">${o.mine?`<span class="mine7">내 드래곤 · ${collectionGrades(reg,23)}</span>`:G.map(g=>`<button class="${DX7[gk]===g?'on':''}" onclick="DX7.${gk}='${g}';dxDraw7()">${g}</button>`).join('')}</div>
  <table class="vt dct">${ST.map((s,i)=>{const v=o.st[i],w=other?other.st[i]:null;return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv"><b class="${w==null?'':v>w?'up':v<w?'dn':''}">${fmt(v)}</b> ${statAdvantage(v,w)}</td></tr>`}).join('')}<tr class="tt"><td class="sn">전투력</td><td class="sv"><b class="${opw==null?'':pw>opw?'up':pw<opw?'dn':''}">${fmt(pw)}</b> ${statAdvantage(pw,opw)}</td></tr></table>
@@ -421,7 +421,7 @@ window.dxPick7=function(){
    button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));
   }
   const matches=DR.filter(d=>d.id!==DX7.a&&(grade==='전체'||d.t===grade)&&(element==='전체'||d.a===element));
-  grid.innerHTML=matches.map(d=>`<button data-species="${d.id}"><img loading="lazy" decoding="async" width="96" height="96" alt="" class="${S.dex[d.id]?'':'un7'}" src="${faceImg(d.id)}"><span>${esc(d.n)}</span></button>`).join('')||'<p role="status">이 조건에 맞는 비교 대상이 없어요.</p>';
+  grid.innerHTML=matches.map(d=>`<button data-species="${d.id}">${comparePortrait(d,faceImg(d.id),!S.dex[d.id])}<span>${esc(d.n)}</span></button>`).join('')||'<p role="status">이 조건에 맞는 비교 대상이 없어요.</p>';
   grid.scrollTop=0;
  };
  modal.addEventListener('click',event=>{

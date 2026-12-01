@@ -570,6 +570,11 @@ SCENES.fish={after(){clearInterval(FISHT);FISHT=setInterval(fishTick,1000);fishT
  <div class="finv glass"><div class="fih"><b>물고기 창고</b><span>눌러서 드래곤에게 먹이기 · 판매 불가</span></div><div class="fil">${FG.map(g=>`<button class="fic ${S.fishInv[g]>0?'':'no'}" style="--c:${FGC[g]}" onclick="feedPick('${g}')">${fishIco(g,44)}<b>${g}</b><span>×${S.fishInv[g]||0}</span><em>+${fmt(FEXP[g])}</em></button>`).join('')}</div>
  <div class="fitems">${Object.keys(S.items).filter(k=>S.items[k]>0).map(k=>`<span>${itIco(k,24)} ${k} ${S.items[k]}</span>`).join('')||'<span class="fem">모은 아이템이 여기 보여요</span>'}</div></div>`}};
 
+const HOME_PLAZA_SCALE = 1.28;
+const HOME_PLAZA_CENTER = 804 * HOME_PLAZA_SCALE;
+const HOME_PLAZA_SURFACE = 412 * HOME_PLAZA_SCALE;
+const HOME_LINEUP_OFFSET_Y = HOME_PLAZA_SURFACE - 366;
+
 function mainPartner(){const m=S.main&&byUid(S.main);return m||null}
 SCENES.main={html(){if(!S.started)return startHtml();
  const mp=mainPartner();const party=S.party.map(byUid).filter(d=>d&&(!mp||d.uid!==mp.uid)).slice(0,4);
@@ -577,26 +582,29 @@ SCENES.main={html(){if(!S.started)return startHtml();
   const sp=byId[d.sid];
   const name=esc(d.nick||sp.n);
   const trait=pchip8(d.pers,15,'home-personality');
+  const portrait = traitPortrait(sp,d.pers,{retina:true});
+  const source = `src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt=""`;
+  const shadow = big ? `<span class="home-contact-shadow" aria-hidden="true"><img ${source}></span>` : '';
   return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" title="${name}">
-   <span class="home-art">${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}${traitPortrait(sp,d.pers,{retina:true}) || `<img class="home-sprite" src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt="">`}</span>
+   <span class="home-art">${shadow}${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}${portrait || `<img class="home-sprite" ${source}>`}</span>
    <span class="home-caption"><span class="home-element" title="${esc(sp.a)} 속성">${ai(sp.a,32)}</span>
    <span class="home-id">${trait}<strong title="${name}">${name}</strong>${levelArt(d.lv)}</span>
    <span class="home-trait">${collectionStars(sp.t,19,d.p3)}</span>
    <span class="home-grades">${collectionGrades(d,23)}</span></span>
    </button>`;
  };
- const hot=(x,y,w,h,ic,label,on,sub='')=>`<button class="home-facility" data-site="${ic}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" onclick="${on}"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+ const hot=(x,y,w,h,ic,label,on,sub='')=>`<button class="home-facility" data-site="${ic}" style="left:${x*HOME_PLAZA_SCALE}px;top:${y*HOME_PLAZA_SCALE}px;width:${w*HOME_PLAZA_SCALE}px;height:${h*HOME_PLAZA_SCALE}px" onclick="${on}"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
  const q=QUESTS[S.quest];const ready=S.slots.filter(x=>x&&Date.now()>=x.start+x.dur*60000).length;const net=netSync();
  const ib=(ic,t,on,badge)=>`<button class="mib" onclick="${on}"><img src="${UI(ic)}">${badge?`<i>${badge}</i>`:''}<span class="out">${t}</span></button>`;
  const leadUid=S.party[0];
- return `<div id="mmap" tabindex="0" aria-label="연구소 광장"><div class="home-world">
+ return `<div id="mmap" tabindex="0" aria-label="연구소 광장"><div class="home-world" style="--plaza-scale:${HOME_PLAZA_SCALE};--platform-x:${HOME_PLAZA_CENTER}px;--platform-y:${HOME_PLAZA_SURFACE}px;--lineup-x:${HOME_PLAZA_CENTER-804}px;--lineup-y:${HOME_LINEUP_OFFSET_Y}px">
 ${hot(358,110,278,185,'hatch','부화소',"go('hatch')",ready?'부화 완료 '+ready:'')}
 ${hot(804,63,325,146,'dungeon','던전 입구',"go('dungeon')")}
 ${hot(1285,95,380,218,'mix','믹스 연구소',"go('mix')")}
 ${hot(1654,175,200,157,'nest','드래곤 둥지',"go('list')")}
 ${hot(1953,128,250,202,'market','장터',"go('market','shop')")}
 ${hot(2257,181,308,204,'fish','낚시터',"go('fish')")}
-${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}<div class="home-party-row">${party.map(d=>unit(d,false,d.uid===leadUid)).join('')}</div>
+<div class="home-lineup">${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}<div class="home-party-row">${party.map(d=>unit(d,false,d.uid===leadUid)).join('')}</div></div>
 </div></div>
 <div class="home-account-row"><button class="mprof" onclick="openProfile()"><img src="${UI('prof')}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)">
 <div><div class="out" style="font-weight:900;font-size:18px">나의 연구소</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="out" style="font-size:14px;font-weight:900;color:#7df5d6">연구소장 Lv.${S.lab.lv}</span><div style="width:80px;height:6px;border-radius:3px;background:#0009"><div style="width:${Math.min(100,S.lab.exp/labNeed()*100)}%;height:6px;border-radius:3px;background:#7df5d6"></div></div></div></div></button><button class="home-party-control" onclick="openPartyEditor('main')"><img src="img/ui7/i_crown.webp" alt=""><span>파티 편성</span><small>${S.party.length}/4</small></button></div>
@@ -610,9 +618,10 @@ ${q?`<button onclick="questGo()" class="mguide"><img src="${UI('guide')}"><div><
 ${S.auto&&S.cur?`<div class="glass" style="position:absolute;right:16px;top:74px;padding:6px 12px;font-size:15px;font-weight:800;z-index:6">● 자동 전투 중 · ${S.cur}</div>`:''}`},
  after(){questCheck();const w=$('#mmap');if(!w)return;setupHomePan(w);clearInterval(window._nt);window._nt=setInterval(()=>{if(SCENE!=='main'){clearInterval(window._nt);return}const n=netSync();const e=document.querySelector('.mnet b');if(e)e.textContent=`어망 ${n}/${netCap()}`;const c=$('#mclog');if(c)c.innerHTML=chatMini()},5000)}};
 function setupHomePan(map){
- map.scrollLeft=804-map.clientWidth/2;
- // Open with the party captions above the fixed bottom menu.
- map.scrollTop=map.querySelector('.home-party-row .home-caption') ? map.scrollHeight-map.clientHeight : 416-map.clientHeight/2;
+ // Centre on the pedestal while keeping the party cards above the bottom menu.
+ map.scrollLeft=HOME_PLAZA_CENTER-map.clientWidth/2;
+ const hasParty=map.querySelector('.home-party-row .home-caption');
+ map.scrollTop=HOME_LINEUP_OFFSET_Y+(hasParty ? Math.max(0,832-map.clientHeight) : Math.max(0,416-map.clientHeight/2));
  let start=null;
  map.addEventListener('pointerdown',e=>{
    if(!e.isPrimary || e.button!==0)return;
