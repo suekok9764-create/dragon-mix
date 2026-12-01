@@ -600,7 +600,7 @@ ${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go
 </div></div>
 <div class="home-account-row"><button class="mprof" onclick="openProfile()"><img src="${UI('prof')}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)">
 <div><div class="out" style="font-weight:900;font-size:18px">나의 연구소</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="out" style="font-size:14px;font-weight:900;color:#7df5d6">연구소장 Lv.${S.lab.lv}</span><div style="width:80px;height:6px;border-radius:3px;background:#0009"><div style="width:${Math.min(100,S.lab.exp/labNeed()*100)}%;height:6px;border-radius:3px;background:#7df5d6"></div></div></div></div></button><button class="home-party-control" onclick="openPartyEditor('main')"><img src="img/ui7/i_crown.webp" alt=""><span>파티 편성</span><small>${S.party.length}/4</small></button></div>
-<div style="position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;z-index:6">
+<div class="home-resources">
 <span class="rpill"><img src="${UI('gold')}">${fmt(S.gold)}</span><span class="rpill"><img src="${UI('hour')}">${S.hour}</span><span class="rpill"><img src="${UI('nestc')}">${S.nest}</span><span class="rpill"><img src="${UI('gnest')}">${S.gnest}</span>
 <button class="rpill" onclick="go('friends')"><img src="${UI('friend')}">친구</button><button class="rpill ic" onclick="openSettings()"><img src="${UI('gear')}"></button></div>
 <button class="mchat" onclick="openChat()"><div class="mchead"><img src="${UI('chat')}">채팅 <span>눌러서 입력</span></div><div id="mclog">${chatMini()}</div></button>

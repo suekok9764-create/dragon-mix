@@ -40,9 +40,12 @@
 #game .trait-frame .trait-glyph img.mirrored {transform:scaleX(-1)}
 #game .shared-detail-art {position:relative}
 #game .shared-detail-art .trait-stage {inset:2%}
-#game .home-art:has(.home-role) .trait-stage {top:12px}
-#game .home-party-row .trait-frame {width:min(100%,135cqh);aspect-ratio:1.35}
-#game .home-art .trait-frame {overflow:visible}
+#game .representative .home-art .trait-stage {top:12px}
+#game .home-party-row .home-art:has(.home-role) .trait-stage {top:18px}
+#game .home-art .trait-frame {
+  inset:0; width:100%; height:100%; aspect-ratio:auto; transform:none; overflow:visible;
+}
+#game .home-art .trait-frame .trait-body {width:100%!important; height:100%!important; bottom:0!important}
 #game .home-art .trait-glyph {
   top:auto;bottom:10%;width:clamp(26%,calc(var(--glyph-w) * 1.35),46%);
 }

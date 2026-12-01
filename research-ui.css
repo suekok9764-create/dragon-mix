@@ -69,24 +69,29 @@
 #game .lab-hatch-actions .gold{margin-left:6px}
 #game #mmap{container-type:inline-size;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:none;background:#a5cdd4}
 #mmap::-webkit-scrollbar{display:none}
-.home-world{--home-card-width:224px;position:relative;width:2496px;height:832px;background:url(img/mainbg.webp) center/100% 100% no-repeat;isolation:isolate}
+.home-world{--home-card-width:224px;--home-rep-width:332px;--home-rep-height:254px;--home-rep-gap:40px;--home-party-height:225px;--home-party-gap:10px;position:relative;width:2496px;height:832px;background:url(img/mainbg.webp) center/100% 100% no-repeat;isolation:isolate}
 .home-world button{position:absolute;transform:translateX(-50%);font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .home-world img{pointer-events:none;-webkit-user-drag:none;object-fit:contain}
 .home-facility{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px;border:0;background:none;padding:0}
 .home-facility b,.home-facility small{border-radius:8px;background:#15333fea;color:#f4fbf4;padding:4px 12px;font-size:19px;font-weight:700}
 .home-facility small{font-size:14px;color:#c4f3cc}
-.home-party-row{--slot:clamp(237px,calc(9cqw + 125px),266px);position:absolute;left:804px;top:395px;transform:translateX(-50%);display:flex;gap:6px;align-items:start}
+.home-facility[data-site="dungeon"]>b{transform:translate(-233px,52px)}
+.home-facility[data-site="mix"]>b{transform:translateX(26px)}
+.home-party-row{--slot:clamp(237px,calc(9cqw + 125px),266px);position:absolute;left:804px;top:378px;transform:translateX(-50%);display:flex;gap:var(--home-party-gap);align-items:start}
 .home-world .home-dragon{display:grid;align-content:start;justify-items:center;gap:8px;padding:0;border:0;background:none;min-width:0;pointer-events:none}
-.home-party-row .home-dragon{position:relative;transform:none;width:calc(var(--slot) - 6px);gap:3px}
-.home-world .home-dragon.representative{left:804px;top:169px;grid-template-columns:332px var(--home-card-width);gap:14px;align-items:end;transform:translateX(-166px)}
-.home-art{position:relative;width:100%;height:204px;display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
-.representative .home-art{height:252px}
+.home-party-row .home-dragon{position:relative;transform:none;width:calc(var(--slot) - var(--home-party-gap));gap:6px}
+.home-world .home-dragon.representative{left:804px;top:112px;grid-template-columns:var(--home-rep-width) var(--home-card-width);gap:var(--home-rep-gap);align-items:end;transform:translateX(calc(var(--home-rep-width) / -2))}
+.home-art{position:relative;width:100%;height:var(--home-party-height);display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
+.representative .home-art{height:var(--home-rep-height);overflow:visible}
+.home-party-row .home-art:has(.home-role){overflow:visible}
+.home-party-row .home-art:has(.home-role) .home-sprite{top:18px;height:calc(100% - 18px)}
 .home-dragon .home-sprite{position:absolute;inset:0;display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #12293260)}
 .home-dragon .home-aura{position:absolute;left:6%;bottom:0;width:88%;height:62%;object-fit:fill;pointer-events:none}
 .home-caption{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:5px;width:min(100%,var(--home-card-width));min-width:0;padding:7px 9px;border-radius:9px;background:#102939f5;color:#f5faf6;line-height:1.05;pointer-events:auto}
 .home-caption .home-element{position:absolute;top:-7px;left:-8px;display:grid;place-items:center;pointer-events:none}
 .home-caption .home-element img{display:block;filter:drop-shadow(0 1px 1px #102333)}
-.representative .home-caption{align-self:end;transform:translateX(-54px);margin-bottom:12px}
+.representative .home-caption{align-self:end;margin-bottom:18px}
+.home-party-row .home-caption .home-element{top:0}
 .home-id,.home-trait,.home-grades,.home-grades>span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%;white-space:nowrap}
 .home-trait{min-height:18px;font-size:14px;color:#e3f0ee}
 .home-grades{gap:10px;font-size:15px;color:#cfdfdf}
@@ -386,12 +391,15 @@
 /* Keep party controls on-screen while the plaza is panned. */
 #game .scene:has(.home-world) .mbar{gap:4px;padding:4px 7px}
 /* Four party members share the lower plaza. Keep the side controls clear of both end cards. */
-#game .scene:has(.home-party-row>:nth-child(4)) :is(.mchat,.mhunt){top:216px;bottom:auto!important}
+#game .scene:has(.home-party-row>:nth-child(4)) .mchat{top:192px!important;bottom:auto!important}
+#game .scene:has(.home-party-row>:nth-child(4)) .mhunt{top:212px!important;bottom:auto!important;height:57px!important;width:196px!important;padding-block:3px!important}
+#game .scene:has(.home-world) .mmail{top:124px!important}
 #game .scene:has(.home-world) .mbar .mib{width:76px;box-sizing:border-box}
 #game .mbar .home-party-edit{position:static;inset:auto;transform:none;border:1.5px solid #a8d5c4;border-radius:11px;background:#28534f;color:#edfff7;padding:2px;box-shadow:none;flex-shrink:0}
 #game .mbar .home-party-edit span{font:inherit;font-size:16px!important;line-height:1.14;white-space:nowrap}
-#game .home-art .home-role{position:absolute;inset:9% auto auto 9%!important;height:max-content;z-index:2;padding:3px 6px;border-radius:6px;background:#203d44e8;color:#fff0ad;font-size:13px!important;line-height:1.1}
-#game .representative .home-role{inset:18% auto auto 19%!important}
+#game .home-art .home-role{position:absolute;height:max-content;z-index:2;padding:3px 6px;border-radius:6px;background:#203d44e8;color:#fff0ad;font-size:13px!important;line-height:1.1}
+#game .representative .home-role{inset:auto auto 150px calc(100% + var(--home-rep-gap) - 8px);white-space:nowrap}
+#game .home-party-row .home-role{inset:0 auto auto 7px;height:16px;box-sizing:border-box;line-height:14px;padding:1px 4px}
 #game .home-id{
   display:grid;grid-template-columns:minmax(0,1fr) 84px;grid-template-rows:auto auto;
   width:100%;min-height:43px;column-gap:8px;row-gap:5px;justify-items:center;
@@ -507,7 +515,12 @@
 .hour-quantity label{display:flex;align-items:center;gap:10px}.hour-quantity button,.hour-quantity input{min-width:75px;padding:9px;height:52px;background:#294353;color:#ecf6f3;border:1px solid #769598;border-radius:9px;font:inherit;text-align:center}
 .hour-quantity input{width:110px;font-size:23px}.hour-summary{margin-right:auto}
 #game .hour-panel footer .btn{min-height:62px!important}.spend-hour{background:#99d9c4!important;color:#17382e!important}
-#game .home-account-row{position:absolute;top:8px;left:10px;z-index:8;display:flex;align-items:center;gap:10px}
+#game .home-account-row{position:absolute;top:8px;left:10px;z-index:8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(50% - 185px);pointer-events:none}
+#game .home-account-row>button{pointer-events:auto}
+.home-resources{
+  position:absolute;right:12px;top:10px;z-index:6;display:grid;
+  grid-template-columns:repeat(3,max-content);gap:3px;align-items:center;justify-items:end;justify-content:end;
+}
 #game .home-account-row .mprof{position:static;margin:0}
 #game .home-party-control{position:static;min-height:56px;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 14px;border:1.5px solid #b0d9c8;border-radius:12px;font:inherit;font-weight:800;font-size:21px;background:#214a49;color:#fcf5da;cursor:pointer}
 .home-party-control img{width:31px;height:31px}.home-party-control small{font-size:16px;color:#aee3d1}
