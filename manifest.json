@@ -1,1 +1,23 @@
-{"name": "믹스연구소", "short_name": "믹스연구소", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#070a18", "theme_color": "#070a18", "icons": [{"src": "icon192.png?v=2", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png?v=2", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "믹스연구소",
+  "short_name": "믹스연구소",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070a18",
+  "theme_color": "#070a18",
+  "icons": [
+    {
+      "src": "icon192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "ko",
+  "scope": "./"
+}

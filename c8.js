@@ -352,14 +352,49 @@ css8(`.c8 .mleft7{top:auto !important;bottom:-30px !important;z-index:6}#game .s
 post7('mixpick',()=>{document.querySelectorAll('#game .c8').forEach(c=>{const left=[...c.children].find(x=>/남은 횟수|다 썼어요|횟수/.test(x.textContent)&&x.style&&x.style.position==='absolute');if(left){const m=left.textContent.match(/(\d+)\s*\/\s*(\d+)/);left.className='mleft7';left.removeAttribute('style');left.innerHTML=m?`<span>남은 횟수</span><b>${m[1]}<small>/${m[2]}</small></b>`:`<span>${left.textContent}</span>`}})});
 
 // ---------- 12. 앱으로 설치 (컴퓨터 · 안드로이드) ----------
-let INST8=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST8=e});
-window.install8=function(){if(INST8){INST8.prompt();INST8.userChoice.finally(()=>{INST8=null})}else{const ios=/iPhone|iPad/.test(navigator.userAgent);lockMsg(ios?'사파리 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 설치돼요':'브라우저 주소창 오른쪽의 설치 버튼(⊕)을 누르면 "믹스연구소" 앱으로 설치돼요')}};
+let installPrompt=null;
+let appInstalled=false;
+function appWindow(){return navigator.standalone===true || matchMedia('(display-mode: standalone)').matches}
+addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event});
+addEventListener('appinstalled',()=>{
+ appInstalled=true;installPrompt=null;
+ const button=document.querySelector('.inst8');
+ if(button)button.hidden=true;
+ const help=document.querySelector('.install-help');
+ if(help)help.textContent='믹스연구소를 설치했어요.';
+});
+if(window.isSecureContext && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('앱 서비스 워커 등록 실패',error));
+}
+function appInstallHelp(){
+ const ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints>1))return 'Safari의 공유 메뉴에서 ‘홈 화면에 추가’를 선택하세요.';
+ if(/Android/.test(ua))return 'Chrome 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.';
+ if(/Edg\//.test(ua))return 'Edge 주소창 오른쪽의 앱 설치 아이콘을 누르세요. 아이콘이 없으면 브라우저 메뉴에서 ‘기타 도구 → 앱 → 이 사이트를 앱으로 설치’를 선택하세요.';
+ if(/Safari\//.test(ua) && !/Chrome\//.test(ua))return 'Mac용 Safari에서는 파일 메뉴에서 ‘Dock에 추가’를 선택하세요.';
+ return 'PC용 Chrome에서 오른쪽 위 ⋮ → 전송, 저장 및 공유 → 페이지를 앱으로 설치를 선택하세요.';
+}
+window.install8=async function(button){
+ const help=button.parentElement.querySelector('.install-help');
+ if(!installPrompt){help.textContent=appInstallHelp();return}
+ const pending=installPrompt;
+ installPrompt=null;
+ button.disabled=true;
+ help.textContent='';
+ try{
+  await pending.prompt();
+  if((await pending.userChoice).outcome==='accepted')help.textContent='설치를 요청했어요.';
+ }catch{
+  help.textContent=appInstallHelp();
+ }finally{button.disabled=false}
+};
 window.addEventListener('load',()=>{const _o8=window.openSettings;if(!_o8)return;window.openSettings=function(){_o8.apply(this,arguments);const g=[...document.querySelectorAll('.modal .glass')].pop();if(!g||g.dataset.s8)return;g.dataset.s8=1;g.classList.add('set8');
  const kids=[...g.children];const gh=kids.find(k=>/깃허브로 옮기기/.test(k.textContent)&&k.tagName==='DIV');if(gh&&/github\.io/.test(location.hostname))gh.remove();else if(gh)gh.classList.add('gh8');
  const hd=kids.find(k=>k.tagName==='DIV'&&k.querySelector(':scope>b')&&k.querySelector(':scope>b').textContent.trim()==='설정'&&k.querySelector('button'));if(hd){const x=hd.querySelector('button');const fn=x.getAttribute('onclick')||'closeModal()';hd.remove();g.insertAdjacentHTML('afterbegin',`<button class="x7" onclick="${fn}">✕</button><div class="t7">설정</div>`)}
  const body=document.createElement('div');body.className='set8g';[...g.children].filter(k=>!k.classList.contains('x7')&&!k.classList.contains('t7')&&!k.classList.contains('gh8')).forEach(k=>body.appendChild(k));g.appendChild(body);
- body.insertAdjacentHTML('beforeend',`<button class="btn green inst8" onclick="install8()">믹스연구소 앱으로 설치하기</button><button class="btn" onclick="openLandscapeCapture()">가로 화면·캡처</button>`)}});
-css8(`.set8{width:820px !important;max-width:none !important;padding:48px 26px 22px !important;position:relative}.set8 .gh8{margin-bottom:10px}
+ body.insertAdjacentHTML('beforeend',`<button class="btn green inst8" onclick="install8(this)" ${appInstalled||appWindow()?'hidden':''}>${usesTouchLayout()?'앱으로 설치':'PC에 설치'}</button><button class="btn" onclick="openLandscapeCapture()">가로 화면·캡처</button><div class="install-help" role="status"></div>`)}});
+css8(`.set8g>.inst8[hidden],.set8g>.install-help:empty{display:none}.set8g>.install-help{padding:8px 12px;text-align:left;font-size:17px;line-height:1.45;color:#e5ecff}
+.set8{width:820px !important;max-width:none !important;padding:48px 26px 22px !important;position:relative}.set8 .gh8{margin-bottom:10px}
 .set8g{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.set8g>.btn{height:56px;font-size:18px;white-space:nowrap;margin:0 !important;width:100%}
 .set8g>div{grid-column:1/3;margin:0 !important}.set8g>div *{white-space:nowrap}.set8g>div .btn{height:48px}`);
 

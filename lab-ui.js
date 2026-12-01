@@ -22,6 +22,12 @@ function labRecords(scene) {
   }
   return scene==='mixpick' ? S.dragons.filter(d=>byId[d.sid] && SNUM(byId[d.sid].t)<7) : fillStore();
 }
+function elementFilterSymbol(selected) {
+  if (!selected.length || selected.length===ATTRS.length)
+    return ai('전체',24);
+  if (selected.length===1) return ai(selected[0],24);
+  return `<span class="selected-element-stones" aria-hidden="true">${selected.slice(0,2).map(a=>ai(a,20)).join('')}</span>`;
+}
 function labFilterBar(scene, records) {
   const f=labFilters[scene], matches=records.filter(r=>labMatches(r,f)).length;
   const buttons=['t','a'].map(key=>{
@@ -31,8 +37,9 @@ function labFilterBar(scene, records) {
       const t=STARS.find(t=>t[0]===v[0]&&t.includes('+')===v.includes('+'))||'3성 희귀';
       return compactRarity(t,v==='3+');
     };
-    const v=selected.length?format(selected[0])+(selected.length>1?' 외 '+(selected.length-1):''):'전체';
-    return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':(selected.length===1?ai(selected[0],24):'▦')}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
+    const allElements=key==='a' && selected.length===ATTRS.length;
+    const v=selected.length && !allElements ? format(selected[0])+(selected.length>1?' 외 '+(selected.length-1):'') : '전체';
+    return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':elementFilterSymbol(selected)}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
   }).join('');
   return `<div class="lab-filters">${buttons}<span>${matches}${scene==='hatch'?'개':scene==='dex'?'종':'마리'}</span>${scene==='list'?`<button class="nest-party-entry" onclick="openPartyEditor('list')"><img src="img/ui7/i_crown.webp" alt="">파티 편성 <b>${S.party.length}/4</b></button>`:''}</div>`;
 }
@@ -47,7 +54,9 @@ function openLabFilters(scene, first='t', fill=false) {
     const all=key==='t'?collectionStarTypes.filter(v=>scene!=='mixpick'||v!=='7'):ATTRS;
     const counts=new Map();
     for(const r of source){const value=key==='t'?labRank(r):byId[r.sid].a;counts.set(value,(counts.get(value)||0)+1)}
-    return `<section aria-label="${key==='t'?'별 등급':'속성'}"><div class="lab-options choices-${key}"><button data-key="${key}" data-value="" aria-pressed="${!draft[key].size}">전체</button>${all.map(v=>{
+    const allSelected=!draft[key].size || (key==='a' && draft.a.size===all.length);
+    const allLabel=key==='a' ? `${elementFilterSymbol([])}<b>전체</b><small>${source.length}</small>` : '전체';
+    return `<section aria-label="${key==='t'?'별 등급':'속성'}"><div class="lab-options choices-${key}"><button data-key="${key}" data-value="" aria-pressed="${allSelected}">${allLabel}</button>${all.map(v=>{
       const t=key==='t'?STARS.find(t=>t[0]===v[0]&&t.includes('+')===v.includes('+'))||'3성 희귀':null;
       const icon=t?collectionStars(t,13,v==='3+'):ai(v,22);
       return `<button data-key="${key}" data-value="${v}" aria-pressed="${draft[key].has(v)}" ${!counts.has(v)&&!draft[key].has(v)?'disabled':''}>${icon}<b>${t?v.replace(/^(\d)/,'$1성'):v}</b><small>${counts.get(v)||0}</small></button>`;

@@ -250,9 +250,9 @@ function customEnd(win){B.over=true;stopBattle();const def=B.def;let got=[];if(w
  <div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn gray" onclick="closeModal();S.subRep=null;go('${def.back}',${def.backArg?`'${def.backArg}'`:'undefined'})">나가기</button>${def.again?`<button class="btn gold" onclick="closeModal();B.def.again()">${win&&(def.mode==='tower'||def.mode==='etower')?'다음 층':'다시 도전'}</button>`:''}</div><div id="autoc" style="font-size:14px;color:#aab3d6;margin-top:8px">${next?`반복 ${rep.left<0?'(순환)':`남은 ${rep.left}번`}`:''}</div></div>`;$('#game').appendChild(m);
  if(next){let t=2;const it=setInterval(()=>{const a=$('#autoc');if(!a||SCENE!=='battle'){clearInterval(it);return}a.textContent=`${t}초 뒤 다음 판 · 반복 ${rep.left<0?'순환':`남은 ${rep.left}번`}`;if(--t<0){clearInterval(it);closeModal();def.again()}},600/S.speed+300)}}
 let SUBSEL='gold';
-let stoneIco=(a,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M20 3 L35 14 L29 36 L11 36 L5 14Z" fill="${AC[a]||'#63e6be'}" stroke="#fff" stroke-width="2.5"/><path d="M20 3 L20 36 M5 14 L35 14" stroke="#ffffff88" stroke-width="1.5"/></svg>`;
+const stoneIco=(element,size=34)=>ai(element,size);
 let catIco=(c,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M20 2 L36 11 V29 L20 38 L4 29 V11Z" fill="${c}" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="20" r="7" fill="#fff8"/></svg>`;
-function sdIco(sd,s=56){if(sd.ic==='cat')return catIco(sd.c,s);if(sd.ic==='stone')return stoneIco('바람',s);return `<img src="${UI(sd.ic)}" style="width:${s}px;height:${s}px;object-fit:contain">`}
+function sdIco(sd,s=56){if(sd.ic==='cat')return catIco(sd.c,s);if(sd.ic==='stone')return stoneIco('전체',s);return `<img src="${UI(sd.ic)}" style="width:${s}px;height:${s}px;object-fit:contain">`}
 function subPreview(sd,n){const i=n-1;if(sd.k==='gold')return `골드 ${fmt(SUBG[i])}`;if(sd.k==='nest')return `둥지 약 ${SUBN[i]}개${SUBGN[i]?` · 황금 둥지 ${SUBGN[i]*100}%`:''}`;if(sd.k==='hour')return `조각 ${SUBHP[i].join('~')} · 모래시계 약 ${SUBH[i]}`;if(sd.k==='exp')return SUBF[i].map(([g,c,p])=>`${g} ${c}${p?` (${p*100}%)`:''}`).join(' + ')+' 물고기';
  const t=CST[i];return `${t[0].replace(/(\d)성/g,'$1★')} 촉매 ${t[2]}${t[3]<1?`+${Math.round(t[3]*100)}%`:''}개`}
 SCENES.resd={html(sel){if(sel)SUBSEL=sel;const lv=S.lab.lv;const sd=SUBD.find(x=>x.k===SUBSEL);
@@ -657,8 +657,14 @@ const SVGI={
  '세트 촉매 묶음':'<path d="M22 8 38 17v18L22 44 6 35V17z" fill="#ff8a6a" stroke="#1b2a4a" stroke-width="3"/><path d="M42 20 58 29v18L42 56 26 47V29z" fill="#b983ff" stroke="#1b2a4a" stroke-width="3"/>',
  '경험치':'<circle cx="32" cy="32" r="24" fill="#7df5d6" stroke="#1b2a4a" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#1b2a4a">EXP</text>'};
 let svgI=(k,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" style="vertical-align:middle;filter:drop-shadow(0 2px 2px #0007)">${SVGI[k]}</svg>`;
-const _itIco0=itIco;itIco=function(nm,sz){if(FIMG[nm])return _itIco0(nm,sz);if(SVGI[nm])return svgI(nm,sz);if(nm.startsWith('세트 촉매 묶음'))return svgI('세트 촉매 묶음',sz);if(nm.startsWith('속성석:'))return stoneIco(nm.slice(4),sz);return svgI('촉매 상자',sz)};
-function rwIcon(label,sz=24){const L=String(label);const m=[['황금 둥지',()=>`<img src="${UI('gnest')}" style="width:${sz}px">`],['둥지',()=>`<img src="${UI('nestc')}" style="width:${sz}px">`],['모래시계 조각',()=>itIco('모래시계 조각',sz)],['모래시계',()=>`<img src="${UI('hour')}" style="width:${sz}px">`],['골드',()=>`<img src="${UI('gold')}" style="width:${sz}px">`],['경험치',()=>svgI('경험치',sz)],['연구 코인',()=>svgI('연구 코인',sz)],['코인',()=>svgI('연구 코인',sz)],['흑진주',()=>itIco('흑진주',sz)],['큰진주',()=>itIco('큰진주',sz)],['진주',()=>itIco('진주',sz)],['오리하르콘',()=>itIco('오리하르콘 조각',sz)],['비늘 조각',()=>svgI('비늘 조각',sz)],['비늘',()=>itIco('태고의 비늘',sz)],['정수',()=>svgI('각성의 정수',sz)],['시약',()=>svgI('안정 시약',sz)],['불씨',()=>svgI('돌파의 불씨',sz)],['미끼',()=>svgI('미끼',sz)],['물고기',()=>fishIco((FG.find(g=>L.includes(g))||'일반'),sz)],['속성석',()=>stoneIco((ATTR8.find(a=>L.includes(a))||'바람'),sz)],['촉매 상자',()=>svgI('촉매 상자',sz)],['촉매',()=>catIco('#ffb020',sz)],['보주',()=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#b983ff" stroke="#fff" stroke-width="3"/></svg>`],['알',()=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="13" ry="16" fill="#ffe7c7" stroke="#1b2a4a" stroke-width="3"/></svg>`]];for(const [k,f] of m)if(L.includes(k))return f();return ''}
+const _itIco0=itIco;itIco=function(nm,sz){if(FIMG[nm])return _itIco0(nm,sz);if(SVGI[nm])return svgI(nm,sz);if(nm.startsWith('세트 촉매 묶음'))return svgI('세트 촉매 묶음',sz);if(nm==='속성석'||nm.startsWith('속성석:'))return stoneIco(nm.slice(4)||'전체',sz);return svgI('촉매 상자',sz)};
+function rewardStoneIcon(label,size) {
+ const elements=ATTR8.filter(a=>label.includes(a));
+ if(elements.length<2)return stoneIco(elements[0]||'전체',size);
+ const small=Math.round(size*.64);
+ return `<span class="reward-element-stones" style="width:${size}px;height:${size}px">${elements.slice(0,2).map(a=>stoneIco(a,small)).join('')}</span>`;
+}
+function rwIcon(label,sz=24){const L=String(label);const m=[['황금 둥지',()=>`<img src="${UI('gnest')}" style="width:${sz}px">`],['둥지',()=>`<img src="${UI('nestc')}" style="width:${sz}px">`],['모래시계 조각',()=>itIco('모래시계 조각',sz)],['모래시계',()=>`<img src="${UI('hour')}" style="width:${sz}px">`],['골드',()=>`<img src="${UI('gold')}" style="width:${sz}px">`],['경험치',()=>svgI('경험치',sz)],['연구 코인',()=>svgI('연구 코인',sz)],['코인',()=>svgI('연구 코인',sz)],['흑진주',()=>itIco('흑진주',sz)],['큰진주',()=>itIco('큰진주',sz)],['진주',()=>itIco('진주',sz)],['오리하르콘',()=>itIco('오리하르콘 조각',sz)],['비늘 조각',()=>svgI('비늘 조각',sz)],['비늘',()=>itIco('태고의 비늘',sz)],['정수',()=>svgI('각성의 정수',sz)],['시약',()=>svgI('안정 시약',sz)],['불씨',()=>svgI('돌파의 불씨',sz)],['미끼',()=>svgI('미끼',sz)],['물고기',()=>fishIco((FG.find(g=>L.includes(g))||'일반'),sz)],['속성석',()=>rewardStoneIcon(L,sz)],['촉매 상자',()=>svgI('촉매 상자',sz)],['촉매',()=>catIco('#ffb020',sz)],['보주',()=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#b983ff" stroke="#fff" stroke-width="3"/></svg>`],['알',()=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="13" ry="16" fill="#ffe7c7" stroke="#1b2a4a" stroke-width="3"/></svg>`]];for(const [k,f] of m)if(L.includes(k))return f();return ''}
 const rwChips=list=>list.map(x=>{const t=String(x).replace(/<[^>]+>/g,'');const ic=rwIcon(t);return `<span class="rwc">${ic}${String(x)}</span>`}).join('');
 
 // ---------- 시련 던전 6장 카드 ----------
@@ -724,7 +730,6 @@ const rwLabel=k=>k.startsWith('fish:')?k.slice(5)+' 물고기':k.startsWith('세
 function AI(k,sz){return UIP[k]?`<img class="aico" src="${UIP[k]}" style="width:${sz}px;height:${sz}px">`:''}
 const SVG2AI={'안정 시약':'reag','각성의 정수':'ess','돌파의 불씨':'spark','비늘 조각':'scalep','환원 구슬':'rorb','유인 향':'lure','촉매 상자':'catbox','미끼':'bait','연구 코인':'coin','코인 조각':'coinp'};
 {const _s=svgI;svgI=(k,sz)=>SVG2AI[k]&&UIP[SVG2AI[k]]?AI(SVG2AI[k],sz):_s(k,sz)}
-{const _st=stoneIco;stoneIco=(a,s=34)=>UIP['st_'+a]?AI('st_'+a,s):_st(a,s)}
 {const _ci=catIco;catIco=(c,s=40)=>UIP.catplate?`<img class="aico" src="${UIP.catplate}" style="width:${s}px;height:${s}px;filter:drop-shadow(0 0 ${Math.max(2,s/10)}px ${c}) drop-shadow(0 0 2px ${c})">`:_ci(c,s)}
 function eggKey(L){return /빛|어둠|암/.test(L)?'egg5':/6성|신화|5성|전설/.test(L)?'egg4':/4성|영웅/.test(L)?'egg3':/3성|희귀/.test(L)?'egg2':/2성|고급/.test(L)?'egg1':'egg0'}
 function orbKey(L){return /전설/.test(L)?'orb3':/영웅/.test(L)?'orb2':/희귀/.test(L)?'orb1':'orb0'}
@@ -873,8 +878,6 @@ gr=(g,s=24)=>{const im=UIP['gm_'+g];return `<span class="gm ${g==='EX'?'ex':''}"
 // EX는 각성 개체의 종합 자질 전용 · 각성한 SS 개체의 종합 자질에 EX 능력치가 있으면 EX
 {const _cg=compGrade;window.compGrade=function(sp,r){const g=_cg(sp,r);return (r&&r.some(v=>v>1.305))?'EX':g}}
 
-// 속성 문장 87~94
-ai=(a,s=24)=>UIP['em_'+a]?`<img class="aem" src="${UIP['em_'+a]}" style="width:${s}px;height:${s}px">`:'';
 
 // 카드 틀 77~86 · 둥지·도감
 const STL={'1성 일반':'일반','2성 고급':'고급','3성 희귀':'희귀','4성 영웅':'영웅','4성 영웅+':'영웅+','5성 전설':'전설','5성 전설+':'전설+','6성 신화':'신화','6성 신화+':'신화+','7성 태초':'태초'};
@@ -1452,7 +1455,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612011330';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612011526';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1924,7 +1927,7 @@ window.addEventListener('load',()=>{const _o=window.openSettings;if(!_o)return;w
  const fit3=()=>{const w=document.getElementById('wrap'),g=document.getElementById('game');if(!w||!g)return;
   w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 6px) 0 0 0';
   const cs=getComputedStyle(w);const W=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(W<50||H<50)return;
-  const port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;g.style.width=gw+'px';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
+  const port=H>W*1.1&&usesTouchLayout();const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;g.style.width=gw+'px';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`};
  fit3();addEventListener('resize',()=>{fit3();setTimeout(fit3,300)});addEventListener('orientationchange',()=>setTimeout(fit3,400));setTimeout(fit3,800);setTimeout(fit3,2000)})();
 (function(){const st=document.createElement('style');st.textContent=`.fbg{width:100% !important;height:100% !important;object-fit:cover}`;document.head.appendChild(st)})();
 (function(){const st=document.createElement('style');st.textContent=`#field{left:calc(50% - 640px) !important;right:auto !important;width:1280px}`;document.head.appendChild(st)})();
@@ -2356,7 +2359,7 @@ GDS.map=[{t:'지역 고르기',x:'지도에서 <b>불이 켜진 지역</b>이 �
   const portRaw=vh0>vw*1.1;let FX={ext:0,top:22};try{Object.assign(FX,JSON.parse(localStorage.getItem('dmFit')||'{}'))}catch(e){}const vh=vh0+(+FX.ext||0);if(FX.ext>0){document.documentElement.style.height=vh+'px';document.body.style.height=vh+'px'}else{document.documentElement.style.height='';document.body.style.height=''}
   w.style.cssText=`position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + ${+FX.top||0}px) 0 0 0`;
   const cs=getComputedStyle(w);const W=vw,H=vh-parseFloat(cs.paddingTop);if(W<50||H<50)return;
-  const port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
+  const port=H>W*1.1&&usesTouchLayout();const L=port?H:W,Sh=port?W:H;const gw=Math.max(1280,Math.min(1600,Math.floor(720*L/Sh)));GW=gw;const k=Math.min(L/gw,Sh/720);ROT=port;SCL=k;
   g.style.width=gw+'px';if('zoom' in g.style){g.style.zoom=k;g.style.transform=port?'rotate(90deg)':'none'}else{g.style.zoom='';g.style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}};
  window.fit3=fit4;fit4();addEventListener('resize',()=>{fit4();setTimeout(fit4,300)});addEventListener('orientationchange',()=>setTimeout(fit4,400));setTimeout(fit4,800);setTimeout(fit4,2000)})();
 COUPONS['LDEGG10']={name:'빛·어둠 3성 랜덤 알 10개 (2탄)',give:()=>{const P=DR.filter(d=>d.t==='3성 희귀'&&(d.a==='빛'||d.a==='어둠'));for(let k=0;k<10;k++){const sp=P[Math.floor(Math.random()*P.length)];S.eggs.push(makeEgg(sp.id))}return '빛·어둠 3성 랜덤 알 10개'}};
@@ -2415,8 +2418,6 @@ function cpShow(r,got){const m=document.createElement('div');m.className='modal'
 // ===== 6탄 그림 (190~198): 금속 등급 글자 · 금속 별 · 등급 이름판 · 속성 문장 · 창 · 버튼 · 탭 · 닫기/뒤로 · 말풍선 · 아이템틀 · 알 껍질 =====
 (function(){const P='img/ui6/';
  try{for(let i=0;i<7;i++)UIP['ifr'+i]=P+'ifr'+i+'.webp';UIP.x_back=P+'back.webp';UIP.x_close=P+'close.webp'}catch(e){}
- const AF={'불':'fire','물':'water','풀':'grass','바람':'wind','바위':'rock','전기':'elec','빛':'light','어둠':'dark'};
- ai=(a,s=24)=>AF[a]?`<img class="aem" src="${P}at_${AF[a]}.webp" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle">`:'';
  const LF={F:'F',E:'E',D:'D',C:'C','C+':'C',B:'B','B+':'B',A:'A','A+':'A',S:'S','S+':'Sp',SS:'SS','SS+':'SSp',SSS:'SSS',EX:'EX'};
  window.gLetter=(g,s)=>`<span class="glt" style="--s:${s}px"><img src="${P}L_${LF[g]||'F'}.webp" alt="${g}"></span>`;
  const _g6=gr;gr=function(g,s){if(!LF[g])return _g6(g,s);return gLetter(g,Math.round((s||28)*1.15))};

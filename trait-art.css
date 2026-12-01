@@ -41,6 +41,19 @@
 #game .shared-detail-art {position:relative}
 #game .shared-detail-art .trait-stage {inset:2%}
 #game .home-art:has(.home-role) .trait-stage {top:12px}
+#game .home-party-row .trait-frame {width:min(100%,135cqh);aspect-ratio:1.35}
+#game .home-art .trait-frame {overflow:visible}
+#game .home-art .trait-glyph {
+  top:auto;bottom:10%;width:clamp(26%,calc(var(--glyph-w) * 1.35),46%);
+}
+#game .home-art .trait-glyph.left {left:1%}
+#game .home-art .trait-glyph.right {right:1%}
+#game .representative .home-art .trait-glyph.right:not(.half) {right:8.5%}
+#game .home-art .trait-frame .trait-glyph img {
+  filter:saturate(1.24) contrast(1.19) drop-shadow(0 1px 2px color-mix(in srgb,var(--tint) 44%,#152738))!important;
+  mask-image:linear-gradient(#000 0% 85%,transparent 100%);
+}
+#game .home-art .trait-stage .trait-floor {width:83%;height:13%;opacity:.78}
 #game .roster-card:has(.c8bd) .c8art .trait-stage {top:17px}
 #game .hatch-creature .trait-stage {top:25px}
 #game #dcardbig .dimg4 .trait-stage {right:16px;left:16px}

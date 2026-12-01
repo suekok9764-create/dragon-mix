@@ -69,25 +69,25 @@
 #game .lab-hatch-actions .gold{margin-left:6px}
 #game #mmap{container-type:inline-size;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:none;background:#a5cdd4}
 #mmap::-webkit-scrollbar{display:none}
-.home-world{position:relative;width:2496px;height:832px;background:url(img/mainbg.webp) center/100% 100% no-repeat;isolation:isolate}
+.home-world{--home-card-width:224px;position:relative;width:2496px;height:832px;background:url(img/mainbg.webp) center/100% 100% no-repeat;isolation:isolate}
 .home-world button{position:absolute;transform:translateX(-50%);font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .home-world img{pointer-events:none;-webkit-user-drag:none;object-fit:contain}
 .home-facility{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px;border:0;background:none;padding:0}
 .home-facility b,.home-facility small{border-radius:8px;background:#15333fea;color:#f4fbf4;padding:4px 12px;font-size:19px;font-weight:700}
 .home-facility small{font-size:14px;color:#c4f3cc}
-.home-party-row{--slot:clamp(209px,calc(9cqw + 94px),238px);position:absolute;left:804px;top:420px;transform:translateX(-50%);display:flex;gap:8px;align-items:start}
+.home-party-row{--slot:clamp(237px,calc(9cqw + 125px),266px);position:absolute;left:804px;top:395px;transform:translateX(-50%);display:flex;gap:6px;align-items:start}
 .home-world .home-dragon{display:grid;align-content:start;justify-items:center;gap:8px;padding:0;border:0;background:none;min-width:0;pointer-events:none}
-.home-party-row .home-dragon{position:relative;transform:none;width:calc(var(--slot) - 8px)}
-.home-world .home-dragon.representative{left:804px;top:157px;grid-template-columns:332px 208px;gap:14px;align-items:end;transform:translateX(-166px)}
-.home-art{position:relative;width:100%;height:170px;display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
+.home-party-row .home-dragon{position:relative;transform:none;width:calc(var(--slot) - 6px);gap:3px}
+.home-world .home-dragon.representative{left:804px;top:169px;grid-template-columns:332px var(--home-card-width);gap:14px;align-items:end;transform:translateX(-166px)}
+.home-art{position:relative;width:100%;height:204px;display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
 .representative .home-art{height:252px}
 .home-dragon .home-sprite{position:absolute;inset:0;display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #12293260)}
 .home-dragon .home-aura{position:absolute;left:6%;bottom:0;width:88%;height:62%;object-fit:fill;pointer-events:none}
-.home-caption{box-sizing:border-box;display:grid;justify-items:center;align-items:center;gap:2px;width:100%;min-width:0;padding:4px;border-radius:9px;background:#102939e8;color:#f5faf6;line-height:1.05;pointer-events:auto}
-.representative .home-caption{align-self:end;margin-bottom:15px}
+.home-caption{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:5px;width:min(100%,var(--home-card-width));min-width:0;padding:7px 9px;border-radius:9px;background:#102939f5;color:#f5faf6;line-height:1.05;pointer-events:auto}
+.home-caption .home-element{position:absolute;top:-7px;left:-8px;display:grid;place-items:center;pointer-events:none}
+.home-caption .home-element img{display:block;filter:drop-shadow(0 1px 1px #102333)}
+.representative .home-caption{align-self:end;transform:translateX(-54px);margin-bottom:12px}
 .home-id,.home-trait,.home-grades,.home-grades>span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%;white-space:nowrap}
-.home-id strong{font-size:19px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.home-id small{font-size:16px;color:#cde6e8;flex:none}
 .home-trait{min-height:18px;font-size:14px;color:#e3f0ee}
 .home-grades{gap:10px;font-size:15px;color:#cfdfdf}
 .home-grades>span{gap:3px}.home-grades .glt img{height:100%}
@@ -192,7 +192,7 @@
 #game .dragon-rarity .rarity-name{color:color-mix(in srgb,var(--rarity) 66%,white);font-size:clamp(12px,var(--star-size),22px);font-style:normal;line-height:1.12;font-weight:800}
 #game .dstrip .dst .dragon-rarity{display:flex;flex-direction:column;gap:1px}
 #game .lab-options.choices-t .dragon-rarity{grid-column:1/-1}
-#game .home-trait .dragon-rarity{gap:2px}
+#game .home-trait .dragon-rarity{gap:5px}
 #game .gzm .gwrap.lab-result .gbox.done{display:flex;flex-direction:column;align-items:stretch;border:2px solid var(--c);background:radial-gradient(ellipse at 50% 29%,color-mix(in srgb,var(--c) 40%,#344254),transparent 68%),linear-gradient(160deg,color-mix(in srgb,var(--c) 45%,#192c40),color-mix(in srgb,var(--c) 16%,#101d30))!important}
 #game .gzm .gwrap.lab-result .gegg{flex:none;height:165px!important}
 #game .gzm .gwrap.lab-result .lab-result-egg{align-self:center;margin:0;height:71%}
@@ -342,19 +342,40 @@
 
 /* Keep party controls on-screen while the plaza is panned. */
 #game .scene:has(.home-world) .mbar{gap:4px;padding:4px 7px}
+/* Four party members share the lower plaza. Keep the side controls clear of both end cards. */
+#game .scene:has(.home-party-row>:nth-child(4)) :is(.mchat,.mhunt){top:216px;bottom:auto!important}
 #game .scene:has(.home-world) .mbar .mib{width:76px;box-sizing:border-box}
 #game .mbar .home-party-edit{position:static;inset:auto;transform:none;border:1.5px solid #a8d5c4;border-radius:11px;background:#28534f;color:#edfff7;padding:2px;box-shadow:none;flex-shrink:0}
 #game .mbar .home-party-edit span{font:inherit;font-size:16px!important;line-height:1.14;white-space:nowrap}
-#game .home-art .home-role{position:absolute;left:3%;top:2%;z-index:2;padding:3px 6px;border-radius:6px;background:#203d44e8;color:#fff0ad;font-size:13px!important;line-height:1.1}
-#game .home-caption{grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 3px}
-#game .home-id{width:100%;gap:5px}
-#game .home-id strong{font-size:17px!important;line-height:1.12}
-#game .home-id .level-art{font-size:15px!important}
-#game .home-trait{width:100%;gap:4px;flex-wrap:wrap;line-height:1.04}
-#game .home-trait>span:last-child:not(.dragon-rarity){font-size:13px!important}
-#game .home-trait .rarity-name{font-size:13px!important}
-#game .home-grades{display:flex;justify-content:center;gap:3px;white-space:nowrap}
-#game .home-grades>span{display:flex;gap:1px;font-size:13px!important}
+#game .home-art .home-role{position:absolute;inset:9% auto auto 9%!important;height:max-content;z-index:2;padding:3px 6px;border-radius:6px;background:#203d44e8;color:#fff0ad;font-size:13px!important;line-height:1.1}
+#game .representative .home-role{inset:18% auto auto 19%!important}
+#game .home-id{
+  display:grid;grid-template-columns:minmax(0,1fr) 84px;grid-template-rows:auto auto;
+  width:100%;min-height:43px;column-gap:8px;row-gap:5px;justify-items:center;
+}
+#game .home-id strong{
+  grid-column:1;grid-row:2;max-width:100%;min-width:0;font-size:20px!important;
+  line-height:1.12;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#game .home-id strong:first-child{grid-row:1/3}
+#game .home-id>.home-personality{
+  grid-column:1;grid-row:1;max-width:100%;padding:1px 0;font-weight:900;
+  font-size:15px!important;line-height:1.12;color:color-mix(in srgb,var(--pc) 83%,#fff);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#game .home-id .level-art{grid-column:2;grid-row:1/3;align-self:center;font-size:28px!important}
+#game .home-id .level-art>i:not(:first-of-type){filter:grayscale(1) contrast(1.35) brightness(1.65) drop-shadow(0 1px 0 #192636)}
+/* Keep the displayed level at the same height when its third digit is needed. */
+#game .home-id .level-art:has(>i:nth-of-type(4)){width:100%}
+#game .home-id .level-art:has(>i:nth-of-type(4))>i{min-width:0}
+#game .home-trait{width:100%;line-height:1.04}
+#game .home-trait .collection-stars{font-size:19px!important}
+#game .home-trait .rarity-name{
+  font-size:22px!important;line-height:1.05;
+  -webkit-text-stroke:1.4px color-mix(in srgb,var(--rarity) 36%,#140f1c);paint-order:stroke fill;
+}
+#game .home-grades{display:flex;justify-content:center;width:100%;padding-top:5px;border-top:1px solid #587484aa;gap:8px;white-space:nowrap}
+#game .home-grades>span{display:flex;gap:3px;font-size:15px!important}
 #game .home-grades .glt{--s:22px!important}
 #game .home-grades i{font-size:12px!important;font-style:normal;color:#97b3b4}
 #game .home-grades>span:first-child{padding-right:4px;border-right:1px solid #789193}

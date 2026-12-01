@@ -77,8 +77,12 @@ const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const img=id=>`img/${id}.webp`;const USE_T=/github\.io$|^localhost$|^127\./.test(location.hostname);const imgT=id=>USE_T&&/^D\d+$/.test(id)?`img/t/${id}.webp`:img(id);
 const TMUL={'1성 일반':1,'2성 고급':1.07,'3성 희귀':1.14,'4성 영웅':1.24,'4성 영웅+':1.28,'5성 전설':1.38,'5성 전설+':1.42,'6성 신화':1.52,'6성 신화+':1.56,'7성 태초':1.66};
 function isz(sp,base,maxW,maxH){const m=(typeof IMGM!=='undefined'&&IMGM[sp.id])||[600,560,160000];const k=base*TMUL[sp.t]/(Math.pow(Math.max(m[0],m[1]),.7)*Math.pow(Math.sqrt(m[2]),.3));let w=m[0]*k,h=m[1]*k;const f=Math.min(1,maxW/w,maxH/h);return `width:${Math.round(w*f)}px;height:${Math.round(h*f)}px`}
-const ICON={불:'<path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z" fill="#fff"/>',물:'<path d="M12 2s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="#fff"/>',풀:'<path d="M5 19C5 9 12 4 20 4c0 9-6 15-15 15zm0 0l8-8" fill="#fff" stroke="#fff"/>',바람:'<path d="M3 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',바위:'<path d="M3 19l4-9 4 3 3-7 7 13z" fill="#fff"/>',전기:'<path d="M13 2L5 14h6l-2 8 9-13h-6z" fill="#fff"/>',빛:'<circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',어둠:'<path d="M15 3a9 9 0 1 0 6 13A8 8 0 0 1 15 3z" fill="#fff"/>'};
-let ai=(a,s=24)=>`<span class="ai" style="width:${s}px;height:${s}px;background:radial-gradient(circle at 35% 30%,${AC[a]},${AD[a]})"><svg viewBox="0 0 24 24" width="${Math.round(s*.62)}" height="${Math.round(s*.62)}">${ICON[a]}</svg></span>`;
+const ELEMENT_STONES={불:'fire',물:'water',풀:'grass',바람:'wind',바위:'rock',전기:'elec',빛:'light',어둠:'dark'};
+function ai(element, size=24) {
+  if (element==='전체') return `<span class="all-element-stone" aria-hidden="true" style="width:${size}px;height:${size}px"></span>`;
+  if (!Object.hasOwn(ELEMENT_STONES,element)) return '';
+  return `<img class="aem" src="img/elements/${ELEMENT_STONES[element]}.webp" width="${size}" height="${size}" alt="${element} 속성" style="width:${size}px;height:${size}px">`;
+}
 let gr=(g,s=24)=>{const c=GC[g];const bg=c==='rb'?'linear-gradient(135deg,#ff5f6d,#ffc371,#47e891,#3fa7ff,#b06bff)':`linear-gradient(180deg,${c},${c}cc)`;return `<span class="gr" style="min-width:${s}px;height:${s}px;font-size:${Math.round(s*.5)}px;background:${bg}">${g}</span>`};
 const SNUM=t=>+t[0];const sc=(t,big)=>{const n=SNUM(t),plus=t.includes('+'),c=SC[t];return `<span class="sc" style="background:linear-gradient(180deg,${c},${c}bb);font-size:${big?17:14}px;padding:${big?'3px 11px':'2px 8px'};border-radius:9px;color:#140c00;box-shadow:0 0 0 2px #0006,0 0 ${n>=5?12:6}px ${c}${n>=5?'cc':'77'}"><span style="letter-spacing:-2px;font-size:${big?14:11}px;vertical-align:1px">${'★'.repeat(Math.min(n,7))}</span>${plus?'<b style="margin-left:1px">+</b>':''} ${SL(t)}</span>`};
 const ico=c=>`<i class="ico" style="background:radial-gradient(circle at 35% 30%,#fff8,${c} 55%,${c}88)"></i>`;
@@ -122,8 +126,9 @@ let SCENE='main';
 function go(name,arg,quiet){SCENE=name;stopBattle();const f=SCENES[name];$('#game').innerHTML=`<div class="scene" ${quiet?'style="animation:none"':''}>${f.html(arg)}</div>${hud(name)}`;f.after&&f.after(arg);renderChat()}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#game').appendChild(e);setTimeout(()=>e.remove(),2500)}
 let ROT=false,SCL=1;function gdel(dx,dy){return ROT?[dy/SCL,-dx/SCL]:[dx/SCL,dy/SCL]}
-function fit(){const W=innerWidth,H=innerHeight,port=H>W*1.1&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;$('#game').style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}
-let triedFS=false;addEventListener('pointerdown',()=>{if(triedFS)return;triedFS=true;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{once:false});
+function usesTouchLayout(){return !matchMedia('(pointer:fine)').matches && ('ontouchstart' in window || navigator.maxTouchPoints>0)}
+function fit(){const W=innerWidth,H=innerHeight,port=H>W*1.1&&usesTouchLayout();const k=port?Math.min(H/1280,W/720):Math.min(W/1280,H/720);ROT=port;SCL=k;$('#game').style.transform=port?`rotate(90deg) scale(${k})`:`scale(${k})`}
+let triedFS=false;addEventListener('pointerdown',()=>{if(triedFS||!usesTouchLayout())return;triedFS=true;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}},{once:false});
 addEventListener('orientationchange',()=>setTimeout(fit,200));
 addEventListener('resize',fit);
 
@@ -346,10 +351,14 @@ SCENES.main={html(){if(!S.started)return startHtml();
  const mp=mainPartner();const party=S.party.map(byUid).filter(d=>d&&(!mp||d.uid!==mp.uid)).slice(0,4);
  const unit=(d,big,lead)=>{
   const sp=byId[d.sid];
-  return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" title="${esc(d.nick||sp.n)}">
+  const name=esc(d.nick||sp.n);
+  const tier=persTier(d.pers);
+  const trait=d.pers ? `<span class="home-personality" style="--pc:${PTB8[tier]}" title="${tier} 성격 · ${esc(d.pers)}">${esc(d.pers)}</span>` : '';
+  return `<button class="home-dragon ${big?'representative':''}" onclick="dragonPop8('${d.uid}','stat')" title="${name}">
    <span class="home-art">${big||lead?`<span class="home-role">${big?'대표':'파티장'}</span>`:''}${traitPortrait(sp,d.pers,{retina:true}) || `<img class="home-sprite" src="${imgT(sp.id)}" srcset="${imgT(sp.id)} 1x, ${img(sp.id)} 2x" alt="">`}</span>
-   <span class="home-caption"><span class="home-id"><strong>${esc(d.nick||sp.n)}</strong>${levelArt(d.lv)}</span>
-   <span class="home-trait">${collectionStars(sp.t,13,d.p3)}${pchip8(d.pers,13)}</span>
+   <span class="home-caption"><span class="home-element" title="${esc(sp.a)} 속성">${ai(sp.a,32)}</span>
+   <span class="home-id">${trait}<strong title="${name}">${name}</strong>${levelArt(d.lv)}</span>
+   <span class="home-trait">${collectionStars(sp.t,19,d.p3)}</span>
    <span class="home-grades">${collectionGrades(d,23)}</span></span>
    </button>`;
  };
@@ -379,7 +388,8 @@ ${S.auto&&S.cur?`<div class="glass" style="position:absolute;right:16px;top:74px
  after(){questCheck();const w=$('#mmap');if(!w)return;setupHomePan(w);clearInterval(window._nt);window._nt=setInterval(()=>{if(SCENE!=='main'){clearInterval(window._nt);return}const n=netSync();const e=document.querySelector('.mnet b');if(e)e.textContent=`어망 ${n}/${netCap()}`;const c=$('#mclog');if(c)c.innerHTML=chatMini()},5000)}};
 function setupHomePan(map){
  map.scrollLeft=804-map.clientWidth/2;
- map.scrollTop=416-map.clientHeight/2;
+ // Open with the party captions above the fixed bottom menu.
+ map.scrollTop=map.querySelector('.home-party-row .home-caption') ? map.scrollHeight-map.clientHeight : 416-map.clientHeight/2;
  let start=null;
  map.addEventListener('pointerdown',e=>{
    if(!e.isPrimary || e.button!==0)return;
