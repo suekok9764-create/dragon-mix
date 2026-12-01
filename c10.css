@@ -1,0 +1,97 @@
+/* ===== c10: 겹침·줄바꿈 정리 (Claude, 2026-12-02) ===== */
+
+/* 1-1 믹스 고르기: "남은 횟수"를 그림 아래 한 줄로 (레벨·리더를 덮지 않게) */
+#game .roster-card:has(>.mix-charge){grid-template-rows:32px minmax(0,1fr) auto auto auto auto!important}
+#game .roster-card:has(>.mix-charge)>.c8top{grid-row:1}
+#game .roster-card:has(>.mix-charge)>.c8art{grid-row:2;min-height:0;height:auto!important;align-self:stretch!important}
+#game .roster-card>.mix-charge{grid-row:3;position:static!important;justify-self:center;align-self:center;margin:2px 0;padding:2px 12px;font-size:17px}
+#game .roster-card>.mix-charge span{font-size:16px}
+#game .roster-card>.mix-charge strong{font-size:20px}
+#game .roster-card:has(>.mix-charge)>.roster-identity{grid-row:4}
+#game .roster-card:has(>.mix-charge)>.roster-personality{grid-row:5}
+#game .roster-card:has(>.mix-charge)>.c8bt{grid-row:6}
+
+/* 1-2 메인 대표 드래곤 이름표: 성격 칩은 윗줄 전체, 이름과 레벨은 아랫줄 (칩이 잘리거나 레벨과 겹치지 않게) */
+#game .home-id{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:4px!important;column-gap:8px!important;min-height:0!important}
+#game .home-id>.home-personality{grid-column:1/5!important;grid-row:1!important;justify-self:center;max-width:calc(100% - 50px)!important;overflow:visible!important;text-overflow:clip!important}
+#game .home-id strong{grid-column:2!important;grid-row:2!important;justify-self:center;max-width:none!important;overflow:visible!important}
+#game .home-id strong:first-child{grid-row:2!important}
+#game .home-id .level-art{grid-column:3!important;grid-row:2!important;justify-self:start;font-size:24px!important}
+#game .home-id:not(:has(>.home-personality)) strong,#game .home-id:not(:has(>.home-personality)) .level-art{grid-row:1!important}
+
+/* 대표 드래곤 선택 버튼이 파티 드래곤 그림 뒤에 깔리지 않게 단상 위로 */
+#game .home-world .home-choose-rep{top:300px!important;z-index:3}
+
+/* 1-4 전투 준비: 파티 칸·목록 카드를 위에서 아래로 차곡차곡 (별 리본·파티장·체크·레벨이 서로 겹치지 않게) */
+#game .pc2{display:grid!important;grid-template-rows:24px minmax(0,1fr) 26px 30px;row-gap:4px;padding:6px 6px 7px!important;box-sizing:border-box;align-items:center;justify-items:center}
+#game .pslot.pc2{width:148px!important;height:196px!important}
+#game .scene:has(.pslot.pc2)>.glass:has(.vs){gap:10px!important;padding-left:14px!important;padding-right:14px!important}
+#game .pick.pc2{width:160px!important;height:100%}
+#game .pc2>.pst{grid-row:1;position:static!important;display:flex;justify-content:center;width:100%;min-width:0}
+#game .pc2>.pst .dragon-rarity{gap:4px;white-space:nowrap}
+#game .pc2>.pst .rarity-name{font-size:15px}
+#game .pc2>.pface{grid-row:2;position:relative!important;inset:auto!important;width:100%;height:100%;border-radius:10px}
+#game .pc2>.pnm{grid-row:3;position:static!important;height:auto!important;width:100%;font-size:18px!important;line-height:26px;overflow:visible!important}
+#game .pc2>.pgr{grid-row:4;position:static!important;height:30px!important;width:100%;gap:5px!important;font-size:14px!important;padding:0 4px;box-sizing:border-box}
+#game .pc2>.pgr .glt{--s:19px!important}
+#game .pc2>.pgr>*{white-space:nowrap}
+/* 그림 위 모서리 표시: 리더(왼쪽 위) · 체크(오른쪽 위) · 레벨(오른쪽 아래) — 서로 다른 모서리라 안 겹침 */
+#game .pc2>.leader-badge{position:absolute!important;left:12px!important;top:36px!important;z-index:5}
+#game .pc2>.chk{position:absolute!important;right:12px!important;left:auto!important;top:36px!important;bottom:auto!important;width:26px;height:26px;font-size:16px;z-index:6}
+#game .pc2>.plv2,#game .pc2>.plv10{position:absolute!important;right:12px!important;left:auto!important;top:auto!important;bottom:68px!important;padding:1px 7px;border-radius:8px;background:#000c;font-size:15px;font-weight:900;color:#fff;text-shadow:none;z-index:5}
+/* 파티장 표시는 칸 위 빈자리에 (카드 테두리를 덮지 않게) */
+#game .pwrap:has(>.pslot.pc2){padding-top:28px;gap:0}
+#game .pwrap>.lcrown{top:0!important;transform:translateX(-50%)!important}
+#game .pwrap:has(>.pslot.pc2)>.pinfo:not(:has(*:not(b))){display:none}
+#game .trip7{min-height:0!important;height:44px!important;padding-top:0!important;padding-bottom:0!important}
+#game .scene:has(.pick.pc2) .hscroll{top:50px!important}
+#game .scene:has(.pick.pc2) .glass>div:first-child:has(>button){min-height:36px;margin-top:0!important}
+
+/* 1-5 지도: 지역 레벨·진행도 글씨 키우고 자물쇠와 간격 두기 */
+#game .wscroll{padding:6px 14px!important}
+#game .wscroll b{font-size:21px!important}
+#game .wscroll .level-art{font-size:21px!important}
+#game .wscroll span:not(.level-art):not(.level-readable){font-size:19px!important}
+#game .wscroll b:has(.game-lock){gap:7px!important}
+#game .wscroll .game-lock{width:24px;height:24px;flex:none}
+#game .dfb{flex:none!important;white-space:nowrap;gap:7px!important;font-size:19px!important;padding:7px 16px!important}
+#game .dfb .game-lock{width:22px;height:22px;flex:none;margin:0}
+#game .dfb small{display:inline-flex;align-items:center;font-size:inherit!important;opacity:1!important}
+#game .dfb small .level-art{font-size:18px!important}
+#game .dfb.lk{opacity:.8!important}
+#game .strow b[style*="font-size:19px"]{font-size:22px!important}
+#game .strow .level-art{font-size:20px!important}
+#game .strow span[style*="font-size:14px"]{font-size:17px!important}
+#game .strow .pwl{font-size:15px!important}
+#game .strow .ibtn{font-size:15px!important}
+#game .strow .drops span{font-size:15px!important}
+
+/* 1-6 전투 스킬 칸: 남은 턴 숫자는 그림 위쪽에만, 아래 "스킬/필살기" 글자를 덮지 않게 */
+#game #skillbar .cdo{bottom:15px!important;align-items:center!important;border-radius:8px 8px 0 0}
+#game #skillbar .cdo b{line-height:1}
+/* 전투 위쪽: 리더 스킬 띠가 "○○ 상대 · 시간" 줄을 덮지 않게 한 줄 아래로 */
+#game .ldl9.battle-lead{top:76px!important}
+/* 전투 드래곤 이름표가 옆 드래곤 그림·아래 스킬 칸에 깔리지 않게 맨 앞으로 */
+
+/* 1-8 어망 빠른 창: 오른쪽 위 X 자리 비워 두기 */
+#game .nqp{padding-top:22px!important}
+#game .nqp>.x7.nqx10{position:absolute;right:14px;top:14px!important;z-index:6}
+#game .nqp>.nqh,#game .nqp>.feed-fish-header{margin-right:62px!important}
+/* 물고기 먹이기 목록: 별·등급 / 자질·성장 / 레벨이 붙어 보이지 않게 두 줄로 */
+#game .nqdl,#game .fpick .fpl{grid-auto-rows:auto!important}
+#game button.nqd{height:auto!important;min-height:114px}
+#game .feed-choice-rank{grid-template-columns:max-content minmax(0,1fr) max-content!important;grid-template-rows:auto auto;row-gap:4px!important;column-gap:12px!important}
+#game .feed-choice-rank>.dragon-rarity{grid-column:1;grid-row:1;gap:6px!important}
+#game .feed-choice-rank>.level-art{grid-column:3;grid-row:1}
+#game .feed-choice-rank>.feed-choice-grades{grid-column:1/4;grid-row:2;justify-content:flex-start;gap:12px!important;font-size:15px!important}
+#game .feed-choice-rank>.feed-choice-grades .glt{--s:21px!important}
+/* 드래곤 상세: 잠금 버튼을 성장률 표시 아래로 (서로 겹치지 않게) */
+#game .dimg4 .lk7,#game #dcardbig .lk7{top:46px!important}
+
+/* 2-1 메인 아래 메뉴: "드래곤 둥지", "상점·뽑기" 글자가 칸 밖으로 넘치지 않게 칸 너비를 글자에 맞춤 */
+#game .scene:has(.home-world) .mbar .mib{width:auto!important;min-width:83px;padding-left:2px;padding-right:2px}
+/* 뽑기 상자 남은 전설 보상: 그림 있는 줄·없는 줄 모두 같은 자리에서 시작 */
+#game .store-legends span{justify-content:flex-start!important;align-items:center;gap:6px}
+#game .store-legends span>b{margin-left:auto}
+/* 우편함 보상 칸 글자 한 줄 */
+#game .mail-slot b{white-space:nowrap}

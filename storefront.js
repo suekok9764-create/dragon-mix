@@ -40,7 +40,7 @@ function storeHero(){
  const g=S.gacha;
  const left=Object.values(g.left).reduce((a,b)=>a+b,0);
  return `<section class="store-hero">
- <div class="store-hero-title"><span>남은 카드 ${left} / 300</span><h1>연구소 뽑기 상자</h1><p>${g.lock?'새 상자까지 '+tleft(g.lock-Date.now()):'전설 보상 '+g.left['전설']+'장 남음'}</p></div>
+ <div class="store-hero-title"><span>남은 카드 ${left} / 300</span><h1>연구소 뽑기 상자</h1><p>${g.lock?'새 상자까지 '+tleft(g.lock-Date.now()):'전설 보상 '+g.left['전설']+'장 남음 · 다 뽑으면 6시간 뒤 새 상자'}</p></div>
  <img class="store-mascot" src="img/ui4/dd_egg.webp" alt="">
  <div class="store-drawbar">${storeDrawButton(1)}${storeDrawButton(10)}</div></section>`;
 }
@@ -65,7 +65,7 @@ function storeDrawStock(){
  return `<div class="store-draw-info"><section><h2>상자 구성</h2><div class="store-tiers">${Object.entries(g.left).map(([k,v],i)=>`<span style="--tier:${colors[i]}">${k}<b>${v}장</b></span>`).join('')}</div>
  <h3>남은 전설 보상</h3><div class="store-legends">${[...new Set(g.leg)].map(n=>`<span>${n.includes('알')?ai('전체',18):''}${esc(n)} <b>×${g.leg.filter(x=>x===n).length}</b></span>`).join('')||'모두 획득했어요'}</div></section>
  <aside><h2>코인 조각</h2><strong>${fmt(g.frag)} <small>/ 500</small></strong><progress value="${Math.min(g.frag,500)}" max="500"></progress><button class="store-primary" ${g.frag<500?'disabled':''} onclick="fragTrade()">${ai('전체',20)} 신화알 교환</button>
- <small>전설을 모두 뽑으면 6시간 뒤 새 상자가 열려요.</small><button class="store-secondary" onclick="gachaReset()">상자 초기화</button></aside></div>`;
+ <button class="store-secondary" onclick="gachaReset()">상자 초기화</button></aside></div>`;
 }
 
 function storeSupply(){
