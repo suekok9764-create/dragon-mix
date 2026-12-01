@@ -670,15 +670,66 @@ async function friendsLoad(){if(typeof FRIENDS!=='undefined'&&FRIENDS&&FRIENDS.l
 async function giftPick(eid){if(S.lab.lv<5){lockMsg('친구 기능은 연구소장 Lv.5에 열려요');return}const F=(await friendsLoad()).filter(f=>f.id!==MYID);const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
  m.innerHTML=`<div class="glass pop" style="width:460px;padding:22px"><b style="font-size:22px">누구에게 선물할까요?</b><div style="font-size:14px;color:#aab3d6;margin:4px 0 10px">알은 친구 우편함으로 가요 · 보내면 되돌릴 수 없어요</div>${F.map(f=>`<button class="btn" style="width:100%;margin-top:6px" onclick="giftSend('${eid}','${f.id}')">${esc(frName(f.id))} · Lv.${f.lab||1}</button>`).join('')||'<div style="color:#aab3d6">보낼 친구가 없어요</div>'}</div>`;$('#game').appendChild(m)}
 function friendEggList(to){
- if(to===MYID)return;if(S.lab.lv<5){lockMsg('알 선물은 연구소장 Lv.5에 열려요');return}
+ if(to===MYID)return;
+ if(S.lab.lv<5){lockMsg('알 선물은 연구소장 Lv.5에 열려요');return}
  const eggs=S.eggs.filter(e=>byId[e.sid]);
- const m=document.createElement('div');m.className='modal';
- m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px"><h2>${esc(frName(to))}님에게 알 선물</h2><div class="scroll" style="max-height:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${eggs.map((e,i)=>`<button class="btn" data-egg="${i}">${eggSvg(byId[e.sid],'',.45)}${esc(byId[e.sid].n)} 알</button>`).join('')||'선물할 수 있는 보관 중인 알이 없어요.'}</div><button class="btn gray" data-close>닫기</button></div>`;
- const selected=new Set();const submit=document.createElement('button');submit.className='btn gold';submit.textContent='선물 보내기 (0/4)';submit.disabled=true;m.querySelector('.pop').append(submit);
- m.onclick=async ev=>{const btn=ev.target.closest('[data-egg]');if(btn){const egg=eggs[Number(btn.dataset.egg)];if(selected.has(egg))selected.delete(egg);else if(selected.size<4)selected.add(egg);else return toast('한 번에 알 4개까지 보낼 수 있어요');btn.style.outline=selected.has(egg)?'3px solid gold':'';submit.disabled=!selected.size;submit.textContent='선물 보내기 ('+selected.size+'/4)';return}
- if(ev.target===submit){const batch=[...selected];if(!batch.length||batch.length>4||batch.some(e=>sendingGiftEggs.has(e.eid)||!S.eggs.includes(e)))return;batch.forEach(e=>sendingGiftEggs.add(e.eid));submit.disabled=true;try{if(await sendMail(to,'egg',batch)){S.eggs=S.eggs.filter(e=>!batch.includes(e));save(true);m.remove();toast('알 '+batch.length+'개를 보냈어요')}}finally{batch.forEach(e=>sendingGiftEggs.delete(e.eid));submit.disabled=!selected.size}return}
- if(ev.target===m||ev.target.closest('[data-close]'))m.remove()};
- $('#game').appendChild(m)
+ const ranks=STARS.flatMap(t=>SNUM(t)===3?[compactRarity(t),compactRarity(t,true)]:[compactRarity(t)]);
+ const selected=new Set(), modal=document.createElement('div');
+ modal.className='modal';
+ modal.innerHTML=`<div class="glass pop gift-picker"><h2>${esc(frName(to))}님에게 알 선물</h2>
+ <div class="gift-filter"><label>별 등급 <select data-rank><option value="">전체 등급</option>${ranks.map(r=>`<option>${r}</option>`).join('')}</select></label>
+ <label>속성 <select data-element><option value="">전체 속성</option>${ATTRS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div>
+ <div class="gift-grid" aria-label="보낼 알"></div><footer><button class="btn gray" data-close>닫기</button><button class="btn gold" data-next disabled>선물 보내기 (0/4)</button></footer></div>`;
+ const grid=modal.querySelector('.gift-grid'), next=modal.querySelector('[data-next]');
+ const rank=modal.querySelector('[data-rank]'),element=modal.querySelector('[data-element]');
+ const info=e=>{
+   const sp=byId[e.sid];
+   return eggSvg(sp,'',.62)+`<span class="gift-info"><strong>${esc(sp.n)} 알</strong><span>${collectionStars(sp.t,15,e.p3)}</span><span>${ai(sp.a,20)} ${esc(sp.a)}</span></span>`;
+ };
+ function showEggs(){
+   grid.innerHTML=eggs.map((e,i)=>{
+     const sp=byId[e.sid];
+     if((rank.value&&rank.value!==compactRarity(sp.t,e.p3))||(element.value&&element.value!==sp.a))return '';
+     return `<button class="gift-choice" data-egg="${i}" aria-pressed="${selected.has(e)}">${info(e)}</button>`;
+   }).join('')||'<p>해당하는 알이 없어요.</p>';
+   grid.scrollTop=0;
+ }
+ modal.onchange=showEggs;
+ modal.onclick=ev=>{
+   const btn=ev.target.closest('[data-egg]');
+   if(btn){
+     const egg=eggs[Number(btn.dataset.egg)];
+     if(selected.has(egg))selected.delete(egg);
+     else if(selected.size<4)selected.add(egg);
+     else return toast('한 번에 알 4개까지 보낼 수 있어요');
+     btn.setAttribute('aria-pressed',String(selected.has(egg)));
+     next.disabled=!selected.size;next.textContent='선물 보내기 ('+selected.size+'/4)';
+   }else if(ev.target.closest('[data-close]')||ev.target===modal)modal.remove();
+   else if(ev.target.closest('[data-next]'))confirmGift();
+ };
+ function confirmGift(){
+   const batch=[...selected];if(!batch.length||batch.length>4)return;
+   const dialog=document.createElement('div');dialog.className='modal';
+   dialog.innerHTML=`<div class="glass pop gift-picker gift-confirm"><h2>${esc(frName(to))}님에게 알 ${batch.length}개를 보낼까요?</h2>
+   <div class="gift-grid">${batch.map(e=>`<div class="gift-choice">${info(e)}</div>`).join('')}</div>
+   <footer><button class="btn gray" data-back>취소</button><button class="btn gold" data-send>선물하기</button></footer></div>`;
+   let busy=false;
+   dialog.onclick=async ev=>{
+     if(busy)return;
+     if(ev.target.closest('[data-back]')||ev.target===dialog){dialog.remove();next.focus();return}
+     const send=ev.target.closest('[data-send]');if(!send)return;
+     if(batch.some(e=>sendingGiftEggs.has(e.eid)||!S.eggs.includes(e))){dialog.remove();modal.remove();friendEggList(to);return}
+     busy=true;send.disabled=true;batch.forEach(e=>sendingGiftEggs.add(e.eid));
+     try{
+       if(await sendMail(to,'egg',batch)){
+         S.eggs=S.eggs.filter(e=>!batch.includes(e));save(true);
+         dialog.remove();modal.remove();toast('알 '+batch.length+'개를 보냈어요');
+       }
+     }finally{batch.forEach(e=>sendingGiftEggs.delete(e.eid));busy=false;send.disabled=false}
+   };
+   $('#game').appendChild(dialog);
+ }
+ showEggs();$('#game').appendChild(modal);
 }
 function giftEggDetails(e,caption,send){
  const sp=byId[e.sid];if(!sp)return;

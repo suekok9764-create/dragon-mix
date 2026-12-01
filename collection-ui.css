@@ -230,3 +230,8 @@
 .draw-sheet footer{margin-top:17px;justify-content:flex-end}
 
 .friend-actions [data-action="gift"]{grid-column:1/-1}
+#game .gift-picker{width:min(1050px,96%);max-width:96%;max-height:92%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:24px 30px;overflow:hidden}
+.gift-picker h2{margin:0;font-size:25px}.gift-filter,.gift-picker footer{display:flex;align-items:center;gap:18px}.gift-filter label{display:flex;gap:8px;align-items:center}.gift-filter select{font:inherit;color:#fff;background:#1b3047;padding:7px 12px;border:1px solid #70879b;border-radius:8px}
+.gift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));align-content:start;gap:8px;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3px}
+#game .gift-choice{box-sizing:border-box;width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff;background:#1b3047;border:1px solid #536c86;border-radius:10px;text-align:left;font:inherit}
+.gift-choice[aria-pressed=true]{box-shadow:inset 0 0 0 3px #f6c65d}.gift-info{display:grid;gap:2px;min-width:0}.gift-info>strong{white-space:normal;overflow-wrap:anywhere;font-size:19px}.gift-info>span{display:flex;align-items:center;gap:4px}.gift-picker footer{justify-content:space-between}.gift-picker footer .btn{min-width:120px}
