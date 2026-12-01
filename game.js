@@ -606,6 +606,7 @@ ${hot(1953,128,250,202,'market','장터',"go('market','shop')")}
 ${hot(2257,181,308,204,'fish','낚시터',"go('fish')")}
 <div class="home-lineup">${mp?unit(mp,true):S.dragons.length?`<button class="home-choose-rep" onclick="go('list');toast('드래곤 상세의 더보기에서 대표로 지정해요')">대표 드래곤 선택</button>`:''}<div class="home-party-row">${party.map(d=>unit(d,false,d.uid===leadUid)).join('')}</div></div>
 </div></div>
+<div class="home-zoom"><button type="button" aria-label="광장 확대" data-zoom="1">＋</button><button type="button" aria-label="광장 축소" data-zoom="-1">−</button></div>
 <div class="home-account-row"><button class="mprof" onclick="openProfile()"><img src="${UI('prof')}" style="width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)">
 <div><div class="out" style="font-weight:900;font-size:18px">나의 연구소</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="out" style="font-size:14px;font-weight:900;color:#7df5d6">연구소장 Lv.${S.lab.lv}</span><div style="width:80px;height:6px;border-radius:3px;background:#0009"><div style="width:${Math.min(100,S.lab.exp/labNeed()*100)}%;height:6px;border-radius:3px;background:#7df5d6"></div></div></div></div></button><button class="home-party-control" onclick="openPartyEditor('main')"><img src="img/ui7/i_crown.webp" alt=""><span>파티 편성</span><small>${S.party.length}/4</small></button></div>
 <div class="home-resources">
@@ -622,21 +623,44 @@ function setupHomePan(map){
  map.scrollLeft=HOME_PLAZA_CENTER-map.clientWidth/2;
  const hasParty=map.querySelector('.home-party-row .home-caption');
  map.scrollTop=HOME_LINEUP_OFFSET_Y+(hasParty ? Math.max(0,832-map.clientHeight) : Math.max(0,416-map.clientHeight/2));
- let start=null;
+ const world=map.querySelector('.home-world');
+ const controls=map.parentElement.querySelector('.home-zoom');
+ const pointers=new Map();
+ let zoom=1,dragged=false;
+ const center=()=>[map.clientWidth/2,map.clientHeight/2];
+ const point=e=>{
+   const rect=map.getBoundingClientRect(),[x,y]=center();
+   const [dx,dy]=gdel(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2);
+   return [x+dx,y+dy];
+ };
+ const adjust=(value,from,to)=>{
+   const next=Math.max(.75,Math.min(1.6,value));
+   const ratio=next/zoom,left=(map.scrollLeft+from[0])*ratio-to[0],top=(map.scrollTop+from[1])*ratio-to[1];
+   world.style.zoom=next;zoom=next;map.scrollLeft=left;map.scrollTop=top;
+   controls.querySelector('[data-zoom="1"]').disabled=zoom>=1.6;
+   controls.querySelector('[data-zoom="-1"]').disabled=zoom<=.75;
+ };
+ controls.onclick=e=>{const button=e.target.closest('[data-zoom]');if(button)adjust(zoom+Number(button.dataset.zoom)*.15,center(),center())};
+ const midpoint=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  map.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary || e.button!==0)return;
-   start={x:e.clientX,y:e.clientY,left:map.scrollLeft,top:map.scrollTop,id:e.pointerId,drag:false};
+   if(e.button!==0||pointers.size>=2)return;
+   pointers.set(e.pointerId,point(e));
+   if(pointers.size===2){dragged=true;for(const id of pointers.keys())map.setPointerCapture(id)}
  });
  map.addEventListener('pointermove',e=>{
-   if(!start||e.pointerId!==start.id)return;
-   const [dx,dy]=gdel(e.clientX-start.x,e.clientY-start.y);
-   if(!start.drag && Math.hypot(dx,dy)<8)return;
-   if(!start.drag){start.drag=true;map.setPointerCapture(e.pointerId)}
-   map.scrollLeft=start.left-dx;map.scrollTop=start.top-dy;
+   const old=pointers.get(e.pointerId);if(!old)return;
+   const pos=point(e);
+   if(!dragged&&distance(old,pos)<8)return;
+   dragged=true;map.setPointerCapture(e.pointerId);
+   const other=[...pointers].find(([id])=>id!==e.pointerId)?.[1];
+   if(other){adjust(zoom*distance(other,pos)/Math.max(1,distance(other,old)),midpoint(old,other),midpoint(pos,other))}
+   else{map.scrollLeft+=old[0]-pos[0];map.scrollTop+=old[1]-pos[1]}
+   pointers.set(e.pointerId,pos);
  });
- const end=e=>{if(start?.id!==e.pointerId)return;if(start.drag)window._dragged=Date.now();start=null};
+ const end=e=>{if(!pointers.delete(e.pointerId))return;if(dragged)window._dragged=Date.now();if(!pointers.size)dragged=false};
  map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);
- map.addEventListener('pointerleave',e=>{if(!start?.drag)end(e)});
+ map.addEventListener('pointerleave',e=>{if(!map.hasPointerCapture(e.pointerId))end(e)});
 }
 function chatMini(){const L=(typeof CHAT!=='undefined'?CHAT:[]).slice(0,3).reverse();if(!L.length)return '<div class="mcl" style="opacity:.6">아직 대화가 없어요</div>';return L.map(m=>`<div class="mcl"><b>${esc((CHATNAME&&CHATNAME[m.uid])||'연구원')}</b> ${esc(m.text||m.msg||'')}</div>`).join('')}
 let CHATNAME={};

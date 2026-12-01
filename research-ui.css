@@ -86,9 +86,6 @@
 .home-facility{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px;border:0;background:none;padding:0}
 .home-facility b,.home-facility small{border-radius:8px;background:#15333fea;color:#f4fbf4;padding:4px 12px;font-size:19px;font-weight:700}
 .home-facility small{font-size:14px;color:#c4f3cc}
-/* Keep entrance labels above the plaza and clear of the HUD at its opening position. */
-.home-facility[data-site="hatch"]{--label-x:calc(394px + var(--lineup-x) - 358px * var(--plaza-scale));--label-y:calc(292px + var(--lineup-y) - 295px * var(--plaza-scale))}
-.home-facility[data-site="dungeon"]{--label-x:calc(566px + var(--lineup-x) - 804px * var(--plaza-scale));--label-y:calc(241px + var(--lineup-y) - 209px * var(--plaza-scale))}
 .home-facility[data-site="mix"]{--label-x:calc(1307px + var(--lineup-x) - 1285px * var(--plaza-scale));--label-y:calc(286px + var(--lineup-y) - 313px * var(--plaza-scale))}
 .home-facility>*{transform:translate(var(--label-x,0px),var(--label-y,0px))}
 .home-party-row{--slot:clamp(237px,calc(9cqw + 125px),266px);position:absolute;left:804px;top:378px;transform:translateX(-50%);display:flex;gap:var(--home-party-gap);align-items:start}
@@ -798,3 +795,5 @@
 #game .gzm .mix-rare-charging .rvt{color:#fff3cc;font-size:22px}
 @keyframes mix-rare-gather{0%{opacity:.2;transform:scale(1.1)}40%{opacity:.65;transform:scale(.8)}55%{opacity:.28}100%{opacity:1;transform:scale(.46)}}
 @keyframes mix-rare-tremble{0%,48%{transform:none}30%,68%{transform:rotate(-2deg)}58%,81%{transform:rotate(2deg)}90%{transform:rotate(-1deg)}100%{transform:scale(1.04);filter:drop-shadow(0 0 13px #fff1a0)}}
+
+.home-zoom{position:absolute;right:14px;top:50%;display:flex;flex-direction:column;gap:4px;z-index:6}.home-zoom button{width:44px;height:44px;border-radius:10px;background:#182f43eb;border:1px solid #87aab4;color:white;line-height:1;font-size:26px}.home-zoom button:disabled{opacity:.55}
