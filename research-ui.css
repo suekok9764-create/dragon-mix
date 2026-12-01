@@ -75,12 +75,12 @@
 .home-facility{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:2px;border:0;background:none;padding:0}
 .home-facility b,.home-facility small{border-radius:8px;background:#15333fea;color:#f4fbf4;padding:4px 12px;font-size:19px;font-weight:700}
 .home-facility small{font-size:14px;color:#c4f3cc}
-.home-party-row{--slot:clamp(181px,calc(8.125cqw + 77px),207px);position:absolute;left:804px;top:437px;transform:translateX(-50%);display:flex;gap:8px;align-items:start}
+.home-party-row{--slot:clamp(209px,calc(9cqw + 94px),238px);position:absolute;left:804px;top:420px;transform:translateX(-50%);display:flex;gap:8px;align-items:start}
 .home-world .home-dragon{display:grid;align-content:start;justify-items:center;gap:8px;padding:0;border:0;background:none;min-width:0;pointer-events:none}
 .home-party-row .home-dragon{position:relative;transform:none;width:calc(var(--slot) - 8px)}
-.home-world .home-dragon.representative{left:804px;top:216px;grid-template-columns:266px 208px;gap:14px;align-items:end;transform:translateX(-133px)}
-.home-art{position:relative;width:100%;height:146px;display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
-.representative .home-art{height:202px}
+.home-world .home-dragon.representative{left:804px;top:157px;grid-template-columns:332px 208px;gap:14px;align-items:end;transform:translateX(-166px)}
+.home-art{position:relative;width:100%;height:170px;display:block;isolation:isolate;overflow:hidden;pointer-events:auto}
+.representative .home-art{height:252px}
 .home-dragon .home-sprite{position:absolute;inset:0;display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #12293260)}
 .home-dragon .home-aura{position:absolute;left:6%;bottom:0;width:88%;height:62%;object-fit:fill;pointer-events:none}
 .home-caption{box-sizing:border-box;display:grid;justify-items:center;align-items:center;gap:2px;width:100%;min-width:0;padding:4px;border-radius:9px;background:#102939e8;color:#f5faf6;line-height:1.05;pointer-events:auto}
@@ -130,7 +130,7 @@
 .shared-dragon{display:grid;align-items:center;justify-items:center;gap:4px;min-width:0;padding:9px 7px;border:1.5px solid color-mix(in srgb,var(--sc) 70%,#21364a);border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 17%,#20384a),#152737 72%);color:#ecf4f6;font:inherit;cursor:pointer}
 .shared-rank,.shared-grades,.shared-grades>span,.shared-rank>small{display:flex;align-items:center;justify-content:center;gap:5px}
 .shared-rank{justify-content:space-between;width:100%}
-.shared-portrait{width:100%;height:71px;object-fit:contain}
+.shared-portrait{width:100%;height:105px;object-fit:contain}
 .shared-dragon>strong{white-space:normal;line-height:1.12;font-size:19px}.shared-dragon>small,.shared-rank small{font-size:14px;color:#d2e3e8}
 .shared-grades{gap:15px;font-size:16px;color:#d9e8ea}
 #game .friend-actions button{min-height:58px;padding:6px!important;font-size:18px!important}
@@ -145,8 +145,8 @@
 .profile-rep,.profile-team{background:#102334;border-radius:14px;padding:13px;min-width:0}
 .profile-tabs button{border:0;border-radius:9px;background:transparent;color:#b1c8d2;font:inherit;font-size:17px;min-height:45px;padding:5px 12px}.profile-tabs button[aria-pressed=true]{background:#33575b;color:#f1fcf6}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.profile-grid .shared-dragon{grid-template-columns:64px 1fr;grid-template-rows:auto auto auto auto;column-gap:6px}
-.profile-grid .shared-rank{grid-column:1/-1}.profile-grid .shared-portrait{grid-column:1;grid-row:2/5;height:73px}.profile-grid .shared-grades{gap:5px;font-size:14px}
+.profile-grid .shared-dragon{grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:6px}
+.profile-grid .shared-rank{grid-column:1/-1}.profile-grid .shared-portrait{grid-column:1;grid-row:2/5;height:95px}.profile-grid .shared-grades{gap:5px;font-size:14px}
 .profile-rep>h3{margin:0 0 8px;color:#d6e6e5;font-size:18px}
 .profile-rep .shared-dragon{width:100%;padding:10px 16px}.profile-rep .shared-portrait{height:133px}
 .social-detail .public-panel{width:800px;display:grid;grid-template-columns:240px 1fr;gap:18px}
@@ -459,7 +459,7 @@
 #game .roster-card .c8bt .glt{--s:25px!important}
 #game .home-grades .glt{--s:19px!important}
 #game .archive-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-self:stretch}
-#game .roster-card:has(.archive-actions){height:394px!important;grid-template-rows:32px minmax(0,1fr) 31px 26px 49px 46px}
+#game .roster-card:has(.archive-actions){height:428px!important;grid-template-rows:32px minmax(0,1fr) 31px 26px 49px 46px}
 #game .archive-actions button{font:inherit;font-size:18px;line-height:1.1;border:1px solid #77979a;border-radius:8px;color:#eef7f3;background:#274051;cursor:pointer}
 #game .archive-actions button:first-child{background:#345a58;border-color:#86b7a7}
 #game .compare-values table caption{text-align:left;color:#bfced4;font-size:16px;line-height:1.25;padding-bottom:5px}
@@ -483,3 +483,25 @@
 #game .vc7 .vn:has(.ps8){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;line-height:1.1}
 #game .vc7 .vn:has(.ps8)>b{white-space:normal;word-break:keep-all;text-align:center}
 #game .compare-values td small{font:inherit;font-size:15px;color:#c0d2dc;white-space:nowrap}
+
+
+#game .friend-party {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#game .friend-row {grid-template-columns:minmax(170px,.85fr) minmax(0,3.7fr) 175px;gap:12px}
+#game .shared-dragon {grid-template-columns:minmax(0,1fr);min-width:0}
+#game .profile-grid .shared-dragon {grid-template-columns:90px minmax(0,1fr)}
+#game .shared-rank {flex-wrap:wrap;justify-content:center;min-width:0;column-gap:5px;row-gap:2px}
+#game .shared-grades {flex-wrap:wrap;max-width:100%;column-gap:8px;row-gap:2px}
+#game .shared-dragon>strong,#game .friend-identity>span {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#game .friend-identity {min-width:0}
+#game .shared-grades>span {white-space:nowrap}
+#game .stat-advantage,#game .stat-tie {display:inline-block;font-size:.8em;margin-left:3px;white-space:nowrap}
+#game .stat-advantage {color:#a1f1bf;font-weight:800}
+#game .stat-tie {color:#c2d0d9}
+#game .nest-feed {z-index:120}
+.feed-quantity {display:flex;align-items:center;gap:8px;margin:8px 0 14px}
+.feed-quantity[hidden] {display:none}
+.feed-quantity button {font:inherit;color:#e2eef4;background:#203746;border:1px solid #738990;border-radius:8px;padding:6px 16px}
+.feed-quantity button[aria-pressed=true] {background:#abded0;color:#16352e}
+#game button.nqd {width:100%;font:inherit;color:#f0f6fa;text-align:left;text-transform:none}
+#game .nqd .dragon-xp-meter {width:175px;flex:none}
+#game .nqd>strong {margin:0 8px}

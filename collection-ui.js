@@ -65,7 +65,9 @@ function growthPair(d) {
 function collectionGrades(d,size=26) {
   const [hp,total]=growthPair(d);
   const letter=g=>g ? gLetter(g,size) : '—';
-  return `<span class="quality-label">자질 ${letter(d.comp)}</span><span class="growth-pair" title="체력 성장 / 나머지 5종 종합 성장" aria-label="성장 체력 ${hp||'미확인'}, 종합 ${total||'미확인'}">성장 ${letter(hp)}<i>/</i>${letter(total)}</span>`;
+  const quality=`<span class="quality-label">자질 ${letter(d.comp)}</span>`;
+  if(!hp && !total)return quality+(d.g?`<span class="growth-pair" title="기본 성장등급">기본 성장 ${letter(d.g)}</span>`:'<span class="growth-pair">성장 갱신 전</span>');
+  return `${quality}<span class="growth-pair" title="체력 성장 / 나머지 5종 종합 성장" aria-label="성장 체력 ${hp||'미확인'}, 종합 ${total||'미확인'}">성장 ${letter(hp)}<i>/</i>${letter(total)}</span>`;
 }
 
 function collectionArt(sp, pers) {
@@ -100,6 +102,11 @@ function collectionCard(sp, record, action, options = {}) {
     </div>`;
 }
 
+function statAdvantage(value,other){
+  if(!Number.isFinite(value)||!Number.isFinite(other)||value<other)return '';
+  return value===other?'<small class="stat-tie">동일</small>':`<small class="stat-advantage">+${fmt(value-other)}</small>`;
+}
+
 function openOwnedComparison(initialUid,friend=null) {
   const roster = S.dragons.filter(d => !d.tmp && byId[d.sid]);
   if (roster.length < (friend ? 1 : 2)) { toast(friend?'비교할 내 드래곤이 필요해요':'비교하려면 드래곤이 두 마리 필요해요'); return; }
@@ -110,7 +117,7 @@ function openOwnedComparison(initialUid,friend=null) {
   modal.setAttribute('role','dialog');
   const heading=friend?'친구 드래곤과 비교':'내 드래곤 비교';
   modal.setAttribute('aria-label',heading);
-  let mode='quality';
+  let mode='stats';
   modal.innerHTML = `<div class="collection-panel compare-panel"><header><h2>${heading}</h2><button class="btn comparison-mode" data-mode="quality">자질 · S급 차이</button><button class="btn comparison-mode" data-mode="stats">현재 능력치</button><button class="btn compare-swap">좌우 바꾸기</button><button class="x7" aria-label="닫기">✕</button></header>
     <div class="compare-pair"></div><div class="compare-values"></div></div>`;
   modal.querySelector('.x7').onclick = () => modal.remove();
@@ -146,9 +153,9 @@ function openOwnedComparison(initialUid,friend=null) {
     }
     const values = pair.map(d => { if(d===friend) return [...(d.values||Array(6).fill(null)),d.pw];const st=stats(d);return [...st,power(st)].map(Math.round); });
     const names = [...ST,'전투력'];
-    modal.querySelector('.compare-values').innerHTML = `<table><thead><tr><th>현재 능력치</th><th>기준</th><th>비교</th><th>차이 <small>(비교 − 기준)</small></th></tr></thead><tbody>${names.map((name,i) => {
-      const [a,b] = values.map(v => v[i]); const diff = Number.isFinite(a)&&Number.isFinite(b)?b-a:null;
-      return `<tr><th style="color:${STC[name] || '#ffd875'}">${name}</th><td>${Number.isFinite(a)?fmt(a):'—'}</td><td>${Number.isFinite(b)?fmt(b):'—'}</td><td class="${diff>0?'gain':diff<0?'loss':''}">${signed(diff)}</td></tr>`;
+    modal.querySelector('.compare-values').innerHTML = `<table><thead><tr><th>현재 능력치</th><th>${esc(pair[0].nick||byId[pair[0].sid].n)}</th><th>${esc(pair[1].nick||byId[pair[1].sid].n)}</th></tr></thead><tbody>${names.map((name,i) => {
+      const [a,b] = values.map(v => v[i]); const cell=(v,w)=>`<td>${Number.isFinite(v)?fmt(v):'—'} ${statAdvantage(v,w)}</td>`;
+      return `<tr><th style="color:${STC[name] || '#ffd875'}">${name}</th>${cell(a,b)}${cell(b,a)}</tr>`;
     }).join('')}</tbody></table>`;
   }
   modal.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});

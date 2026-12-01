@@ -19,13 +19,29 @@ function mixFloor7(A,B,reag){const avg=i=>Math.round((G.indexOf(statGrade(A.r[i]
 
 // ---------- 2. 별 등급 확률 (첫 부모가 앞) ----------
 // 칸: [1성,2성,3성,4성,4성+,5성]
-const MIX7={'1x1':[0,99,1,0,0,0],'1x2':[0,80,20,0,0,0],'2x1':[0,78,22,0,0,0],'1x3':[0,70,30,0,0,0],'3x1':[0,68,32,0,0,0],'1x3+':[0,65,35,0,0,0],'3+x1':[0,62,38,0,0,0],
- '2x2':[0,10,89,1,0,0],'2x3':[0,0,98.8,1.2,0,0],'3x2':[0,0,98.5,1.5,0,0],'2x3+':[0,0,98.6,1.4,0,0],'3+x2':[0,0,98.3,1.7,0,0],
- '2x4':[0,0,98.3,1.6,.1,0],'4x2':[0,0,97.6,2.2,.2,0],'2x4+':[0,0,98.05,1.8,.15,0],'4+x2':[0,0,97.4,2.4,.2,0],
- '3x3':[0,0,96.8,3,.2,0],'3x3+':[0,0,96.2,3.5,.3,0],'3+x3':[0,0,95.7,4,.3,0],'3+x3+':[0,0,94.5,5,.5,0],
- '3x4':[0,0,93.2,6,.8,0],'3+x4':[0,0,92,7,1,0],'3x4+':[0,0,93,6,1,0],'3+x4+':[0,0,89,8,3,0],
- '4x3':[0,0,88,10.5,1.5,0],'4x3+':[0,0,86.5,11.5,2,0],'4+x3':[0,0,85,12,3,0],'4+x3+':[0,0,83.5,13,3.5,0],
- '4x4':[0,0,0,94.95,5,.05],'4x4+':[0,0,0,92.92,7,.08],'4+x4':[0,0,0,91.91,8,.09],'4+x4+':[0,0,0,89.89,10,.11]};
+// Only inherited 3+ recipes have separate first/second-parent rates.
+const INHERITED_MIX={
+ '1x3+':[0,65,35,0,0,0], '3+x1':[0,62,38,0,0,0],
+ '2x3+':[0,0,98.6,1.4,0,0], '3+x2':[0,0,98.3,1.7,0,0],
+ '3x3+':[0,0,96.2,3.5,.3,0], '3+x3':[0,0,95.7,4,.3,0],
+ '3+x3+':[0,0,94.5,5,.5,0],
+ '3+x4':[0,0,92,7,1,0], '4x3+':[0,0,86.5,11.5,2,0],
+ '3+x4+':[0,0,89,8,3,0], '4+x3+':[0,0,83.5,13,3.5,0]
+};
+function mixGradeKey(a,b){
+ const key=a+'x'+b;
+ if(INHERITED_MIX[key] || MIX[key] || MIX56[key])return key;
+ return b+'x'+a;
+}
+function mixGradeRow(key,allowPrimordial=FREE7 || (MIXOPT.scale && IT('태고의 비늘')>0)){
+ const low=INHERITED_MIX[key] || MIX[key];
+ if(low)return low.slice();
+ const row=MIX56[key].slice(),chance=row[4];
+ if(allowPrimordial)row[key.includes('5')?0:3]-=chance;
+ else row[4]=0;
+ return row;
+}
+function mixPercent(value,digits=3){return Number(value.toFixed(digits))}
 const code7=d=>{const t=byId[d.sid].t;const c=SCODE[t];return c==='3'&&d.p3?'3+':c};
 // 속성 확률
 function attr7(aa,ab){const LD=x=>x==='빛'||x==='어둠';const at={};
@@ -36,16 +52,10 @@ function attr7(aa,ab){const LD=x=>x==='빛'||x==='어둠';const at={};
  else{at[aa]=30;at[ab]=20;BASE6.filter(x=>x!==aa&&x!==ab).forEach(x=>at[x]=12.5)}
  const so=MIXOPT.stone,sn=Math.min(MIXOPT.sn||0,IT('속성석:'+so));if(so&&sn>0&&at[so]>0){const add=LD(so)?.2*sn:3*sn;const others=Object.keys(at).filter(x=>x!==so&&!LD(x));const tot=others.reduce((a,x)=>a+at[x],0);const take=Math.min(add,tot);others.forEach(x=>at[x]-=take*at[x]/tot);at[so]+=take}
  return at}
-{const _mi7=mixInfo;mixInfo=function(){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(!A||!Bd)return _mi7.apply(this,arguments);const ta=byId[A.sid].t,tb=byId[Bd.sid].t;
- if(A.uid!==Bd.uid){const n1=+ta[0],n2=+tb[0];if((n1===1&&n2>=4&&n2<=4)||(n2===1&&n1>=4&&n1<=4))return {err:'1성은 3성까지만 섞을 수 있어요'};
-  if(false&&(ta in S56)&&(tb in S56)&&(A.lv||1)<20)return {err:`5~6성 믹스는 첫 부모가 Lv.20 이상이어야 해요<br>${esc(byId[A.sid].n)} 지금 Lv.${A.lv||1}`}}
- const info=_mi7.apply(this,arguments);if(!info||info.err)return info;
- if(!info.hi){const k=code7(A)+'x'+code7(Bd);const row=MIX7[k];if(row){info.row=row.slice();info.key=k}}
- info.attr=attr7(byId[A.sid].a,byId[Bd.sid].a);return info}}
 // 예상 능력치(믹스 미리보기)도 새 규칙으로
 mixPredict=function(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const gn=!!($('#gn')&&$('#gn').checked);const key=[MIXP.a,MIXP.b,JSON.stringify(MIXOPT),gn,info.row.join(),7].join('|');if(MIXPRED&&MIXPRED.key===key)return MIXPRED;
  const N=1500;const per=ST.map(()=>G.map(()=>0)),comp=G.map(()=>0),grow=G.map(()=>0);const sp_=info.stars;const pools={};
- for(let n=0;n<N;n++){const st=wpick(info.row.map((p,i)=>[sp_[i],p]));const at=wpick(Object.entries(info.attr));const k=st+at;let P=pools[k];if(!P){P=DR.filter(d=>d.t===st&&d.a===at);if(!P.length)P=DR.filter(d=>d.t===st&&BASE6.includes(d.a));pools[k]=P}const sp=P[Math.floor(rnd()*P.length)];
+ for(let n=0;n<N;n++){const st=wpick(info.row.map((p,i)=>[sp_[i],p]));const at=wpick(Object.entries(info.attr));const k=st+at;let P=pools[k];if(!P){P=mixSpeciesPool(st,at);pools[k]=P}const sp=P[Math.floor(rnd()*P.length)];
   const fl=mixFloor7(A,Bd,MIXOPT.reag||[]);const cap=SCAP7(sp.t);const r=ST.map((_,i)=>rollStat(Math.min(fl[i],cap),cap,gn?1.04:1,TW7[sp.t]));const e={comp:compGrade(sp,r),g:growthFrom(sp,r)};clampGrow7(sp,e);
   r.forEach((x,i)=>per[i][G.indexOf(statGrade(x))]++);comp[G.indexOf(e.comp)]++;grow[G.indexOf(e.g)]++}
  const fl=ST.map((_,i)=>Math.max(0,Math.min(4,Math.round((G.indexOf(statGrade(A.r[i]))+G.indexOf(statGrade(Bd.r[i])))/2)-3)));
@@ -100,16 +110,16 @@ window.closeModal7=function(id){const m=document.getElementById(id);if(m)m.remov
 // ---------- 4. 확률표 창 (작은 "확률" 버튼으로 열어요) ----------
 const COMP7={'1~3성':[35,37.6,20.9,5.6,.8,.1,0],'4성':[4.7,14.4,26.9,28.9,17.6,7,.5],'4성+':[2.6,10.3,23.2,30.2,21.9,10.8,1],'5성':[.8,5.2,15.9,28,28.1,19,3],'5성+':[.2,2.6,11.1,25.2,30.6,25.3,5],'6성':[.1,1.7,9.9,24,30.4,26.9,7],'6성+':[0,.8,6.4,19.8,30.1,32.3,10.7],'7성':[0,.3,3.8,14.8,27.6,37,16.5]};
 const PT7=[['m1','1성 조합'],['m2','2성 조합'],['m3','3성 조합'],['m4','4성 조합'],['m56','5~6성 조합'],['attr','속성'],['floor','최저 보장'],['stat','능력치 자질'],['comp','총합 자질']];
-const PK7={m1:['1x1','1x2','2x1','1x3','3x1','1x3+','3+x1'],m2:['2x2','2x3','3x2','2x3+','3+x2','2x4','4x2','2x4+','4+x2'],m3:['3x3','3x3+','3+x3','3+x3+','3x4','3+x4','3x4+','3+x4+'],m4:['4x3','4x3+','4+x3','4+x3+','4x4','4x4+','4+x4','4+x4+']};
+const PK7={m1:['1x1','1x2','1x3','1x3+','3+x1','1x4','1x4+'],m2:['2x2','2x3','3x2','2x3+','3+x2','2x4','4x2','2x4+','4+x2'],m3:['3x3','3x3+','3+x3','3+x3+','3x4','3+x4','3x4+','3+x4+'],m4:['4x3','4x3+','4+x3','4+x3+','4x4','4x4+','4+x4','4+x4+']};
 const C7={'1':'1성 일반','2':'2성 고급','3':'3성 희귀','3+':'3성 희귀','4':'4성 영웅','4+':'4성 영웅+','5':'5성 전설','5+':'5성 전설+','6':'6성 신화','6+':'6성 신화+','7':'7성 태초'};
 const sch7=c=>`<span class="sch7" style="--c:${SC[C7[c]]||'#fff'}">${c.replace('+','')}성${c.includes('+')?'+':''}</span>`;
 const gch7=g=>`<span class="gch7" style="color:${(typeof GCOL!=='undefined'&&GCOL[g])||'#fff'}">${g}</span>`;
 const pc7=v=>v?`<b>${+v.toFixed(3)}</b>`:'<i>-</i>';
 let PTAB='m3',PHL='';
 window.probPop=function(tab,hl){if(tab)PTAB=tab;if(hl!==undefined)PHL=hl;closeModal7('prob7');let body='';
- if(PK7[PTAB]){const cols=['1','2','3','4','4+','5'];const used=cols.filter((c,i)=>PK7[PTAB].some(k=>MIX7[k][i]));
-  body=`<table class="pt7"><tr><th>첫 부모 × 두 번째</th>${used.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${PK7[PTAB].map(k=>{const [a,b]=k.split('x');const row=MIX7[k];return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${used.map(c=>`<td>${pc7(row[cols.indexOf(c)])}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">첫 부모가 높을수록 조금 더 좋아요 · 같은 별끼리가 가장 좋아요 · 3성이 낀 조합에서는 5성이 안 나와요</div>`}
- else if(PTAB==='m56'){const cols=['5','5+','6','6+','7'];body=`<table class="pt7"><tr><th>부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${Object.entries(MIX56).map(([k,r])=>{const [a,b]=k.split('x');return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${r.map(v=>`<td>${pc7(v)}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">7성 태초는 태고의 비늘을 넣었을 때만 · 첫 부모 Lv.20 이상</div>`}
+ if(PK7[PTAB]){const cols=['1','2','3','4','4+','5'];const used=cols.filter((c,i)=>PK7[PTAB].some(k=>mixGradeRow(mixGradeKey(...k.split('x')))[i]));
+  body=`<table class="pt7"><tr><th>첫 부모 × 두 번째</th>${used.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${PK7[PTAB].map(k=>{const [a,b]=k.split('x');const row=mixGradeRow(mixGradeKey(a,b));return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${used.map(c=>`<td>${pc7(row[cols.indexOf(c)])}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">단위 % · 계승 3성+ 조합은 첫 부모와 두 번째 부모 순서를 확인하세요</div>`}
+ else if(PTAB==='m56'){const cols=['5','5+','6','6+','7'];body=`<table class="pt7"><tr><th>부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${Object.keys(MIX56).map(k=>{const r=mixGradeRow(k),[a,b]=k.split('x');return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${r.map(v=>`<td>${pc7(v)}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">${FREE7?'태고의 비늘 없이 7성 확률 적용 중':'선택한 태고의 비늘 보유 여부를 반영한 확률'}</div>`}
  else if(PTAB==='attr'){const R=[['일반','다른 일반','-','30','20','12.5'],['일반','같은 일반','-','50','-','10'],['일반','빛·어둠','0.5','30','-','13.9'],['빛·어둠','일반','3','-','30','13.4'],['빛·어둠','빛·어둠','5','-','-','15.8']];
   body=`<table class="pt7"><tr><th>첫 부모</th><th>두 번째 부모</th><th>${ai('빛',22)}${ai('어둠',22)} 빛·어둠</th><th>첫 부모 속성</th><th>두 번째 속성</th><th>나머지 각</th></tr>${R.map(r=>`<tr>${r.map((v,i)=>`<td>${i<2?`<span class="ld7">${v}</span>`:v==='-'?'<i>-</i>':`<b>${v}</b>`}</td>`).join('')}</tr>`).join('')}</table><div class="pn7">단위 % · 속성석을 넣으면 그 속성이 더 잘 나와요</div>`}
  else if(PTAB==='floor'){const R=[['F~C','없음','D'],['B','E','C'],['A','D','B'],['S','C','A'],['S+ 이상','B','A']];
@@ -352,7 +362,7 @@ function dxCard7(sid,side,o,other,solo=false){const sp=byId[sid];const un=!S.dex
  return `<div class="dc7" style="--t:${SC[sp.t]}">${solo?'<h3 class="dex-stats-title">능력치</h3>':`<div class="dch"><img class="dci ${un?'un7':''}" src="${img(sp.id)}"><div><div class="dcn">${ai(sp.a,26)}<b>${esc(sp.n)}</b></div><div class="dcs">${sc(sp.t)}${o.pers?`${pchip8(o.pers,15)}`:''}</div></div></div>`}
 
  <div class="dcg">${o.mine?`<span class="mine7">내 드래곤 · ${collectionGrades(reg,23)}</span>`:G.map(g=>`<button class="${DX7[gk]===g?'on':''}" onclick="DX7.${gk}='${g}';dxDraw7()">${g}</button>`).join('')}</div>
- <table class="vt dct">${ST.map((s,i)=>{const v=o.st[i],w=other?other.st[i]:null;return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv"><b class="${w==null?'':v>w?'up':v<w?'dn':''}">${fmt(v)}</b></td></tr>`}).join('')}<tr class="tt"><td class="sn">전투력</td><td class="sv"><b class="${opw==null?'':pw>opw?'up':pw<opw?'dn':''}">${fmt(pw)}</b></td></tr></table>
+ <table class="vt dct">${ST.map((s,i)=>{const v=o.st[i],w=other?other.st[i]:null;return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv"><b class="${w==null?'':v>w?'up':v<w?'dn':''}">${fmt(v)}</b> ${statAdvantage(v,w)}</td></tr>`}).join('')}<tr class="tt"><td class="sn">전투력</td><td class="sv"><b class="${opw==null?'':pw>opw?'up':pw<opw?'dn':''}">${fmt(pw)}</b> ${statAdvantage(pw,opw)}</td></tr></table>
  ${reg?`<button class="mybtn7 ${DX7[mk]?'on':''}" onclick="DX7.${mk}=!DX7.${mk};dxDraw7()">${DX7[mk]?'등급으로 보기':'내 드래곤으로 비교해 보기'}</button>`:'<div class="mybtn7 off">도감 대표 드래곤이 없어요</div>'}</div>`}
 function dxLevel7(input){
  DX7.lv=Number(input.value);
@@ -507,8 +517,6 @@ post7('bag',()=>{const sc=document.querySelector('#game .scene');if(!sc)return;c
 
 // ---------- 16. 믹스: 고른 부모는 맨 앞에 · 가리지 않게 / 결과 알에 속성 + 뒤에 드래곤 실루엣 / 빛·어둠 확률 합치기 ----------
 {const _gr7=gReveal;gReveal=function(box,pl,e,hint){const r=_gr7.apply(this,arguments);try{const sp=byId[e.sid];if(!box.querySelector('.gsil7')){const eg=box.querySelector('.gegg');if(eg){eg.insertAdjacentHTML('afterbegin',`<img class="gsil7" src="${imgT(sp.id)}">`)}const rs=box.querySelector('.gres');if(rs)rs.insertAdjacentHTML('afterbegin',`<span class="gat7">${ai(sp.a,26)}${sp.a}</span>`)}}catch(x){}return r}}
-post7('mix',()=>{const chips=[...document.querySelectorAll('#game .scene .glass div[style*="border-radius:20px"]')].filter(c=>/%/.test(c.textContent));const ld=chips.filter(c=>{const im=c.querySelector('img');return im&&/light|dark/.test(im.getAttribute('src')||'')});
- if(ld.length>=1){const tot=ld.reduce((a,c)=>a+parseFloat(c.textContent)||0,0);const f=ld[0];f.innerHTML=`${ai('빛',22)}${ai('어둠',22)} 빛·어둠 ${+tot.toFixed(2)}%`;ld.slice(1).forEach(c=>c.remove())}});
 (function(){const st=document.createElement('style');st.textContent=`
 .sel7{position:absolute;left:50%;top:-16px;transform:translateX(-50%);z-index:8;padding:3px 12px;border-radius:12px;background:linear-gradient(#ffe066,#f08c00);color:#3a2200;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 2px 6px #000a;pointer-events:none}.sel7.o{background:linear-gradient(#8ce99a,#2b8a3e);color:#06210f}
 .gegg{position:relative}.gsil7{position:absolute;left:50%;bottom:-6%;height:190%;transform:translateX(-50%);filter:brightness(0) drop-shadow(0 0 12px #ffe066) drop-shadow(0 0 3px #fff);opacity:0;animation:sil7 1.4s .2s ease-out forwards;pointer-events:none;z-index:-1}

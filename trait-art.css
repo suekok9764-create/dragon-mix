@@ -12,7 +12,7 @@
 #game .trait-frame .trait-body {
   position:absolute!important; display:block; left:50%!important; top:auto!important;
   bottom:3.84615%!important; transform:translateX(-50%)!important;
-  width:var(--body-w)!important; height:92.30769%!important; max-width:none!important; max-height:none!important;
+  width:min(97%,calc(var(--body-w) * 1.24))!important; height:96.15385%!important; max-width:none!important; max-height:none!important;
   object-fit:contain!important; object-position:center bottom!important; margin:0!important;
   padding:0; border:0; border-radius:0; animation:none!important; filter:none!important; z-index:1;
 }
@@ -39,11 +39,11 @@
 }
 #game .trait-frame .trait-glyph img.mirrored {transform:scaleX(-1)}
 #game .shared-detail-art {position:relative}
-#game .shared-detail-art .trait-stage {inset:8% 4%}
-#game .home-art:has(.home-role) .trait-stage {top:28px}
-#game .roster-card:has(.c8bd) .c8art .trait-stage {top:34px}
+#game .shared-detail-art .trait-stage {inset:2%}
+#game .home-art:has(.home-role) .trait-stage {top:12px}
+#game .roster-card:has(.c8bd) .c8art .trait-stage {top:17px}
 #game .hatch-creature .trait-stage {top:25px}
-#game #dcardbig .dimg4 .trait-stage {right:52px;left:52px}
+#game #dcardbig .dimg4 .trait-stage {right:16px;left:16px}
 #game .dpf8 .trait-stage {top:28px}
 #game .hatch-stage .hat {z-index:2}
 @media (prefers-reduced-motion:no-preference) {

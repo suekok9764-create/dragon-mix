@@ -32,7 +32,7 @@ function labFilterBar(scene, records) {
       return compactRarity(t,v==='3+');
     };
     const v=selected.length?format(selected[0])+(selected.length>1?' 외 '+(selected.length-1):''):'전체';
-    return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':ai(selected[0]||'물',24)}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
+    return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':(selected.length===1?ai(selected[0],24):'▦')}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
   }).join('');
   return `<div class="lab-filters">${buttons}<span>${matches}${scene==='hatch'?'개':scene==='dex'?'종':'마리'}</span>${scene==='list'?`<button class="nest-party-entry" onclick="openPartyEditor('list')"><img src="img/ui7/i_crown.webp" alt="">파티 편성 <b>${S.party.length}/4</b></button>`:''}</div>`;
 }
