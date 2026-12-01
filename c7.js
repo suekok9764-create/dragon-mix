@@ -630,3 +630,5 @@ post7('dungeon',()=>{const sc=document.querySelector('#game .scene');if(!sc)retu
 
 // 창 위 가운데 보석 무늬와 제목이 겹치지 않게: 모든 창 위쪽 여백을 무늬 높이만큼
 (function(){const st=document.createElement('style');st.textContent=`#game .modal > .glass{padding-top:48px !important}#game .modal > .glass .x7{top:14px}.t7{margin-top:0 !important;line-height:1.2}`;document.head.appendChild(st)})();
+
+post7('main',renderGiftNotice);

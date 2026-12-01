@@ -228,3 +228,5 @@
 .draw-cards{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,190px));gap:12px;justify-content:center}
 #game .draw-cards .gcard{width:100%;height:124px;border:0;background:transparent;color:#fff;font:inherit}
 .draw-sheet footer{margin-top:17px;justify-content:flex-end}
+
+.friend-actions [data-action="gift"]{grid-column:1/-1}

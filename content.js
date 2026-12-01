@@ -653,22 +653,51 @@ let MAILDB=[],FRNAMES={};
 const frName=id=>(FRNAMES[id]&&FRNAMES[id].name)||'친구';
 function mailCount(){return (S.mail||[]).length+MAILDB.length}
 async function mailFetch(){if(typeof DB==='undefined'||!DB||!MYID)return;try{const snap=await DB.collection('mail').where('to','==',MYID).get();const L=[];snap.forEach?snap.forEach(d=>L.push({id:d.id,...d.data()})):(snap.docs||[]).forEach(d=>L.push({id:d.id,...d.data()}));MAILDB=L;
- const ids=[...new Set(L.map(m=>m.from))].filter(x=>!FRNAMES[x]);if(ids.length&&USER){Object.assign(FRNAMES,await USER.profiles(ids))}if(SCENE==='main'){const b=$('.mmail');if(b)b.innerHTML=`${AI('mail',34)}우편${mailCount()?`<i>${mailCount()}</i>`:''}`}}catch(e){console.warn('mail',e)}}
+ const ids=[...new Set(L.map(m=>m.from))].filter(x=>!FRNAMES[x]);if(ids.length&&USER){Object.assign(FRNAMES,await USER.profiles(ids))}renderGiftNotice();if(SCENE==='main'){const b=$('.mmail');if(b)b.innerHTML=`${AI('mail',34)}우편${mailCount()?`<i>${mailCount()}</i>`:''}`}}catch(e){console.warn('mail',e)}}
 setInterval(mailFetch,60000);setTimeout(mailFetch,4000);
 function sysMail(title,rw){S.mail=S.mail||[];S.mail.push({id:'m'+Date.now().toString(36)+Math.floor(rnd()*1e4),t:Date.now(),title,rw})}
 function mailOpen(){const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};const L=[...(S.mail||[]).map(x=>({...x,loc:1})),...MAILDB];
  m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px"><div style="display:flex;align-items:center"><b style="font-size:24px">${AI('mail',30)} 우편함</b>${L.length>1?`<button class="btn gold" style="margin-left:auto" onclick="mailAll()">모두 받기</button>`:''}<button class="btn gray" style="margin-left:${L.length>1?'8px':'auto'}" onclick="closeModal()">닫기</button></div>
  <div class="scroll" style="max-height:480px;margin-top:12px;display:flex;flex-direction:column;gap:8px">${L.map(x=>{const t=x.loc?x.title:x.kind==='coop'?`${esc(frName(x.from))}님과 협동 믹스한 알`:`${esc(frName(x.from))}님이 보낸 알 선물`;const sub=x.loc?Object.entries(x.rw||{}).map(([k,v])=>`${RW[k]||k} ${fmt(v)}`).join(' · '):x.egg&&byId[x.egg.sid]?`${SN[byId[x.egg.sid].t]} ${SL(byId[x.egg.sid].t)} 알`:'';return `<div class="citem" style="padding:10px 12px"><span style="font-size:28px">${x.loc?'🎁':'🥚'}</span><div style="flex:1"><b>${t}</b><div style="font-size:14px;color:#ffe28a">${sub}</div></div><button class="btn gold" onclick="mailGet('${x.id}',${x.loc?1:0})">받기</button></div>`}).join('')||'<div style="color:#aab3d6;text-align:center;padding:30px">우편이 없어요</div>'}</div></div>`;$('#game').appendChild(m)}
-async function mailGet(id,loc,quiet){if(loc){const x=S.mail.find(m=>m.id===id);if(!x)return;giveRw(x.rw||{});S.mail=S.mail.filter(m=>m.id!==id)}else{const x=MAILDB.find(m=>m.id===id);if(!x)return;MAILDB=MAILDB.filter(m=>m.id!==id);try{await DB.doc('mail/'+id).delete()}catch(e){}if(x.egg){const e={...x.egg,eid:'e'+Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36),from:'gift'};S.eggs.push(e)}}
+async function mailGet(id,loc,quiet){if(loc){const x=S.mail.find(m=>m.id===id);if(!x)return;giveRw(x.rw||{});S.mail=S.mail.filter(m=>m.id!==id)}else{const x=MAILDB.find(m=>m.id===id);if(!x)return;try{const ref=DB.doc('mail/'+id);await DB.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw Error('mail already claimed');tx.delete(ref)})}catch(e){lockMsg('우편을 받지 못했어요');return}if(!MAILDB.some(m=>m.id===id))return;MAILDB=MAILDB.filter(m=>m.id!==id);for(const egg of giftContents(x)){S.eggs.push({...egg,eid:'e'+crypto.randomUUID(),from:'gift'})}}
+
  save(true);if(!quiet){closeModal();toast('받았어요!');mailOpen();if(SCENE==='main')go('main',undefined,true)}}
 async function mailAll(){const L=[...(S.mail||[]).map(x=>[x.id,1]),...MAILDB.map(x=>[x.id,0])];for(const [id,l] of L)await mailGet(id,l,true);closeModal();toast(`${L.length}개 받았어요`);go(SCENE,undefined,true)}
-async function sendMail(to,kind,egg){if(typeof DB==='undefined'||!DB||!MYID){lockMsg('로그인한 상태에서만 보낼 수 있어요');return false}try{await DB.doc('mail/m'+Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36)).set({to,from:MYID,kind,egg,t:Date.now()});return true}catch(e){console.warn(e);lockMsg('보내지 못했어요');return false}}
+async function sendMail(to,kind,egg){if(typeof DB==='undefined'||!DB||!MYID){lockMsg('로그인한 상태에서만 보낼 수 있어요');return false}try{await DB.doc('mail/m'+Date.now().toString(36)+Math.floor(rnd()*1e6).toString(36)).set({to,from:MYID,kind,...(Array.isArray(egg)?{eggs:egg}:{egg}),t:Date.now()});return true}catch(e){console.warn(e);lockMsg('보내지 못했어요');return false}}
 
 // ---------- 친구: 알 선물 · 대전 · 협동 믹스 ----------
 async function friendsLoad(){if(typeof FRIENDS!=='undefined'&&FRIENDS&&FRIENDS.length)return FRIENDS;if(!DB)return [];try{const snap=await DB.collection('profiles').get();const docs=[];snap.forEach?snap.forEach(d=>docs.push({id:d.id,...d.data()})):(snap.docs||[]).forEach(d=>docs.push({id:d.id,...d.data()}));FRIENDS=docs;if(USER)Object.assign(FRNAMES,await USER.profiles(docs.map(d=>d.id)));return docs}catch(e){return []}}
 async function giftPick(eid){if(S.lab.lv<5){lockMsg('친구 기능은 연구소장 Lv.5에 열려요');return}const F=(await friendsLoad()).filter(f=>f.id!==MYID);const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};
  m.innerHTML=`<div class="glass pop" style="width:460px;padding:22px"><b style="font-size:22px">누구에게 선물할까요?</b><div style="font-size:14px;color:#aab3d6;margin:4px 0 10px">알은 친구 우편함으로 가요 · 보내면 되돌릴 수 없어요</div>${F.map(f=>`<button class="btn" style="width:100%;margin-top:6px" onclick="giftSend('${eid}','${f.id}')">${esc(frName(f.id))} · Lv.${f.lab||1}</button>`).join('')||'<div style="color:#aab3d6">보낼 친구가 없어요</div>'}</div>`;$('#game').appendChild(m)}
-async function giftSend(eid,to){const e=S.eggs.find(x=>x.eid===eid);if(!e)return;closeModal();if(await sendMail(to,'egg',e)){S.eggs=S.eggs.filter(x=>x.eid!==eid);save(true);toast(`${frName(to)}님에게 알을 보냈어요`);go(SCENE,undefined,true)}}
+function friendEggList(to){
+ if(to===MYID)return;if(S.lab.lv<5){lockMsg('알 선물은 연구소장 Lv.5에 열려요');return}
+ const eggs=S.eggs.filter(e=>byId[e.sid]);
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px"><h2>${esc(frName(to))}님에게 알 선물</h2><div class="scroll" style="max-height:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${eggs.map((e,i)=>`<button class="btn" data-egg="${i}">${eggSvg(byId[e.sid],'',.45)}${esc(byId[e.sid].n)} 알</button>`).join('')||'선물할 수 있는 보관 중인 알이 없어요.'}</div><button class="btn gray" data-close>닫기</button></div>`;
+ const selected=new Set();const submit=document.createElement('button');submit.className='btn gold';submit.textContent='선물 보내기 (0/4)';submit.disabled=true;m.querySelector('.pop').append(submit);
+ m.onclick=async ev=>{const btn=ev.target.closest('[data-egg]');if(btn){const egg=eggs[Number(btn.dataset.egg)];if(selected.has(egg))selected.delete(egg);else if(selected.size<4)selected.add(egg);else return toast('한 번에 알 4개까지 보낼 수 있어요');btn.style.outline=selected.has(egg)?'3px solid gold':'';submit.disabled=!selected.size;submit.textContent='선물 보내기 ('+selected.size+'/4)';return}
+ if(ev.target===submit){const batch=[...selected];if(!batch.length||batch.length>4||batch.some(e=>sendingGiftEggs.has(e.eid)||!S.eggs.includes(e)))return;batch.forEach(e=>sendingGiftEggs.add(e.eid));submit.disabled=true;try{if(await sendMail(to,'egg',batch)){S.eggs=S.eggs.filter(e=>!batch.includes(e));save(true);m.remove();toast('알 '+batch.length+'개를 보냈어요')}}finally{batch.forEach(e=>sendingGiftEggs.delete(e.eid));submit.disabled=!selected.size}return}
+ if(ev.target===m||ev.target.closest('[data-close]'))m.remove()};
+ $('#game').appendChild(m)
+}
+function giftEggDetails(e,caption,send){
+ const sp=byId[e.sid];if(!sp)return;
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="glass pop" style="width:440px;padding:24px;text-align:center"><b>${esc(caption)}</b><div>${eggSvg(sp,'',1.2)}</div><h2>${esc(sp.n)} 알</h2><div>${collectionStars(sp.t,19,e.p3)} ${ai(sp.a,26)} ${sp.a}</div><p>부화 ${e.dur?tleft(e.dur*60000):'바로'} · 자질과 성격은 부화 후 공개</p><button class="btn gray" data-close>닫기</button> ${send?'<button class="btn gold" data-send>이 알 보내기</button>':''}</div>`;
+ m.onclick=async ev=>{const btn=ev.target.closest('[data-send]');if(btn){btn.disabled=true;try{if(await send())m.remove()}finally{btn.disabled=false}}else if(ev.target===m||ev.target.closest('[data-close]'))m.remove()};
+ $('#game').appendChild(m)
+}
+const sendingGiftEggs=new Set();
+function giftSend(eid,to){
+ const e=S.eggs.find(x=>x.eid===eid);if(!e||to===MYID)return;if(S.lab.lv<5){lockMsg('알 선물은 연구소장 Lv.5에 열려요');return}
+ giftEggDetails(e,frName(to)+'님에게 보낼 선물',async()=>{
+ if(sendingGiftEggs.has(eid)||!S.eggs.some(x=>x.eid===eid))return false;
+ sendingGiftEggs.add(eid);try{
+ if(!await sendMail(to,'egg',e))return false;
+ S.eggs=S.eggs.filter(x=>x.eid!==eid);save(true);toast(frName(to)+'님에게 '+byId[e.sid].n+' 알을 보냈어요');go(SCENE,undefined,true);return true
+ }finally{sendingGiftEggs.delete(eid)}
+ })
+}
 async function friendBattle(fid){const F=await friendsLoad();const f=F.find(x=>x.id===fid);if(!f||!(f.best||[]).length){lockMsg('친구의 편성을 불러오지 못했어요');return}
  const w=[f.best.map(b=>({sid:b.sid,lv:b.lv,d:{sid:b.sid,p3:!!b.p3,r:b.r||[1,1,1,1,1,1],g:b.g,comp:b.comp,pers:b.pers,lv:b.lv,aw:b.aw||0,awb:b.awb}}))];
  startCustom({mode:'pvp',k:fid,title:`친구 대전 · ${esc(frName(fid))}`,sub:`최강 편성 ${fmt(f.pw||0)}`,back:'friends',waves:w,emul:1/ENEMY_MULT,bg:'linear-gradient(180deg,#2f6b4a,#a8e6c1 52%,#6c9a6a 54%,#2a4a2a)',
@@ -2132,12 +2161,11 @@ function nqDrop(){const F=fishInit();F.on=true;F.t=Date.now();save(true);toast('
 const RWI={gold:'gold',coin:'coin',hour:'hour',nest:'nest',gnest:'gnest',reag:'reag',scale:'it_scale',catbox:'catbox',ori:'it_ori',hpiece:'it_hpiece',ess:'ess',lure:'lure',orb:'rorb',exp:'labexp'};
 const agoT=t=>{const s=(Date.now()-(t||Date.now()))/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'};
 mailOpen=function(){closeModal();const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target===m)m.remove()};const L=[...(S.mail||[]).map(x=>({...x,loc:1})),...MAILDB].sort((a,b)=>(b.t||0)-(a.t||0));
- const chip=(k,v)=>`<span class="mlc">${RWI[k]&&UIP[RWI[k]]?`<img src="${UIP[RWI[k]]}">`:'🎁'}<b>${RW[k]||k}</b><i>${fmt(v)}</i></span>`;
- m.innerHTML=`<div class="glass pop mlp"><button class="nqx" onclick="closeModal()">✕</button><div class="mlh">${AI('mail',44)}<b>우편함</b><span>${L.length?`받을 우편 <em>${L.length}</em>개`:''}</span></div>
- <div class="mll scroll">${L.map(x=>{const egg=!x.loc&&x.egg&&byId[x.egg.sid];const t=x.loc?x.title:x.kind==='coop'?`${esc(frName(x.from))}님과 협동 믹스한 알`:`${esc(frName(x.from))}님이 보낸 알 선물`;
-  const rw=x.loc?Object.entries(x.rw||{}).map(([k,v])=>chip(k,v)).join(''):egg?`<span class="mlc" style="--c:${SC[egg.t]}">${eggSvg(egg,'',.35)}<b>${SN[egg.t]} ${SL(egg.t)} 알</b></span>`:'';
-  return `<div class="mli"><div class="mlic">${x.loc?(x.egg?'🥚':'🎁'):'💌'}</div><div class="mlb"><div class="mlt"><b>${t}</b><small>${agoT(x.t)}</small></div><div class="mlr">${rw}${x.loc&&x.egg?'<span class="mlc">🥚<b>알 1개</b></span>':''}</div></div><button class="btn gold" onclick="mailGet('${x.id}',${x.loc?1:0})">받기</button></div>`}).join('')||`<div class="mle">${AI('mail',80)}<b>새 우편이 없어요</b><span>레벨업 보상·친구 선물이 여기로 와요</span></div>`}</div>
- ${L.length?`<div class="mlf"><button class="btn gold" onclick="mailAll()">📬 모두 받기 (${L.length})</button></div>`:''}</div>`;$('#game').appendChild(m)};
+ const rewards=x=>Object.entries(x.rw||{}).map(([key,value])=>'<div class="mail-slot">'+rwIcon(RW[key]||key,50)+'<b>'+esc(RW[key]||key)+' ×'+fmt(value)+'</b></div>').join('');
+ m.innerHTML='<div class="glass pop mlp"><div class="mlh">'+AI('mail',40)+'<b>우편함</b><span>받을 우편 '+L.length+'통</span></div><div class="scroll mail-grid">'+L.map((x,i)=>'<article><h3>'+esc(x.loc?x.title:x.kind==='coop'?'협동 믹스 알':frName(x.from)+'님의 알 선물')+'</h3><div class="mail-items">'+giftContents(x).map((egg,j)=>{const sp=byId[egg.sid];return '<button class="mail-slot" data-mail="'+i+'" data-egg="'+j+'">'+eggSvg(sp,'',.7)+'<b>'+esc(sp.n)+' 알</b><span>'+collectionStars(sp.t,13,egg.p3)+' '+ai(sp.a,18)+' '+esc(sp.a)+'</span></button>'}).join('')+rewards(x)+'</div><button class="btn gold" data-claim="'+i+'">받기</button></article>').join('')+(L.length?'':'받을 우편이 없어요')+'</div><div class="mlf">'+(L.length?'<button class="btn gold" onclick="mailAll()">모두 받기</button>':'')+'<button class="btn gray" onclick="closeModal()">닫기</button></div></div>';
+ m.addEventListener('click',ev=>{const egg=ev.target.closest('[data-mail]'),claim=ev.target.closest('[data-claim]');if(egg){const x=L[+egg.dataset.mail];giftEggDetails(giftContents(x)[+egg.dataset.egg],x.title||'선물 받은 알')}if(claim){claim.disabled=true;const x=L[+claim.dataset.claim];mailGet(x.id,x.loc)}});$('#game').appendChild(m)};
+function giftContents(mail){return (mail.eggs||(mail.egg?[mail.egg]:[])).filter(e=>e&&byId[e.sid])}
+function renderGiftNotice(){const scene=document.querySelector('#game .scene');if(!scene||SCENE!=='main')return;scene.querySelector('.gift-notice')?.remove();const unread=MAILDB.filter(m=>m.kind==='egg'&&!(S.seenGiftMail||[]).includes(m.id));if(!unread.length)return;const notice=document.createElement('button');notice.className='btn gift-notice';notice.innerHTML=AI('dodam0',38)+esc(frName(unread[0].from))+'님이 선물을 보냈어요 · '+unread.length+'통';notice.onclick=()=>{S.seenGiftMail=[...new Set([...(S.seenGiftMail||[]),...unread.map(m=>m.id)])];save(true);notice.remove();mailOpen()};scene.append(notice)}
 (function(){const st=document.createElement('style');st.textContent=`
 .mlp{position:relative;width:760px;max-height:660px;padding:20px 24px;display:flex;flex-direction:column}
 .mlh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mlh b{font-size:30px;color:#ffe28a;-webkit-text-stroke:1px #000;paint-order:stroke fill}.mlh span{font-size:17px;color:#cfd6ff;margin-left:6px}.mlh em{font-style:normal;color:#ff8787;font-weight:900;font-size:20px}
@@ -2813,3 +2841,5 @@ function deco(){
 }
 setInterval(deco,350);
 })();
+
+document.head.insertAdjacentHTML('beforeend','<style>.gift-notice{position:absolute;right:12px;top:80px;z-index:20}.mlp .mail-grid,.mlp .mail-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mlp .mail-grid{overflow:auto;max-height:470px}.mail-grid article,.mail-slot{box-sizing:border-box;min-width:0;padding:10px;background:#193044;border-radius:10px;color:white}.mail-grid article{display:flex;flex-direction:column;gap:8px}.mail-grid h3{margin:0}.mail-items{flex:1}.mail-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#102238;font:inherit}.mail-slot>span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}.mail-slot b{overflow-wrap:anywhere}.mlp .mlf{display:flex;justify-content:space-between}</style>');

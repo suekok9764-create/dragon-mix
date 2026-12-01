@@ -236,7 +236,7 @@ function renderFriendRows(list,profiles,names) {
       <section class="friend-lineup"><header><b>${team.label}</b><span>종합 전투력 <strong>${team.sum==null?'—':fmt(team.sum)}</strong></span></header>
       <div class="friend-party">${team.members.map(sharedArt).join('')||'<small>등록된 편성이 없어요</small>'}</div></section>
       <div class="friend-actions"><button class="btn" data-action="profile">프로필</button><button class="btn" data-action="dex">도감</button>
-      ${self?'':'<button class="btn" data-action="battle">대전</button><button class="btn green" data-action="mix">협동 믹스</button>'}</div></article>`;
+      ${self?'':'<button class="btn" data-action="battle">대전</button><button class="btn green" data-action="mix">협동 믹스</button><button class="btn" data-action="gift">선물</button>'}</div></article>`;
   }).join('')||'<div class="lce">등록된 친구가 없어요</div>';
   list.onclick=e=>{
     const row=e.target.closest('[data-friend]');if(!row)return;
@@ -244,7 +244,7 @@ function renderFriendRows(list,profiles,names) {
     const card=e.target.closest('[data-dragon]');
     if(card){openSharedDragon(teamForProfile(p).members[Number(card.dataset.dragon)]);return}
     const action=e.target.closest('[data-action]')?.dataset.action||'profile';
-    ({profile:showFriendProfile,dex:openFriendDex,battle:friendBattle,mix:coopStart})[action](p.id);
+    ({profile:showFriendProfile,dex:openFriendDex,battle:friendBattle,mix:coopStart,gift:friendEggList})[action](p.id);
   };
 }
 function openSharedDragon(d){
