@@ -2892,6 +2892,7 @@ function ldBanner(sp,cls){const el=document.createElement('div');el.className='l
 window.skPopLd=function(sp){document.querySelectorAll('.ldm9').forEach(x=>x.remove());const m=document.createElement('div');m.className='modal ldm9';m.onclick=()=>m.remove();m.innerHTML=`<div class="box" style="max-width:720px;text-align:center;padding:24px 28px"><div style="font-size:24px;font-weight:900;color:#ffe066">👑 리더 스킬 · ${esc(sp.ld[0])}</div><div style="font-size:19px;margin-top:12px;line-height:1.5">${esc(sp.ld[1])}</div><div style="font-size:15px;color:#aab3d6;margin-top:12px">첫 번째 칸에 이 드래곤을 편성하면 전투에서 발동해요.</div></div>`;document.getElementById('game').appendChild(m)};
 
 function deco(){
+ if(document.hidden || (SCENE!=='prep' && SCENE!=='battle'))return;
  const g=document.getElementById('game');
  const prep=g.querySelector('.pslot.lead');
  const sp=prep ? byId[byUid(prep.dataset.uid)?.sid] :

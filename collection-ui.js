@@ -227,7 +227,9 @@ function profileRepresentativeLabel(p){
 }
 function renderFriendRows(list,profiles,names) {
   const rows=visibleFriendProfiles(profiles,names).map(p=>p.id===MYID?{...p,...localProfile()}:p);
-  list.innerHTML=rows.map(p=>{
+  const pageSize=8;
+  let page=0;
+  const rowMarkup=p=>{
     const team=teamForProfile(p),self=p.id===MYID,rep=p.partner;
     const avatar=rep&&byId[rep.sid]?faceImg(rep.sid):p.avatar&&byId[p.avatar]?faceImg(p.avatar):UI('prof');
     return `<article class="friend-row" data-friend="${esc(p.id)}">
@@ -237,8 +239,17 @@ function renderFriendRows(list,profiles,names) {
       <div class="friend-party">${team.members.map(sharedArt).join('')||'<small>등록된 편성이 없어요</small>'}</div></section>
       <div class="friend-actions"><button class="btn" data-action="profile">프로필</button><button class="btn" data-action="dex">도감</button>
       ${self?'':'<button class="btn" data-action="battle">대전</button><button class="btn green" data-action="mix">협동 믹스</button><button class="btn" data-action="gift">선물</button>'}</div></article>`;
-  }).join('')||'<div class="lce">등록된 친구가 없어요</div>';
+  };
+  function drawPage(){
+    const pages=Math.ceil(rows.length/pageSize);
+    const nav=pages>1 ? `<nav aria-label="친구 목록 페이지" style="display:flex;align-items:center;justify-content:center;gap:12px"><button class="btn" data-page="-1" ${page===0?'disabled':''}>이전</button><span>${page+1} / ${pages}</span><button class="btn" data-page="1" ${page+1===pages?'disabled':''}>다음</button></nav>` : '';
+    list.innerHTML=nav+(rows.slice(page*pageSize,(page+1)*pageSize).map(rowMarkup).join('')||'<div class="lce">등록된 친구가 없어요</div>');
+    list.scrollTop=0;
+  }
+  drawPage();
   list.onclick=e=>{
+    const turn=e.target.closest('[data-page]');
+    if(turn){if(!turn.disabled){page+=Number(turn.dataset.page);drawPage()}return}
     const row=e.target.closest('[data-friend]');if(!row)return;
     const p=rows.find(p=>p.id===row.dataset.friend);if(!p)return;
     const card=e.target.closest('[data-dragon]');
