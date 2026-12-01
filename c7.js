@@ -18,38 +18,43 @@ function mixFloor7(A,B,reag){const avg=i=>Math.round((G.indexOf(statGrade(A.r[i]
  e.r=ST.map((_,i)=>rollStat(Math.min(floor?floor[i]:0,cap),cap,opt.center||1,w));e.comp=compGrade(sp,e.r);e.g=growthFrom(sp,e.r);clampGrow7(sp,e);return e}}
 
 // ---------- 2. 별 등급 확률 (첫 부모가 앞) ----------
-// 칸: [1성,2성,3성,4성,4성+,5성]
-// Only inherited 3+ recipes have separate first/second-parent rates.
-const INHERITED_MIX={
- '1x3+':[0,65,35,0,0,0], '3+x1':[0,62,38,0,0,0],
- '2x3+':[0,0,98.6,1.4,0,0], '3+x2':[0,0,98.3,1.7,0,0],
- '3x3+':[0,0,96.2,3.5,.3,0], '3+x3':[0,0,95.7,4,.3,0],
- '3+x3+':[0,0,94.5,5,.5,0],
- '3+x4':[0,0,92,7,1,0], '4x3+':[0,0,86.5,11.5,2,0],
- '3+x4+':[0,0,89,8,3,0], '4+x3+':[0,0,83.5,13,3.5,0]
-};
-function mixGradeKey(a,b){
- const key=a+'x'+b;
- if(INHERITED_MIX[key] || MIX[key] || MIX56[key])return key;
- return b+'x'+a;
+function mixGradeKey(first,second){return labRank(first)+'x'+labRank(second)}
+function hasMixRecipe(first,second){
+ const key=mixGradeKey(first,second);
+ return Boolean(MIX[key]||MIX56[key]);
 }
 function mixGradeRow(key,allowPrimordial=FREE7 || (MIXOPT.scale && IT('태고의 비늘')>0)){
- const low=INHERITED_MIX[key] || MIX[key];
- if(low)return low.slice();
- const row=MIX56[key].slice(),chance=row[4];
- if(allowPrimordial)row[key.includes('5')?0:3]-=chance;
- else row[4]=0;
+ const base=MIX[key]||MIX56[key];
+ if(!base)return null;
+ const row=base.slice();
+ if(!allowPrimordial&&MIX56[key]){
+  const fallback=key.includes('5')?2:5;
+  row[fallback]=mixPercent(row[fallback]+row[6]);row[6]=0;
+ }
  return row;
 }
 function mixPercent(value,digits=3){return Number(value.toFixed(digits))}
-const code7=d=>{const t=byId[d.sid].t;const c=SCODE[t];return c==='3'&&d.p3?'3+':c};
 // 속성 확률
-function attr7(aa,ab){const LD=x=>x==='빛'||x==='어둠';const at={};
- if(LD(aa)&&LD(ab)){if(aa===ab)at[aa]=5;else{at[aa]=3.5;at[ab]=1.5}BASE6.forEach(x=>at[x]=95/6)}
- else if(LD(aa)){at[aa]=3;at[ab]=30;BASE6.filter(x=>x!==ab).forEach(x=>at[x]=67/5)}
- else if(LD(ab)){at[ab]=.5;at[aa]=30;BASE6.filter(x=>x!==aa).forEach(x=>at[x]=69.5/5)}
- else if(aa===ab){at[aa]=50;BASE6.filter(x=>x!==aa).forEach(x=>at[x]=10)}
- else{at[aa]=30;at[ab]=20;BASE6.filter(x=>x!==aa&&x!==ab).forEach(x=>at[x]=12.5)}
+const mixSpecialAttr=a=>a==='빛'||a==='어둠';
+function mixBaseAttributes(aa,ab){
+ const first=mixSpecialAttr(aa),second=mixSpecialAttr(ab),at={};
+ if(first&&second){
+  if(aa===ab)at[aa]=10;
+  else{at[aa]=7;at[ab]=3}
+  BASE6.forEach(x=>at[x]=15);
+ }else if(first||second){
+  const basic=first?ab:aa,special=first?aa:ab;
+  at[special]=first?5:3;at[basic]=30;
+  BASE6.filter(x=>x!==basic).forEach(x=>at[x]=(70-at[special])/5);
+ }else if(aa===ab){
+  at[aa]=50;BASE6.filter(x=>x!==aa).forEach(x=>at[x]=10);
+ }else{
+  at[aa]=30;at[ab]=20;BASE6.filter(x=>x!==aa&&x!==ab).forEach(x=>at[x]=12.5);
+ }
+ return at;
+}
+function attr7(aa,ab){
+ const at=mixBaseAttributes(aa,ab),LD=mixSpecialAttr;
  const so=MIXOPT.stone,sn=Math.min(MIXOPT.sn||0,IT('속성석:'+so));if(so&&sn>0&&at[so]>0){const add=LD(so)?.2*sn:3*sn;const others=Object.keys(at).filter(x=>x!==so&&!LD(x));const tot=others.reduce((a,x)=>a+at[x],0);const take=Math.min(add,tot);others.forEach(x=>at[x]-=take*at[x]/tot);at[so]+=take}
  return at}
 // 예상 능력치(믹스 미리보기)도 새 규칙으로
@@ -109,19 +114,30 @@ window.closeModal7=function(id){const m=document.getElementById(id);if(m)m.remov
 
 // ---------- 4. 확률표 창 (작은 "확률" 버튼으로 열어요) ----------
 const COMP7={'1~3성':[35,37.6,20.9,5.6,.8,.1,0],'4성':[4.7,14.4,26.9,28.9,17.6,7,.5],'4성+':[2.6,10.3,23.2,30.2,21.9,10.8,1],'5성':[.8,5.2,15.9,28,28.1,19,3],'5성+':[.2,2.6,11.1,25.2,30.6,25.3,5],'6성':[.1,1.7,9.9,24,30.4,26.9,7],'6성+':[0,.8,6.4,19.8,30.1,32.3,10.7],'7성':[0,.3,3.8,14.8,27.6,37,16.5]};
-const PT7=[['m1','1성 조합'],['m2','2성 조합'],['m3','3성 조합'],['m4','4성 조합'],['m56','5~6성 조합'],['attr','속성'],['floor','최저 보장'],['stat','능력치 자질'],['comp','총합 자질']];
-const PK7={m1:['1x1','1x2','1x3','1x3+','3+x1','1x4','1x4+'],m2:['2x2','2x3','3x2','2x3+','3+x2','2x4','4x2','2x4+','4+x2'],m3:['3x3','3x3+','3+x3','3+x3+','3x4','3+x4','3x4+','3+x4+'],m4:['4x3','4x3+','4+x3','4+x3+','4x4','4x4+','4+x4','4+x4+']};
+const PT7=[['m1','1성 조합'],['m2','2성 조합'],['m3','3성 조합'],['m4','4성 조합'],['m56','5~6성 조합'],['attr','속성'],['trait','성격'],['floor','최저 보장'],['stat','능력치 자질'],['comp','총합 자질']];
+const PK7={m1:['1'],m2:['2'],m3:['3','3+'],m4:['4','4+'],m56:['5','5+','6','6+']};
 const C7={'1':'1성 일반','2':'2성 고급','3':'3성 희귀','3+':'3성 희귀','4':'4성 영웅','4+':'4성 영웅+','5':'5성 전설','5+':'5성 전설+','6':'6성 신화','6+':'6성 신화+','7':'7성 태초'};
 const sch7=c=>`<span class="sch7" style="--c:${SC[C7[c]]||'#fff'}">${c.replace('+','')}성${c.includes('+')?'+':''}</span>`;
 const gch7=g=>`<span class="gch7" style="color:${(typeof GCOL!=='undefined'&&GCOL[g])||'#fff'}">${g}</span>`;
 const pc7=v=>v?`<b>${+v.toFixed(3)}</b>`:'<i>-</i>';
 let PTAB='m3',PHL='';
 window.probPop=function(tab,hl){if(tab)PTAB=tab;if(hl!==undefined)PHL=hl;closeModal7('prob7');let body='';
- if(PK7[PTAB]){const cols=['1','2','3','4','4+','5'];const used=cols.filter((c,i)=>PK7[PTAB].some(k=>mixGradeRow(mixGradeKey(...k.split('x')))[i]));
-  body=`<table class="pt7"><tr><th>첫 부모 × 두 번째</th>${used.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${PK7[PTAB].map(k=>{const [a,b]=k.split('x');const row=mixGradeRow(mixGradeKey(a,b));return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${used.map(c=>`<td>${pc7(row[cols.indexOf(c)])}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">단위 % · 계승 3성+ 조합은 첫 부모와 두 번째 부모 순서를 확인하세요</div>`}
- else if(PTAB==='m56'){const cols=['5','5+','6','6+','7'];body=`<table class="pt7"><tr><th>부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr>${Object.keys(MIX56).map(k=>{const r=mixGradeRow(k),[a,b]=k.split('x');return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${r.map(v=>`<td>${pc7(v)}</td>`).join('')}</tr>`}).join('')}</table><div class="pn7">${FREE7?'태고의 비늘 없이 7성 확률 적용 중':'선택한 태고의 비늘 보유 여부를 반영한 확률'}</div>`}
- else if(PTAB==='attr'){const R=[['일반','다른 일반','-','30','20','12.5'],['일반','같은 일반','-','50','-','10'],['일반','빛·어둠','0.5','30','-','13.9'],['빛·어둠','일반','3','-','30','13.4'],['빛·어둠','빛·어둠','5','-','-','15.8']];
-  body=`<table class="pt7"><tr><th>첫 부모</th><th>두 번째 부모</th><th>${ai('빛',22)}${ai('어둠',22)} 빛·어둠</th><th>첫 부모 속성</th><th>두 번째 속성</th><th>나머지 각</th></tr>${R.map(r=>`<tr>${r.map((v,i)=>`<td>${i<2?`<span class="ld7">${v}</span>`:v==='-'?'<i>-</i>':`<b>${v}</b>`}</td>`).join('')}</tr>`).join('')}</table><div class="pn7">단위 % · 속성석을 넣으면 그 속성이 더 잘 나와요</div>`}
+ if(PK7[PTAB]){
+  const high=PTAB==='m56', cols=high?['4','4+','5','5+','6','6+','7']:['1','2','3','4','4+','5'];
+  const keys=Object.keys(high?MIX56:MIX).filter(k=>PK7[PTAB].includes(k.split('x')[0]));
+  body=`<table class="pt7"><thead><tr><th>첫 부모 × 둘째 부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr></thead><tbody>${keys.map(k=>{
+   const [a,b]=k.split('x');
+   return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${mixGradeRow(k).map(p=>`<td>${pc7(p)}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table><div class="pn7">단위 % · 첫 부모 등급순</div>`;
+ }
+ else if(PTAB==='trait')body=traitProbabilityTable();
+ else if(PTAB==='attr'){
+  const cases=[['불','물'],['불','불'],['불','빛'],['빛','불'],['빛','빛'],['빛','어둠']];
+  body=`<table class="pt7 sm"><thead><tr><th>첫 부모 × 둘째 부모</th>${ATTRS.map(a=>`<th>${ai(a,22)} ${a}</th>`).join('')}</tr></thead><tbody>${cases.map(([a,b])=>{
+   const rates=mixBaseAttributes(a,b);
+   return `<tr><td>${a} × ${b}</td>${ATTRS.map(x=>`<td>${pc7(rates[x])}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table><div class="pn7">속성석 사용 전 확률 (%) · 다른 기본 속성이나 어둠을 골라도 부모 순서에 같은 비율이 적용돼요.</div>`;
+ }
  else if(PTAB==='floor'){const R=[['F~C','없음','D'],['B','E','C'],['A','D','B'],['S','C','A'],['S+ 이상','B','A']];
   body=`<table class="pt7"><tr><th>두 부모 평균 등급</th><th>랜덤 2개 능력치 보장</th><th>안정 시약 넣은 능력치</th></tr>${R.map(r=>`<tr><td>${r[0].split('~').map(x=>gch7(x.replace(' 이상',''))).join('~')}${r[0].includes('이상')?' 이상':''}</td><td>${r[1]==='없음'?'<i>없음</i>':gch7(r[1])+' 이상'}</td><td>${gch7(r[2])} 이상</td></tr>`).join('')}</table><div class="pn7">6개 능력치 중 랜덤 2개만 보장돼요 · 시약을 넣은 능력치는 반드시 보장 (최대 3개)</div>`}
  else if(PTAB==='stat'){const R=[['1~3성','3성 희귀'],['4성','4성 영웅'],['4성+','4성 영웅+'],['5성','5성 전설'],['5성+','5성 전설+'],['6성','6성 신화'],['6성+','6성 신화+'],['7성','7성 태초']];
@@ -133,7 +149,7 @@ window.probBtn=(tab,hl)=>`<button class="pbtn7" onclick="event.stopPropagation()
 (function(){const st=document.createElement('style');st.textContent=`
 .pw7{width:1180px;height:660px;padding:20px 28px;position:relative;display:flex;flex-direction:column;align-items:center}
 .ptab7{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:nowrap}.ptab7 button{padding:8px 14px;border-radius:12px;border:2px solid #ffffff22;background:#0d1538;color:#cfd6ff;font-size:17px;font-weight:900;white-space:nowrap}.ptab7 button.on{background:linear-gradient(#ffe066,#f08c00);color:#3a2200;border-color:#fff6}
-.pb7{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pb7{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;overflow:auto}.pb7 thead th{position:sticky;top:0;background:#131b36;z-index:1}
 .pt7{border-collapse:separate;border-spacing:0 4px;font-size:19px;min-width:760px}.pt7.sm{font-size:16px}.pt7 th{color:#ffe28a;font-weight:900;padding:4px 10px;white-space:nowrap}.pt7 td{text-align:center;padding:5px 12px;background:#0d1538;white-space:nowrap}
 .pt7 td:first-child{border-radius:10px 0 0 10px;text-align:left}.pt7 td:last-child{border-radius:0 10px 10px 0}.pt7 tr.hl td{background:#3a2e08;box-shadow:inset 0 2px 0 #ffd43b,inset 0 -2px 0 #ffd43b}
 .pt7 b{color:#fff}.pt7 i{color:#ffffff44;font-style:normal}
@@ -159,7 +175,7 @@ function vcard7(x){const d=x.d,sp=byId[d.sid];const gi=gInfo(d);const up=x.lv1>x
   return `<tr><td class="sn" style="color:${STC[s]}">${SC7[i]}</td><td class="sv">${up?`${a}<em>→</em><b>${b}</b>`:`<b>${b}</b>`}</td><td class="sg">${up?`<span class="${ok?'up':'dn'}">+${gain}</span><small>기대 +${ex<10?ex.toFixed(1):Math.round(ex)}</small>`:`<small>다음 Lv +${gi.exp[i]<10?gi.exp[i].toFixed(1):Math.round(gi.exp[i])}</small>`}</td><td class="sl">${gr(gi.now[i],26)}</td></tr>`}).join('');
  const g5=a=>a.slice(1).reduce((p,q)=>p+q,0);const gainAll=x.st1[0]/4+g5(x.st1)-(x.st[0]/4+g5(x.st));const exAll=(gi.exp[0]/4+g5(gi.exp))*n;const pct=exAll?Math.round((gainAll/exAll-1)*100):0;
  const p0=Math.round((x.p0||0)*100),p1=Math.round((x.p1||0)*100);
- return `<div class="vc7 ${up?'up':''}" style="--t:${SC[sp.t]}"><div class="vh"><img class="vf" src="${faceImg(sp.id)}"><div class="vi"><div class="vn"><b>${esc(sp.n)}</b>${d.p3?'<i class="p3">3성+</i>':''}</div><div class="vb">${sc(sp.t)}${d.pers?`<span class="vp">${esc(d.pers)}</span>`:''}${x.trip?'<span class="vp tr">견학</span>':''}</div></div>${up?`<img class="vlu" src="img/ui7/lvup.webp">`:''}</div>
+ return `<div class="vc7 ${up?'up':''}" style="--t:${SC[sp.t]}"><div class="vh"><img class="vf" src="${faceImg(sp.id)}"><div class="vi"><div class="vn">${pchip8(d.pers,15)}<b>${esc(sp.n)}</b>${d.p3?'<i class="p3">3성+</i>':''}</div><div class="vb">${sc(sp.t)}${x.trip?'<span class="vp tr">견학</span>':''}</div></div>${up?`<img class="vlu" src="img/ui7/lvup.webp">`:''}</div>
  <div class="vlv"><b>Lv.${x.lv}${up?` → <span>${x.lv1}</span>`:''}</b><div class="vx"><i style="width:${up?100:p1}%"></i></div><em>+${fmt(x.g)}</em></div>
  <table class="vt">${rows}</table>
  <div class="vsum">${up?(pct>=0?`<span class="up">기대보다 +${pct}%</span>`:`<span class="dn">기대보다 ${pct}%</span>`):`<span class="mid">경험치 ${p1}% · 레벨업까지 ${100-p1}%</span>`}</div></div>`}

@@ -69,3 +69,22 @@
 .lab-hour-cost{margin:13px 0 -6px;font-size:16px;color:#bed3df}
 #game .gzm .lab-result.multi .gegg{background:radial-gradient(ellipse at 50% 76%,color-mix(in srgb,var(--c) 27%,#223b4d),transparent 62%),linear-gradient(160deg,#293e56,#18283e 80%)}
 #game .gzm .lab-result.multi .gegg::after{content:"";position:absolute;left:16%;right:16%;bottom:7%;height:9%;border-radius:50%;background:#94edda24;box-shadow:0 0 8px #84d9d73d;pointer-events:none}
+
+#game .mix-preview-tabs > button {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:5px; height:48px; min-height:48px; box-sizing:border-box;
+  font-size:17px; line-height:1.1; white-space:nowrap;
+}
+#game .mix-preview-tabs > button img,
+#game .mix-attr-heading img {
+  width:24px; height:24px; flex:none; object-fit:contain;
+}
+#game .mix-attr-heading {
+  display:flex; align-items:center; gap:6px;
+  margin:10px 0 6px; font-weight:900;
+}
+#game .mix-preview .spgrid {
+  grid-template-columns:repeat(auto-fit,minmax(78px,1fr));
+  max-height:none; overflow:visible;
+}
+#game .mix-preview .spc b { white-space:nowrap; font-variant-numeric:tabular-nums; }

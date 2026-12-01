@@ -90,9 +90,23 @@ css8(`.nqp .x7{top:14px !important}.nqgrid8{display:grid;grid-template-columns:r
 .nqt8 .btn{margin-top:4px;width:92%;height:40px;font-size:16px;padding:0;white-space:nowrap}.nqp.w8{width:1080px !important;max-width:none !important}.nqt8 em{font-size:13px}`);
 
 // ---------- 4. 드래곤 카드 새로 (한 줄 4장 · 이름 가운데 · 성격은 이름 앞) ----------
-const PTB8={단일:'#adb5bd',복합:'#4dabf7',삼중:'#b197fc',유일:'#ffd43b'};
-const pchip8=(p,sz)=>{if(!p)return '';const t=persTier(p);return `<span class="ps8" style="--pc:${PTB8[t]};font-size:${sz||16}px"><b>${esc(p)}</b><i>${t}</i></span>`};
-window.pchip8=pchip8;
+function traitProbabilityTable(){
+ const tiers=Object.keys(PTB8);
+ const total=PERS.reduce((sum,entry)=>sum+entry[2],0);
+ const pct=n=>mixPercent(n,4)+'%';
+ const rows=tiers.map(tier=>{
+  const weight=PERS.filter(entry=>entry[1]===tier).reduce((sum,entry)=>sum+entry[2],0);
+  const factor=PERS_TIER_FACTOR[tier];
+  return `<tr><td>${traitText(tier,tier,18)}</td><td>${pct(100*weight/total)}</td><td>${pct(PERS_INHERIT.same*factor)}</td><td>${pct(PERS_INHERIT.first*factor)}</td><td>${pct(PERS_INHERIT.second*factor)}</td></tr>`;
+ }).join('');
+ const names=tiers.map(tier=>PERS.filter(entry=>entry[1]===tier).map(([name,,weight])=>
+  `<li>${pchip8(name,16)} <span>${pct(100*weight/total)}</span></li>`
+ ).join('')).join('');
+ return `<section class="trait-rates scroll"><h3>4성 이상 알의 성격</h3><table class="pt7"><thead><tr><th scope="col">성격 등급</th><th scope="col">기본 추첨</th><th scope="col">부모 성격이 같을 때</th><th scope="col">첫 부모 계승</th><th scope="col">둘째 부모 계승</th></tr></thead><tbody>${rows}</tbody></table>
+ <p>두 부모의 성격이 같으면 한 번만 계승을 시도해요. 다르면 첫 부모부터 시도하고, 실패하면 둘째 부모의 성격으로 한 번 더 시도해요. 성격이 없는 부모는 건너뛰어요.</p>
+ <p>계승된 성격이 없으면 기본 확률로 추첨해요. 이때도 부모와 같은 성격이 나올 수 있어요. 3성+까지는 성격이 없어요.</p>
+ <details><summary>성격별 기본 확률 (${PERS.length}종)</summary><ul>${names}</ul></details></section>`;
+}
 function card8(d,on,o={}){const sp=byId[d.sid];const inP=S.party.includes(d.uid),trip=S.trip===d.uid;let p=0;try{p=Math.round(gInfo(d).fivePct)}catch(e){}
  const bd=[inP?'<i class="b8 p">파티</i>':'',trip?'<i class="b8 t">견학</i>':'',d.p3?'<i class="b8 k">3성+</i>':'',d.lock?`<img class="lk8" src="img/ui7/i_lock.webp">`:''].join('');
  let pw=0;try{pw=power(stats(d))}catch(e){}
@@ -112,8 +126,6 @@ css8(`#game .scene .grid5{grid-template-columns:repeat(4,1fr) !important;column-
 .c8 .c8nm{position:absolute;left:10px;right:10px;bottom:50px;height:38px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;z-index:3}
 .c8 .c8nm>b{font-size:23px;white-space:nowrap;text-align:center;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
 .c8 .c8l{justify-self:start;display:flex}.c8 .c8r{justify-self:end;font-size:15px;color:#cfd6ff;white-space:nowrap}.c8 .c8r b{font-size:21px;color:#fff;margin-left:1px}
-.ps8{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;background:#0b1233;color:#fff;font-weight:900;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--pc);line-height:1.25}
-.ps8 i{font-style:normal;font-size:.75em;padding:0 5px;border-radius:5px;background:var(--pc);color:#fff;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
 .c8 .c8bt{position:absolute;left:10px;right:10px;bottom:9px;height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:12px;background:#0009;z-index:3}
 .c8 .c8bt>span{display:flex;align-items:center;gap:4px;font-size:14px;color:#cfd6ff;white-space:nowrap}.c8 .c8bt .pw b{font-size:20px;color:#ffe066;margin-left:3px}
 
@@ -144,7 +156,7 @@ css8(`.lc9.lc8{top:212px !important;background:#0c1431 !important}.lc8 .lh8,.lr8
 const GI8=g=>G.indexOf(g||'F');
 window.sort8=(a,b)=>{const A=byId[a.sid],B=byId[b.sid];return STARS.indexOf(B.t)-STARS.indexOf(A.t)||GI8(b.comp)-GI8(a.comp)||b.lv-a.lv||(power(stats(b))-power(stats(a)))};
 function tile8(d,on,cls,foot){const sp=byId[d.sid];return `<button class="tl8 ${cls||''}" style="--sc:${SC[sp.t]}" onclick="${on}"><span class="tf8"><img src="${faceImg(sp.id)}"><span class="ta8">${ai(sp.a,26)}</span></span>
- <span class="tst8">${collectionStars(sp.t,12,d.p3)}</span><b class="tn8">${esc(d.nick||sp.n)}</b><span class="tile-grade-pair">${collectionGrades(d,16)}</span><span class="tp8">${d.pers?pchip8(d.pers,13):'<i class="np8">성격 없음</i>'}</span><span class="tlv8">${foot||`Lv.<b>${d.lv}</b>`}</span></button>`}
+ <span class="tst8">${collectionStars(sp.t,12,d.p3)}</span><b class="tn8">${esc(d.nick||sp.n)}</b><span class="tile-grade-pair">${collectionGrades(d,16)}</span><span class="tp8">${d.pers?pchip8(d.pers,13):'<i class="trait-empty">성격 없음</i>'}</span><span class="tlv8">${foot||`Lv.<b>${d.lv}</b>`}</span></button>`}
 window.tile8=tile8;
 css8(`.tg8w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;overflow-y:auto;padding:4px 2px 8px}
 .tl8{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 8px;border-radius:16px;border:0;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 34%,#141b44),#0c1230);box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--sc) 80%,transparent)}
@@ -212,7 +224,6 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
    const tableHead=panel.querySelector('.sh4');
    if(tableHead)tableHead.innerHTML='<span>항목</span><span>능력치 <small>(S급 대비)</small></span><span class="w2">성장률 <small>(B급 100%)</small></span><span>성격 보너스</span><span>현재 등급</span>';
  }
- const dp=sc.querySelector('.dpers4');if(dp&&d.pers&&!dp.classList.contains('p8')){dp.classList.add('p8');dp.innerHTML=`<small>성격</small>${pchip8(d.pers,20)}<em>›</em>`}
  // 능력치 칸: 스크롤 없이
  sc.querySelectorAll('.sf4').forEach(e=>e.remove());
  if(DTAB==='stat'&&DVIEW7==='grow'){const g=sc.querySelector('.gt7');if(g&&!g.querySelector('.tot8')){const I=gInfo(d);const sb=1+(1.115-1)/2;const s5=a=>a.slice(1).reduce((x,y)=>x+y,0);const f=v=>v<10?v.toFixed(2):v.toFixed(1);
@@ -231,14 +242,13 @@ css8(`.dbg8{position:absolute;inset:0;pointer-events:none}
 .dna8{justify-self:start;display:flex;align-items:center;gap:4px;padding:2px 10px 2px 4px;border-radius:14px;background:#0009}.dna8 b{font-size:17px;white-space:nowrap}
 .dnn8{font-size:32px !important;font-weight:900 !important;text-align:center;white-space:nowrap;-webkit-text-stroke:1px #000;paint-order:stroke fill}.dnl8{justify-self:end;font-size:17px;color:#cfd6ff;white-space:nowrap}.dnl8 b{font-size:26px;color:#fff}
 .dn8b{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;color:#cfd6ff;white-space:nowrap}.dn8b>span:first-child{display:flex;align-items:center}.dn8b em{font-style:normal;margin-left:5px;color:#fff}.dn8b .stb4{position:static !important}
-.dpers4.p8{display:flex !important;align-items:center;gap:8px;background:#0b1233 !important;border-radius:14px;padding:4px 12px !important;box-shadow:inset 0 0 0 2px #ffffff2a}.dpers4.p8 small{font-size:14px;color:#aab3d6}.dpers4.p8 em{font-style:normal;color:#ffe28a;font-size:20px}
 .sp4 .sr4{min-height:0 !important;height:38px !important;margin:0 0 4px !important}.sp4 .sh4{margin-bottom:2px !important}
 .sp4 .glt{width:auto !important;min-width:32px;height:32px !important}.sp4 .sr4.tot .glt{width:auto !important;height:34px !important}
 .gt7 .glt{width:auto !important;height:30px !important}.gt7 .gr7{height:34px !important;min-height:0 !important;margin:0 0 3px !important}.gt7 .gh7{margin-bottom:2px !important}.gr7.tot8{margin-top:6px;border-radius:12px;background:linear-gradient(90deg,#3a2a08cc,#0a1236cc);box-shadow:inset 0 0 0 2px #d4a84a88}.gr7.tot8>span:last-child{display:flex;align-items:center;justify-content:center;gap:3px}.gr7.tot8 em{font-style:normal;color:#aab3d6}
 .gt4 table tr{height:23px}.gt4 td,.gt4 th{padding:0 6px !important;font-size:15px !important;line-height:1.2}.gt4 td .glt{width:auto !important;height:22px !important}
 .gt4 tr.my8 td:first-child .glt{background:linear-gradient(90deg,#ffd43b,#f59f00);border-radius:7px;box-shadow:0 0 10px #ffd43b;padding:0 14px}.gt4 tr.my8{background:#ffd43b22}.gt4 tr.my8 td{color:#ffe066;font-weight:900}
 .gtx .my8k{display:inline-block;padding:0 8px;border-radius:6px;background:linear-gradient(90deg,#ffd43b,#f59f00);color:#3a2400}.gtx .nw8k{color:#8ce99a}.gtx{font-size:14px !important;margin-bottom:4px}
-#game .scene .glass>div:has(>button.tab){display:flex !important;align-items:center !important;gap:8px}
+#game .scene .glass>div:not(.mix-preview-tabs):has(>button.tab){display:flex !important;align-items:center !important;gap:8px}
 #game .scene .glass>div>button.tab.lg,#game .scene .glass>div>.vsw7{height:48px !important;margin:0 !important;display:inline-flex;align-items:center;justify-content:center;font-size:19px !important;padding:0 18px !important;white-space:nowrap}
 #game .scene .glass>div>.vsw7{margin-left:auto !important}
 `);
@@ -307,7 +317,7 @@ css8(`.np8{display:flex;align-items:center;gap:6px;margin-top:2px;padding:2px 10
 
 // ---------- 10. 승리 창 ----------
 {const _vc8=vcard7;vcard7=function(x){let h=_vc8(x);const d=x.d,sp=byId[d.sid];
- h=h.replace(/<div class="vn"><b>([^<]*)<\/b>/,`<div class="vn">${d.pers?pchip8(d.pers,15):''}<b>$1</b>`).replace(/<span class="vp">[^<]*<\/span>/,'').replace(/<span class="vp tr">견학<\/span>/,'');
+ h=h.replace(/<span class="vp tr">견학<\/span>/,'');
  h=h.replace(/<div class="vb">/,`<div class="vb">${ai(sp.a,22)}`);
  h=h.replace(sc(sp.t),`${collectionStars(sp.t,16,d.p3)}`);
  h=h.replace(/<div class="vc7 ([^"]*)"/,`<div class="vc7 $1" onclick="dragonPop8('${d.uid}','stat')"`);
@@ -399,13 +409,19 @@ css8(`.set8g>.inst8[hidden],.set8g>.install-help:empty{display:none}.set8g>.inst
 .set8g>div{grid-column:1/3;margin:0 !important}.set8g>div *{white-space:nowrap}.set8g>div .btn{height:48px}`);
 
 // ---------- 13. 믹스 고침: 첫 부모 별이 더 높을 때(예 4성×3성) 주입 게이지가 멈추던 문제 ----------
-window.gzRoll=function(info){if(!info||!info.row)return null;const stars=info.stars||MIXSTAR,nz=[];info.row.forEach((x,i)=>{if(x>0)nz.push(i)});if(!nz.length)return null;const n=nz.length-1;
- const sw=k=>{const a=String(k||'').split('|')[0].split('x');return a.length===2?a[1]+'x'+a[0]:''};const p=(GP[info.key]||GP[sw(info.key)]||[.7,.6,.5,.4,.3]).slice();
- const tot=nz.reduce((s,i)=>s+info.row[i],0);let r=rnd()*tot,j=0;for(;j<nz.length;j++){r-=info.row[nz[j]];if(r<=0)break}j=Math.min(j,n);
- const T=typeof GZT!=='undefined'?GZT:5;let k=j===0?Math.floor(rnd()*(5-n+1)):5-n+j;k=Math.max(0,Math.min(5,k));
- const flags=Array.from({length:T},(_,i)=>i<k);for(let i=T-1;i>0;i--){const q=Math.floor(rnd()*(i+1));[flags[i],flags[q]]=[flags[q],flags[i]]}
- const steps=[];let c=0;for(const f of flags){if(c>=5){steps.push(null);continue}steps.push({lv:c,ok:f});if(f)c++}
- return {p,k,steps,star:stars[nz[j]]}};
+window.gzRoll=function(info){
+ if(!info?.row?.some(p=>p>0))return null;
+ const plan=mixGaugePlan(info),capacity=plan.length-1;
+ const k=wpick(plan.map(({weight},fills)=>[fills,weight]));
+ const flags=Array.from({length:GZT},(_,i)=>i<k);
+ for(let i=flags.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[flags[i],flags[j]]=[flags[j],flags[i]]}
+ let level=0;
+ const steps=flags.map(ok=>{
+  if(level>=capacity)return null;
+  const step={lv:level,ok};if(ok)level++;return step;
+ });
+ return {k,steps,star:plan[k].star};
+};
 // ---------- 14. 모래시계 일괄 창 새로 ----------
 function openHourPlan(index=null) {
  const slots=S.slots.map((slot,i)=>({i,id:slot?.eid})).filter(o=>o.id&&(index===null||o.i===index)&&hgNeed(o.i)>0);
