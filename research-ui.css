@@ -797,3 +797,17 @@
 @keyframes mix-rare-tremble{0%,48%{transform:none}30%,68%{transform:rotate(-2deg)}58%,81%{transform:rotate(2deg)}90%{transform:rotate(-1deg)}100%{transform:scale(1.04);filter:drop-shadow(0 0 13px #fff1a0)}}
 
 .home-zoom{position:absolute;right:14px;top:50%;display:flex;flex-direction:column;gap:4px;z-index:6}.home-zoom button{width:44px;height:44px;border-radius:10px;background:#182f43eb;border:1px solid #87aab4;color:white;line-height:1;font-size:26px}.home-zoom button:disabled{opacity:.55}
+
+#game .gift-filter .lab-filters{position:static;display:flex;align-items:center}
+#game .hunt-regions{position:absolute;left:14px;top:88px;max-height:72%;overflow-y:auto;z-index:5;width:190px;padding:12px;display:grid;gap:5px;border-radius:12px;background:#142539ed;color:white}
+.hunt-regions button{font:inherit;color:white;background:#243b50;padding:7px;border-radius:7px}.hunt-regions [aria-pressed=true]{background:#316968}
+#game .hatch-reveal .hr7 .hgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(375px,90%);align-content:start}
+#game .hatch-reveal .hr7[data-count="1"] .hgrid{grid-template-columns:minmax(0,1000px);grid-auto-rows:100%}
+#game .hatch-reveal .hr7[data-count="1"] .hc7{display:grid;grid-template-columns:58% 1fr;grid-template-rows:1fr auto auto 1fr;align-items:center}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-stage{grid-column:1;grid-row:1/5;height:100%}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-identity{grid-column:2;grid-row:2}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-grades{grid-column:2;grid-row:3}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-bonus{grid-column:2;grid-row:4;align-self:start}
+#game .hatch-reveal .hatch-creature .trait-stage{inset:0}
+#game .hatch-reveal .hr7[data-count="1"] .hatch-stage .him{max-width:100%}
+#game .mix-reward-meter{gap:1px}#game .mix-reward-meter img{vertical-align:middle}

@@ -1,6 +1,7 @@
 // Filters use the same star variants as the dragon cards, including inherited 3+.
 let hatchStoreTop=0;
 const labFilters = {
+  gift: {t:new Set(), a:new Set()},
   list: {t:new Set(), a:new Set()},
   dex: {t:new Set(), a:new Set()},
   mixpick: {t:new Set(), a:new Set()},
@@ -15,6 +16,7 @@ function labMatches(record, filter) {
          (!filter.a.size || filter.a.has(byId[record.sid].a));
 }
 function labRecords(scene) {
+  if(scene==='gift')return S.eggs.filter(e=>byId[e.sid]);
   if(scene==='list')return S.dragons;
   if(scene==='dex'){
     const registered=DEXOF?.dex||S.dex;
@@ -41,7 +43,7 @@ function labFilterBar(scene, records) {
     const v=selected.length && !allElements ? format(selected[0])+(selected.length>1?' 외 '+(selected.length-1):'') : '전체';
     return `<button class="lab-filter-trigger filter-${key}" aria-haspopup="dialog" onclick="openLabFilters('${scene}','${key}')"><span class="filter-symbol" aria-hidden="true">${key==='t'?'★':elementFilterSymbol(selected)}</span><small>${key==='t'?'별 등급':'속성'}</small><b>${v}</b><i>▾</i></button>`;
   }).join('');
-  return `<div class="lab-filters">${buttons}<span>${matches}${scene==='hatch'?'개':scene==='dex'?'종':'마리'}</span>${scene==='list'?`<button class="nest-party-entry" onclick="openPartyEditor('list')"><img src="img/ui7/i_crown.webp" alt="">파티 편성 <b>${S.party.length}/4</b></button>`:''}</div>`;
+  return `<div class="lab-filters">${buttons}<span>${matches}${(scene==='hatch'||scene==='gift')?'개':scene==='dex'?'종':'마리'}</span>${scene==='list'?`<button class="nest-party-entry" onclick="openPartyEditor('list')"><img src="img/ui7/i_crown.webp" alt="">파티 편성 <b>${S.party.length}/4</b></button>`:''}</div>`;
 }
 function openLabFilters(scene, first='t', fill=false) {
   const source=labRecords(scene), f=labFilters[scene];
@@ -68,11 +70,11 @@ function openLabFilters(scene, first='t', fill=false) {
     const needed=fill?S.slots.reduce((sum,slot,i)=>sum+(slot?hgNeed(i):0),0)
       +chosen.slice(0,free).reduce((sum,e)=>sum+Math.ceil(e.dur*60000/HGM),0):0;
     const spend=Math.min(S.hour,needed);
-    modal.innerHTML=`<div class="lab-filter-sheet"><h2>${fill?'부화할 알 선택':({mixpick:'부모 드래곤 선택',hatch:'알 보관함',list:'드래곤 둥지',dex:'드래곤 도감'})[scene]}</h2>
+    modal.innerHTML=`<div class="lab-filter-sheet"><h2>${fill?'부화할 알 선택':({gift:'선물할 알',mixpick:'부모 드래곤 선택',hatch:'알 보관함',list:'드래곤 둥지',dex:'드래곤 도감'})[scene]}</h2>
       <nav class="filter-tabs" aria-label="필터 종류">${['t','a'].map(key=>`<button data-tab="${key}" aria-pressed="${key===active}">${key==='t'?'별 등급':'속성'}${draft[key].size?' · '+draft[key].size:''}</button>`).join('')}</nav>
       ${options(active)}
       ${fill&&needed?`<p class="lab-hour-cost">시간 단축 시 진행 중인 알을 포함해 모래시계 ${fmt(spend)}개 사용 · 보유 ${fmt(S.hour)}개</p>`:''}
-      <footer><span>${fill?'선택 '+n+'개 · 빈 둥지 '+free+'칸':n+(scene==='hatch'?'개':scene==='dex'?'종':'마리')}</span>
+      <footer><span>${fill?'선택 '+n+'개 · 빈 둥지 '+free+'칸':n+((scene==='hatch'||scene==='gift')?'개':scene==='dex'?'종':'마리')}</span>
       ${fill?`<button data-action="place" class="btn gold" ${n&&free?'':'disabled'}>둥지에 넣기</button><button data-action="fast" class="btn" ${n&&(free||readyIdx().length)&&(spend||!needed||readyIdx().length)?'':'disabled'}>${spend<needed?'넣고 시간 단축':'넣고 바로 부화'}</button>`:'<button class="btn gold" data-action="apply">적용</button>'}
       <button class="btn gray" data-action="close">닫기</button></footer></div>`;
   };
@@ -87,7 +89,7 @@ function openLabFilters(scene, first='t', fill=false) {
       draw();return;
     }
     if(button.dataset.action==='apply'){
-      labFilters[scene]=draft;modal.remove();if(scene==='hatch')hatchStoreTop=0;go(scene,scene==='dex'?DEXOF:undefined,true);return;
+      labFilters[scene]=draft;modal.remove();if(scene==='gift'){document.querySelector('.gift-picker')?.dispatchEvent(new Event('giftfilter'));return}if(scene==='hatch')hatchStoreTop=0;go(scene,scene==='dex'?DEXOF:undefined,true);return;
     }
     if(fill && ['place','fast'].includes(button.dataset.action)){
       const eggs=fillStore().filter(r=>labMatches(r,draft));

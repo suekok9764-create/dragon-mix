@@ -256,7 +256,7 @@ function hresShow7(animate=false,scrollTop=0){
  if(!dragons.length)return;
  const best=spotlightEggIndex(dragons);
  if(best>=0 && dragons.length>1){
-  const center=Math.floor(Math.min(5,dragons.length)/2);
+  const center=Math.floor(Math.min(4,dragons.length)/2);
   dragons.splice(center,0,dragons.splice(best,1)[0]);
  }
  document.querySelector('#game .h7')?.remove();
@@ -268,15 +268,14 @@ function hresShow7(animate=false,scrollTop=0){
   const bonus=d.pers?Object.entries(persBonus(d.pers)).map(([stat,v])=>stat+' +'+v+'%').join(' · '):'';
   return `<button type="button" class="hc7" data-uid="${d.uid}" style="--t:${rarityColor(sp.t,d.p3)};--delay:${Math.min(i,7)*65}ms">
     <span class="hatch-stage"><span class="hatch-shell">${shellPieces(eggSvg(sp,'',1))}</span>
-    <span class="hatch-creature">${traitPortrait(sp,d.pers) || `<img class="him" src="${imgT(sp.id)}" alt="">`}</span>
+    <span class="hatch-creature">${traitPortrait(sp,d.pers,{retina:true}) || `<img class="him" src="${img(sp.id)}" alt="">`}</span>
     <span class="hat">${ai(sp.a,26)} ${sp.a}</span></span>
-    <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong>${collectionStars(sp.t,20,d.p3)}</span>
+    <span class="hatch-identity"><strong>${esc(d.nick||sp.n)}</strong><span class="hatch-nature" style="--nature:${PTB8[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?pchip8(d.pers,17):'성격 없음'}</span>${collectionStars(sp.t,20,d.p3)}</span>
     <span class="hatch-grades">${collectionGrades(d)}</span>
-    <span class="hatch-nature" style="--nature:${PTB8[tier]||'#8493a9'}" title="${esc(bonus)}">${d.pers?pchip8(d.pers,17):'성격 없음'}</span>
     ${dragons.length===1 && bonus?`<span class="hatch-bonus">${esc(bonus)}</span>`:''}</button>`;
  }).join('');
  modal.innerHTML=`<div class="hr7${dragons.length>5?' hatch-batch':''}" data-count="${dragons.length}"><header class="hrt"><b>${dragons.length===1?'드래곤 부화':'일괄 부화 · '+dragons.length+'마리'}</b><button class="btn reveal-skip">바로 공개</button></header>
- <div class="hgrid scroll" style="--n:${Math.min(5,dragons.length)}">${cards}</div><footer class="hbtn"><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button></footer></div>`;
+ <div class="hgrid scroll" style="--n:${Math.min(4,dragons.length)}">${cards}</div><footer class="hbtn"><button class="btn" onclick="closeModal();go('list')">드래곤 둥지</button><button class="btn gray" onclick="closeModal();go('hatch',undefined,true)">닫기</button></footer></div>`;
  const skip=modal.querySelector('.reveal-skip');
  const settle=()=>{modal.classList.remove('revealing');skip.hidden=true;modal.dataset.ready='1'};
  skip.onclick=settle;
@@ -468,7 +467,7 @@ window.huntOpen=function(inner){closeModal7('hunt7');const h=S.hunt||{};if(!inne
  <div class="hub7"><div class="huc7">${chs.length?chs.map(x=>`<button class="${HCH7===x.c?'on':''}" onclick="HCH7=${x.c};huntOpen(1)"><b>${x.c}장</b><span>${esc(x.n)}</span><small>${x.k}/10</small></button>`).join(''):'<div class="hun7">먼저 메인 던전 스테이지를 한 번 깨 주세요</div>'}</div>
  <div class="hus7">${chs.length?[1,2,3,4,5,6,7,8,9,10].map(k=>{const ok=ks.includes(k);const on=h.on&&h.c===HCH7&&h.k===k&&h.d===HD7;return `<button class="hst7 ${ok?'':'lock'} ${on?'on':''}" ${ok?`onclick="huntSet(${HCH7},${k},${HD7},${on?0:1})"`:''}><b>${k===10?'보스':k+'스테이지'}</b><span>Lv.${stageLv(HCH7,k)}</span>${ok?`<small>골드 ${stageGold(HCH7,k,HD7)} · 경험치 ${fmt(stageExp(HCH7,k))}</small>`:'<small>아직 안 깼어요</small>'}${on?'<i class="spin7">↻</i>':''}</button>`}).join(''):''}</div></div>
  <div class="huf7">${h.on?`<span class="hnow"><i class="spin7 sm">↻</i> ${T_DIFF[h.d].n} ${h.c}장 ${h.k===10?'보스':h.k+'스테이지'} · ${h.n}판 · 골드 +${fmt(h.g)}</span><button class="btn" onclick="closeModal7('hunt7');S.diff=${h.d};startBattle(${h.c},${h.k},true)">전투 화면으로 보기</button><button class="btn gold" onclick="huntSet(${h.c},${h.k},${h.d},0)">끄고 결과 보기</button>`:'<span class="hnow">스테이지를 누르면 자동 사냥이 시작돼요 · 다른 화면에 가 있어도 계속 돌아요</span>'}</div></div>`;$('#game').appendChild(m)};
-{const _hs7=huntSet;huntSet=function(c,k,d,on){const h=S.hunt;const sum=h&&h.on&&h.sum?h.sum:null;const n=h&&h.n,g=h&&h.g;_hs7.apply(this,arguments);if(!on&&sum)setTimeout(()=>huntSum7(sum,n,g),50);else if(on)setTimeout(()=>huntOpen(),30)}}
+{const _hs7=huntSet;huntSet=function(c,k,d,on){const h=S.hunt;const sum=h&&h.on&&h.sum?h.sum:null;const n=h&&h.n,g=h&&h.g;_hs7.apply(this,arguments);if(!on&&sum)setTimeout(()=>huntSum7(sum,n,g),50);else if(on&&!huntMapMode)setTimeout(()=>huntOpen(),30)}}
 function huntSum7(sm,n,g){closeModal7('hsum7');const ups=Object.entries(sm.lv||{}).map(([id,[a,b]])=>({d:byUid(id),a,b})).filter(x=>x.d);const m=document.createElement('div');m.className='modal';m.id='hsum7';
  m.innerHTML=`<div class="glass pop hs7"><button class="x7" onclick="closeModal7('hsum7')">✕</button><div class="t7">자동 사냥 결과</div><div class="hsn7">${n||sm.runs}판 동안 얻은 것</div>
  <div class="hsr7"><div class="rs7"><img src="${UIP.gold}"><b>${fmt(g||sm.gold)}</b><span>골드</span></div>${sm.nest?`<div class="rs7"><img src="${UIP.nestc}"><b>${sm.nest}</b><span>둥지</span></div>`:''}${sm.hour?`<div class="rs7"><img src="${UIP.hour}"><b>${sm.hour}</b><span>모래시계</span></div>`:''}</div>
@@ -524,7 +523,7 @@ post7('main',()=>{const sc=document.querySelector('#game .scene');if(sc&&!sc.que
 .mguide.qpulse7{box-shadow:0 0 0 3px #ffd43b,0 0 22px #ffd43b !important;animation:rsg9 1.2s infinite}
 `;document.head.appendChild(st)})();
 // 자동 사냥 중에는 메인 던전 지도에 바로 못 들어가요
-{const _gm7=window.go;window.go=function(n,a,q){if(n==='map'&&S&&S.hunt&&S.hunt.on&&!window.MAPOK7){closeModal7('hb7');const m=document.createElement('div');m.className='modal';m.id='hb7';m.innerHTML=`<div class="glass pop" style="width:640px;padding:24px 28px;text-align:center;position:relative"><button class="x7" onclick="closeModal7('hb7')">✕</button><div class="t7">자동 사냥 중이에요</div><div style="font-size:19px;color:#cfd6ff;margin:6px 0 18px">${T_DIFF[S.hunt.d].n} ${S.hunt.c}장 ${S.hunt.k===10?'보스':S.hunt.k+'스테이지'}를 돌고 있어요<br>메인 던전에 들어가려면 자동 사냥을 꺼야 해요</div><div style="display:flex;gap:12px;justify-content:center"><button class="btn" style="min-width:200px;min-height:54px;font-size:19px" onclick="closeModal7('hb7');huntOpen()">자동 사냥 보기</button><button class="btn gold" style="min-width:200px;min-height:54px;font-size:19px" onclick="closeModal7('hb7');const h=S.hunt;huntSet(h.c,h.k,h.d,0);window.MAPOK7=1;go('map');window.MAPOK7=0">끄고 들어가기</button></div></div>`;$('#game').appendChild(m);return}return _gm7.apply(this,arguments)}}
+{const _gm7=window.go;window.go=function(n,a,q){if(n!=='map')huntMapMode=false;if(n==='map'&&S&&S.hunt&&S.hunt.on&&!huntMapMode&&!window.MAPOK7){closeModal7('hb7');const m=document.createElement('div');m.className='modal';m.id='hb7';m.innerHTML=`<div class="glass pop" style="width:640px;padding:24px 28px;text-align:center;position:relative"><button class="x7" onclick="closeModal7('hb7')">✕</button><div class="t7">자동 사냥 중이에요</div><div style="font-size:19px;color:#cfd6ff;margin:6px 0 18px">${T_DIFF[S.hunt.d].n} ${S.hunt.c}장 ${S.hunt.k===10?'보스':S.hunt.k+'스테이지'}를 돌고 있어요<br>메인 던전에 들어가려면 자동 사냥을 꺼야 해요</div><div style="display:flex;gap:12px;justify-content:center"><button class="btn" style="min-width:200px;min-height:54px;font-size:19px" onclick="closeModal7('hb7');huntOpen()">자동 사냥 보기</button><button class="btn gold" style="min-width:200px;min-height:54px;font-size:19px" onclick="closeModal7('hb7');const h=S.hunt;huntSet(h.c,h.k,h.d,0);window.MAPOK7=1;go('map');window.MAPOK7=0">끄고 들어가기</button></div></div>`;$('#game').appendChild(m);return}return _gm7.apply(this,arguments)}}
 
 // ---------- 14. 아이템 창 · 우편 모두 받기 결과 · 가방 정리 ----------
 Object.assign(RW,{bait:'미끼',stone:'속성석'});

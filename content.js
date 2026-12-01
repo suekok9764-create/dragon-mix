@@ -187,6 +187,16 @@ window.tryCapture=function(sid,auto){const sp=byId[sid];if(!auto)closeModal();co
   const d={uid:'d'+Date.now().toString(36)+Math.floor(rnd()*1e4),sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:null,born:Date.now()};S.dragons.push(d);S.cnt.capture++;save(true);toast(`${sp.n} 포획 성공! 자질 ${d.comp}`)}else toast('포획 실패… 도망갔어요');questCheck();if(!auto)go('map')};
 window.offline=function(){capFix();initContent();if(S.started&&!S.tg1){S.tg1=1;S.hour+=100;S.nest+=50;save(true);setTimeout(()=>toast('테스트 선물: 모래시계 100 · 둥지 50'),1200)}
  const cap=S.lab.lv>=30?24:12;const gap=Math.min(cap*3600,(Date.now()-(S.last||Date.now()))/1000);if(S.started&&gap>300&&S.cur){const c=S.cur.match(/(\d+)장 (\d+)/);if(c){const g=Math.round(stageGold(+c[1],+c[2],S.curD||0)*(gap/25)*.6);S.gold+=g;setTimeout(()=>toast(`자리 비운 사이 ${Math.round(gap/60)}분 · 골드 +${fmt(g)} (60%)`),800)}}};
+let huntMapMode=false;
+function openHuntMap(){
+ const h=S.hunt?.on?S.hunt:huntBest();
+ if(h){S.diff=h.d;MAPCH=h.c}else MAPCH=1;
+ MAPPANEL=true;huntMapMode=true;go('map',undefined,true);
+}
+function startHuntFromMap(c,k){
+ if(!huntMapMode||S.hunt?.on||!S.prog[pkey(c,k)])return;
+ huntSet(c,k,DF(),1);
+}
 SCENES.map={html(){const done=c=>Array.from({length:10},(_,i)=>S.prog[pkey(c,i+1)]).filter(Boolean).length;
  const curC=[...Array(CH.length).keys()].map(i=>i+1).filter(c=>chOpen(c)&&done(c)<10)[0];
  const crest=(col,txt,cur)=>`<svg viewBox="0 0 70 80" width="66" height="76" class="wfl"><path d="M35 3 L64 12 V38 C64 58 50 70 35 77 C20 70 6 58 6 38 V12 Z" fill="#3a2412"/><path d="M35 7 L60 15 V38 C60 55 48 66 35 72 C22 66 10 55 10 38 V15 Z" fill="url(#g${txt})" stroke="#f3d27a" stroke-width="3"/><defs><linearGradient id="g${txt}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs><path d="M14 18 L35 11 L56 18" stroke="#fff6" stroke-width="2" fill="none"/><text x="35" y="49" text-anchor="middle" font-size="${String(txt).length>1?26:32}" font-weight="900" fill="#fff" stroke="#2a1608" stroke-width="4" paint-order="stroke">${txt}</text></svg>`;
@@ -200,8 +210,9 @@ SCENES.map={html(){const done=c=>Array.from({length:10},(_,i)=>S.prog[pkey(c,i+1
 <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:2px">${Array.from({length:10},(_,i)=>{const k=i+1,op=stOpen(c,k),dn=S.prog[pkey(c,k)],boss=k===10,mid=k===5;
    return `<div class="strow ${op?'':'lk'} ${boss?'boss':mid?'mid':''}"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:19px">${boss?'보스 · '+esc(ch.boss):mid?k+"스테이지 · 중간보스":k+"스테이지"}</b><span style="font-size:14px;color:#aab3d6;font-weight:800">${levelArt(stageLv(c,k))}</span>${dn?`<span style="margin-left:auto;font-size:14px;color:#ffe14d;font-weight:900">✔ ${tclock(dn)}</span>`:''}</div>
 <div style="display:flex;gap:6px;margin-top:6px">${stagePool(c,k).map(sp=>`<div class="eface" style="--t:${SC[sp.t]};background-image:url(${faceImg(sp.id)})${op?'':';filter:brightness(.35)'}"></div>`).join('')}</div></div>
-${op?`<button class="btn ${dn?'':'gold'}" style="padding:12px 18px;font-size:18px;flex:none" onclick="PREP=[${c},${k}];go('prep')">도전</button>`:`<button class="lockbtn" onclick="lockMsg('앞 스테이지를 먼저 깨 주세요')">${lockArt()}</button>`}</div>`}).join('')}</div></div>`}
- return `<div id="wmap" class="hscroll" style="position:absolute;inset:0"><div style="position:relative;width:2160px;height:720px;background:url(img/worldmap.webp) 0 0/2160px 720px">${spots}</div></div>
+${op?`<button class="btn ${dn?'':'gold'}" style="padding:12px 18px;font-size:18px;flex:none" ${huntMapMode&&S.hunt?.on?'disabled title="진행 중인 사냥을 마치면 도전할 수 있어요"':''} onclick="PREP=[${c},${k}];go('prep')">도전</button>${huntMapMode&&dn?`<button class="btn green" data-hunt-start="${k}" ${S.hunt?.on?'disabled':''} onclick="startHuntFromMap(${c},${k})">자동 사냥</button>`:''}`:`<button class="lockbtn" onclick="lockMsg('앞 스테이지를 먼저 깨 주세요')">${lockArt()}</button>`}</div>`}).join('')}</div></div>`}
+ const regions=huntMapMode?`<aside class="hunt-regions"><b>지역 목록</b>${CH.map((ch,i)=>chOpen(i+1)?`<button aria-pressed="${MAPPANEL&&MAPCH===i+1}" onclick="openCh(${i+1})">${i+1}장 ${esc(ch.n)}</button>`:'').join('')}${S.hunt?.on?'<button onclick="huntOpen()">진행 중인 사냥 보기</button>':''}</aside>`:'';
+ return `${regions}<div id="wmap" class="hscroll" style="position:absolute;inset:0"><div style="position:relative;width:2160px;height:720px;background:url(img/worldmap.webp) 0 0/2160px 720px">${spots}</div></div>
 <button class="btn gray back" style="z-index:6" onclick="go('dungeon')">←</button><div class="title" style="z-index:6;font-size:26px;pointer-events:none;padding:4px 16px;border-radius:14px;background:#0b1230d9;box-shadow:0 0 0 2px #ffd43b88">메인 던전</div><div class="dfbar">${T_DIFF.map((t,i)=>`<button class="dfb ${DF()===i?'on':''} ${S.lab.lv<t.lab?'lk':''}" style="--c:${t.c}" onclick="setDiff(${i})">${S.lab.lv<t.lab?lockArt():''}${t.n}${S.lab.lv<t.lab?`<small>${levelArt(t.lab)}</small>`:''}</button>`).join('')}<button class="dfb cap" onclick="capModeOpen()">포획: ${({ask:'물어보기',all:'전부',cond:'4성↑·빛어둠만',none:'안 함'})[S.capMode||'ask']}</button></div>${panel}`},
  after(){const w=$('#wmap');if(!w)return;if(MAPSX==null){const c=Math.min(CH.length,[...Array(15).keys()].map(i=>i+1).filter(chOpen).pop()||1);MAPSX=Math.max(0,WORLD[c-1][1]-400)}w.scrollLeft=MAPSX;w.addEventListener('scroll',()=>{MAPSX=w.scrollLeft})}};
 function setDiff(i){if(S.lab.lv<T_DIFF[i].lab){lockMsg(`${T_DIFF[i].n}은 연구소장 Lv.${T_DIFF[i].lab}에 열려요`);return}if(i>0&&!S.prog[pkey(1,10,i-1)]){lockMsg(`${T_DIFF[i-1].n} 1장 보스를 먼저 잡아요`);return}S.diff=i;MAPPANEL=false;save();go('map',undefined,true)}
@@ -367,8 +378,7 @@ const MIX_REWARD_POINTS={'4x4':1,'4x4+':2,'4+x4':2,'4+x4+':3};
 const mixRewardReceipts=new WeakMap();
 function mixRewardMeter(info){
  const balance=S.mixRewardPoints||0, gain=MIX_REWARD_POINTS[info?.key]||0;
- return `<div class="mix-intro mix-reward-meter"><div><strong>${ai('전체',20)} 5성~5성+ 랜덤알</strong> <span>${balance} / ${MIX_REWARD_COST}P</span>${gain?` <b>이번 조합 +${gain}P</b>`:''}</div>
- <progress aria-label="5성~5성+ 랜덤알 누적 포인트" max="${MIX_REWARD_COST}" value="${balance}"></progress></div>`;
+ return `<div class="mix-intro mix-reward-meter"><strong>4성 · 4성+ 믹스 누적 보상</strong><div>${AI('egg4',27)} 5성~5성+ 랜덤알 <span>${balance} / ${MIX_REWARD_COST}P</span>${gain?` <b>+${gain}P</b>`:''}</div><progress aria-label="누적 보상 포인트" max="${MIX_REWARD_COST}" value="${balance}"></progress></div>`;
 }
 function creditMixReward(info,egg){
  const points=MIX_REWARD_POINTS[info.key]||0;
@@ -633,7 +643,7 @@ function huntOpen(){const b=huntBest();const m=document.createElement('div');m.c
 function huntSet(c,k,d,on){S.hunt={on:!!on,c,k,d,n:0,g:0,acc:0};S.cur=`${c}장 ${k}스테이지`;S.curD=d;save(true);closeModal();go(SCENE,undefined,true);toast(on?`자동 사냥 시작 · ${c}장 ${k}`:'자동 사냥을 껐어요')}
 setInterval(huntTick,1000);
 {const _main=SCENES.main.html;SCENES.main.html=function(){let h=_main();if(!S.started)return h;h=h.replace(/\$\{S\.auto&&S\.cur[^`]*`/,'');h=h.replace(/<div class="glass" style="position:absolute;right:16px;top:74px;padding:6px 12px;font-size:15px;font-weight:800;z-index:6">● 자동 전투 중[^<]*<\/div>/,'');
- const mail=mailCount();return h+`<button id="mhunt" class="mhunt ${S.hunt&&S.hunt.on?'on':''}" onclick="huntOpen()">${huntChip()}</button><button class="mmail" onclick="mailOpen()">${AI('mail',34)}우편${mail?`<i>${mail}</i>`:''}</button>`}}
+ const mail=mailCount();return h+`<button id="mhunt" class="mhunt ${S.hunt&&S.hunt.on?'on':''}" onclick="openHuntMap()">${huntChip()}</button><button class="mmail" onclick="mailOpen()">${AI('mail',34)}우편${mail?`<i>${mail}</i>`:''}</button>`}}
 
 // ---------- 상점: 미끼 · 어망 확장 ----------
 const NETUP=[[150,50000],[200,150000],[250,400000],[300,1000000]];
@@ -673,15 +683,13 @@ function friendEggList(to){
  if(to===MYID)return;
  if(S.lab.lv<5){lockMsg('알 선물은 연구소장 Lv.5에 열려요');return}
  const eggs=S.eggs.filter(e=>byId[e.sid]);
- const ranks=STARS.flatMap(t=>SNUM(t)===3?[compactRarity(t),compactRarity(t,true)]:[compactRarity(t)]);
+ labFilters.gift={t:new Set(),a:new Set()};
  const selected=new Set(), modal=document.createElement('div');
  modal.className='modal';
  modal.innerHTML=`<div class="glass pop gift-picker"><h2>${esc(frName(to))}님에게 알 선물</h2>
- <div class="gift-filter"><label>별 등급 <select data-rank><option value="">전체 등급</option>${ranks.map(r=>`<option>${r}</option>`).join('')}</select></label>
- <label>속성 <select data-element><option value="">전체 속성</option>${ATTRS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label></div>
+ <div class="gift-filter">${labFilterBar('gift',eggs)}</div>
  <div class="gift-grid" aria-label="보낼 알"></div><footer><button class="btn gray" data-close>닫기</button><button class="btn gold" data-next disabled>선물 보내기 (0/4)</button></footer></div>`;
  const grid=modal.querySelector('.gift-grid'), next=modal.querySelector('[data-next]');
- const rank=modal.querySelector('[data-rank]'),element=modal.querySelector('[data-element]');
  const info=e=>{
    const sp=byId[e.sid];
    return eggSvg(sp,'',.62)+`<span class="gift-info"><strong>${esc(sp.n)} 알</strong><span>${collectionStars(sp.t,15,e.p3)}</span><span>${ai(sp.a,20)} ${esc(sp.a)}</span></span>`;
@@ -689,12 +697,15 @@ function friendEggList(to){
  function showEggs(){
    grid.innerHTML=eggs.map((e,i)=>{
      const sp=byId[e.sid];
-     if((rank.value&&rank.value!==compactRarity(sp.t,e.p3))||(element.value&&element.value!==sp.a))return '';
+     if(!labMatches(e,labFilters.gift))return '';
      return `<button class="gift-choice" data-egg="${i}" aria-pressed="${selected.has(e)}">${info(e)}</button>`;
    }).join('')||'<p>해당하는 알이 없어요.</p>';
    grid.scrollTop=0;
  }
- modal.onchange=showEggs;
+ modal.querySelector('.gift-picker').addEventListener('giftfilter',()=>{
+   modal.querySelector('.gift-filter').innerHTML=labFilterBar('gift',eggs);
+   showEggs();
+ });
  modal.onclick=ev=>{
    const btn=ev.target.closest('[data-egg]');
    if(btn){
