@@ -724,3 +724,43 @@
 #game .mix-preview.lab-mix-recovery{top:318px;bottom:162px;padding:12px 14px;justify-content:center;overflow-y:auto}
 #game .mix-recovery-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;width:100%}
 #game .mix-recovery-actions button{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:5px 8px!important;white-space:nowrap;font-size:17px!important}
+
+/* Keep the icon and label on one centered baseline inside the mix controls. */
+#game .mix-preview .mix-preview-tabs>button,#game .mix-lab-scene .mix-buttons>button{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ padding-block:0!important;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;font-weight:600;line-height:1.15;
+ -webkit-text-stroke:0;text-shadow:none;letter-spacing:normal
+}
+#game .mix-preview-tabs>button>span{position:static;display:block;flex:0 1 auto;margin:0;padding:0;font:inherit;color:inherit;line-height:inherit;text-shadow:none;-webkit-text-stroke:0}
+#game .mix-preview-tabs>button>img{display:block;margin:0;align-self:center}
+#game .mix-preview .mxbody:has(.mix-species-panel){display:flex;flex:1;overflow:hidden}
+#game .mix-species-panel{display:flex;flex-direction:column;gap:5px;width:100%;min-height:0;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;font-weight:500;text-shadow:none;-webkit-text-stroke:0}
+#game .mix-grade-filters{display:flex;flex-wrap:wrap;gap:4px;flex:none}
+#game .mix-grade-filters button{display:grid;place-items:center;flex:1 1 auto;margin:0;min-height:34px;padding:2px 7px;border:1px solid color-mix(in srgb,var(--grade) 60%,#263747);border-radius:7px;background:#192c40;color:#eff5fb;font:inherit;font-size:16px;line-height:1.15;text-shadow:none}
+#game .mix-grade-filters button[aria-pressed=true]{background:color-mix(in srgb,var(--grade) 76%,white);color:#132536}
+#game .mix-species-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#66859b #17283e}
+#game .mix-species-scroll section{padding:0 3px 7px 0}
+#game .mix-species-scroll h3{display:flex;align-items:center;gap:8px;margin:2px 0 4px;padding-left:7px;border-left:3px solid var(--grade);font-size:17px;line-height:1.2;font-weight:400;color:#f5f7fc}
+#game .mix-species-scroll h3 small{color:#bfccd9;font-size:14px}
+#game .mix-species-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#game .mix-species-card{display:grid;align-items:center;align-content:center;grid-template-columns:44px minmax(0,1fr);column-gap:5px;padding:4px 5px;min-height:50px;box-sizing:border-box;background:#192b40;border:1px solid #3f5369;border-radius:7px;font-size:16px;line-height:1.2}
+#game .mix-species-card img{grid-row:span 2;width:44px;height:42px;object-fit:contain}
+#game .mix-species-card span{color:#f4f6fb;overflow-wrap:anywhere}
+#game .mix-species-card b{color:#a4e6d6;font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+#game .gzm .gwrap.mix-two-rows{animation:none;width:min(1150px,calc(100% - 56px));padding:14px 20px!important}
+#game .gzm .gwrap.mix-two-rows .grow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#game .gzm .gwrap.mix-two-rows .grow>.gbox{width:auto;max-width:none;min-width:0;margin:0}
+#game .gzm .gwrap.mix-two-rows .gegg{height:84px!important}
+#game .gzm .gwrap.mix-two-rows .geimg{width:74px;height:74px}
+#game .gzm .gwrap.mix-two-rows .lab-result-name{font-size:20px;line-height:1.1;margin:3px 0}
+#game .gzm .gwrap.mix-two-rows .gres{min-height:0}
+#game .gzm .gwrap.mix-two-rows .gbox.done .gres{min-height:54px;gap:3px}
+#game .gzm .gwrap.mix-two-rows .injection-status{min-height:18px;margin:4px 0;font-size:15px;line-height:1.15}
+#game .gzm .gwrap.mix-two-rows .gbtns{margin-top:10px}
+#game .gzm .gwrap.mix-two-rows .gbtns button{min-height:62px!important;padding-block:4px!important}
+#game .gzm .mix-rare-charging{background:radial-gradient(ellipse at center,#192a39 0%,#090f20 68%,#070c19 100%)}
+#game .gzm .mix-rare-charging .rvrays{background:radial-gradient(closest-side,#fff5bbbd,transparent 73%);animation:mix-rare-gather var(--suspense) ease-in both}
+#game .gzm .mix-rare-charging .rvegg:not(.rvcrack){animation:mix-rare-tremble var(--suspense) ease-in both}
+#game .gzm .mix-rare-charging .rvt{color:#fff3cc;font-size:22px}
+@keyframes mix-rare-gather{0%{opacity:.2;transform:scale(1.1)}40%{opacity:.65;transform:scale(.8)}55%{opacity:.28}100%{opacity:1;transform:scale(.46)}}
+@keyframes mix-rare-tremble{0%,48%{transform:none}30%,68%{transform:rotate(-2deg)}58%,81%{transform:rotate(2deg)}90%{transform:rotate(-1deg)}100%{transform:scale(1.04);filter:drop-shadow(0 0 13px #fff1a0)}}

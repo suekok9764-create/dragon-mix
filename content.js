@@ -554,6 +554,33 @@ function mixPredict(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const gn=!!($('
   const r=ST.map((_,i)=>rollStat(floor[i],10,gn?1.04:1,tierW(sp.t)));r.forEach((x,i)=>per[i][G.indexOf(statGrade(x))]++);comp[G.indexOf(compGrade(sp,r))]++;grow[G.indexOf(growthFrom(sp,r))]++}
  MIXPRED={key,per:per.map(a=>a.map(x=>x/N*100)),comp:comp.map(x=>x/N*100),grow:grow.map(x=>x/N*100),floor};return MIXPRED}
 function gbar(dist,h=30){return `<div class="gbar" style="height:${h}px">${dist.map((p,i)=>p>=.5?`<div style="flex:${p};background:${GC[G[i]]==='rb'?'linear-gradient(90deg,#ff5f6d,#3fa7ff)':GC[G[i]]}" title="${G[i]} ${p.toFixed(1)}%">${p>=6?`<b>${G[i]}</b><span>${p.toFixed(0)}%</span>`:''}</div>`:'').join('')}</div>`}
+function mixSpeciesPanel(info){
+ const groups=[];
+ for(const [index,grade] of info.stars.entries()){
+  const weight=info.row[index];
+  if(!(weight>0))continue;
+  const chances=new Map();
+  for(const [attr,share] of Object.entries(info.attr)){
+   if(!(share>0))continue;
+   const pool=mixSpeciesPool(grade,attr);
+   for(const species of pool)chances.set(species,(chances.get(species)||0)+weight*share/(100*pool.length));
+  }
+  if(chances.size)groups.push({grade,weight,entries:[...chances].sort((a,b)=>b[1]-a[1]||a[0].n.localeCompare(b[0].n,'ko'))});
+ }
+ const total=groups.reduce((sum,group)=>sum+group.entries.length,0);
+ const filter=(value,label,color)=>`<button type="button" data-grade="${value}" style="--grade:${color}" aria-pressed="${value==='all'}" onclick="filterMixSpecies(this)">${label}</button>`;
+ const nav=filter('all','전체 '+total+'종','#a5dfd3')+groups.map(({grade})=>filter(grade,SNUM(grade)+'성'+(grade.endsWith('+')?'+':''),SC[grade])).join('');
+ const sections=groups.reverse().map(({grade,weight,entries})=>`<section data-grade="${grade}" style="--grade:${SC[grade]}">
+  <h3>${grade} <small>${entries.length}종 · ${mixPercent(weight)}%</small></h3>
+  <div class="mix-species-grid">${entries.map(([sp,p])=>`<div class="mix-species-card" data-species="${sp.id}"><img loading="lazy" decoding="async" src="${imgT(sp.id)}" alt=""><span>${esc(sp.n)}</span><b>${mixPercent(p,6)}%</b></div>`).join('')}</div></section>`).join('');
+ return `<div class="mix-species-panel"><div class="mix-grade-filters" role="group" aria-label="종별 확률 등급">${nav}</div><div class="mix-species-scroll" tabindex="0" aria-label="획득 가능한 드래곤">${sections}</div></div>`;
+}
+function filterMixSpecies(button){
+ const panel=button.closest('.mix-species-panel'),grade=button.dataset.grade;
+ for(const option of panel.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+ for(const section of panel.querySelectorAll('section'))section.hidden=grade!=='all'&&section.dataset.grade!==grade;
+ panel.querySelector('.mix-species-scroll').scrollTop=0;
+}
 function mixPanel(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const tabs=[
   ['prob','별·속성','img/ui6/star0.webp'],
   ['stat','예상 등급',UI('lvup')],
@@ -562,13 +589,7 @@ function mixPanel(info){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);const tabs=[
  if(MIXTAB==='stat'){const P=mixPredict(info);const top=a=>{const i=a.indexOf(Math.max(...a));return [G[i],a[i]]};const aUp=a=>a.slice(5).reduce((x,y)=>x+y,0);
   body=`<div style="display:flex;gap:8px;align-items:center"><b style="width:76px;font-size:14px">종합 자질</b>${gbar(P.comp,22)}</div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><b style="width:76px;font-size:14px">성장 등급</b>${gbar(P.grow,22)}</div>
 <table class="mxt" style="width:100%;border-collapse:collapse;text-align:center;font-size:13px;margin-top:4px"><tr style="color:#ffe28a"><td style="text-align:left">능력치</td><td>첫 부모</td><td>두 번째</td><td>알 최소</td><td>가장 많이</td><td>A 이상</td></tr>${ST.map((n,i)=>{const [g,p]=top(P.per[i]);return `<tr style="height:19px;border-top:1px solid #ffffff12"><td style="text-align:left;color:${STC[n]}">${n}</td><td>${gr(statGrade(A.r[i]),20)}</td><td>${gr(statGrade(Bd.r[i]),20)}</td><td>${gr(G[P.floor[i]],20)}${MIXOPT.reag.includes(i)?AI('reag',18):''}</td><td>${gr(g,20)} ${p.toFixed(0)}%</td><td style="color:${aUp(P.per[i])>=30?'#ffd43b':'#e7ebff'}">${aUp(P.per[i]).toFixed(0)}%</td></tr>`}).join('')}</table>`}
- else if(MIXTAB==='sp'){const chances=new Map();
-  info.row.forEach((p,i)=>{if(!p)return;for(const [a,q] of Object.entries(info.attr)){
-   const pool=mixSpeciesPool(info.stars[i],a);
-   for(const sp of pool)chances.set(sp,(chances.get(sp)||0)+p*q/100/pool.length);
-  }});
-  const L=[...chances];L.sort((x,y)=>y[1]-x[1]);
-  body=`<div class="spgrid">${L.slice(0,40).map(([sp,p])=>{const own=!!S.dex[sp.id];return `<div class="spc" style="--t:${SC[sp.t]}" title="${esc(sp.n)}"><div class="spf" style="background-image:url(${faceImg(sp.id)});${own?'':'filter:brightness(0) opacity(.75)'}"></div><b>${mixPercent(p,6)}%</b><span>${own?esc(sp.n):'???'}</span></div>`}).join('')}</div><div style="font-size:12px;color:#aab3d6;margin-top:4px">도감에 등록한 종만 이름과 색이 보여요 · 높은 확률 순 ${Math.min(40,L.length)}종</div>`}
+ else if(MIXTAB==='sp')body=mixSpeciesPanel(info);
  else body=`<div class="mix-grade-preview">${info.row.map((p,i)=>{const T=info.stars[i];return p?`<div style="flex:1;min-width:0;overflow:hidden;border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,${SC[T]}55,${SC[T]}22);box-shadow:inset 0 0 0 2px ${SC[T]};text-align:center"><div style="font-size:14px;font-weight:900;color:#fff;-webkit-text-stroke:.6px #000;paint-order:stroke fill;white-space:nowrap">${SN[T]} ${SL(T)}</div><b style="font-size:22px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill">${mixPercent(p)}%</b></div>`:''}).join('')}${!FREE7&&info.hi&&info.p7&&!(MIXOPT.scale&&IT('태고의 비늘')>0)?`<div style="flex:1;min-width:0;overflow:hidden;border-radius:12px;padding:6px 4px;background:linear-gradient(180deg,#7df5d644,#7df5d611);box-shadow:inset 0 0 0 2px #7df5d6;text-align:center;opacity:.9"><div style="font-size:13px;font-weight:900;color:#7df5d6">★7 태초</div><b style="font-size:20px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill">${+info.p7}%</b><div style="font-size:11px;color:#7df5d6;font-weight:900">태고의 비늘 필요</div></div>`:''}</div>
 <div class="mix-attr-heading"><img src="${UI('st_빛')}" alt="">속성 확률</div><div class="mix-attributes">${ATTRS.filter(a=>info.attr[a]>0).map(a=>[a,info.attr[a]]).map(([a,p])=>`<div style="display:flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border-radius:20px;background:${AC[a]}${p>=30?'55':'22'};box-shadow:inset 0 0 0 2px ${AC[a]}${p>=30?'':'88'}">${ai(a,24)}<b style="font-size:${p>=30?20:17}px">${+p.toFixed(1)}%</b></div>`).join('')}</div>`;
  return `<div class="mix-preview-tabs">${tabs.map(([key,label,icon])=>`<button type="button" class="tab ${MIXTAB===key?'on':''}" aria-pressed="${MIXTAB===key}" onclick="MIXTAB='${key}';go('mix',undefined,true)"><img src="${icon}" alt=""><span>${label}</span></button>`).join('')}<button class="mxtbl" type="button" onclick="mixTable()">전체 확률표</button></div><div class="mxbody">${body}</div>`}
@@ -908,7 +929,7 @@ function mixGauge(eggs,info,multi){const pls=eggs.map(e=>gPlan(e,info));const m=
  m.querySelector('.gskip').onclick=fin;T.push(setTimeout(fin,end+250))}
 window.doMix=function(quiet){if(quiet)return _dm0(true);const info=mixInfo();const e=_dm0(true);if(!e)return;save(true);questCheck();mixGauge([e],info,false)};
 window.mixMany=function(n){const info=mixInfo();if(!info||info.err)return;
- if(!Number.isInteger(n)||n<1||n>5)return;
+ if(!Number.isInteger(n)||n<1)return;
  const available=mixBatchLimit(info);
  if(n>available){toast('현재 같은 조건으로 가능한 믹스는 '+available+'회예요');return}const res=[];for(let k=0;k<n&&S.nest>=info.nest&&mixLeft(byUid(MIXP.a))>0;k++){const e=_dm0(true);if(!e)break;res.push(e)}closeModal();save(true);questCheck();if(res.length)mixGauge(res,info,true)};
 
@@ -1017,21 +1038,21 @@ function gaugeNextChance(plan,used,level){
 mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.className='modal gzm';m.style.background='rgba(3,4,12,.9)';
  const sm=multi&&eggs.length>1;const plan=mixGaugePlan(info);
  const LB=plan.slice(1).map(({star},i)=>star===plan[i].star?'':SN[star]);
- m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''}"><div class="gztitle">유전자 주입</div><div class="gzsub">${GZT}번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
+ m.innerHTML=`<div class="glass pop gwrap ${sm?'multi':''} ${eggs.length>5?'mix-two-rows':''}"><div class="gztitle">유전자 주입</div><div class="gzsub">${GZT}번 주입할 수 있어요 · 실패해도 남은 기회로 계속 채워요</div>
  <div class="grow">${eggs.map(()=>`<div class="gbox ${sm?'sm':''}"><div class="gegg"><img class="geimg" src="${UIP.egg0||''}" alt="물음표 알"></div><div class="injection-status" aria-live="${sm?'off':'polite'}">주입 대기</div><div class="ggs gfr">${LB.map((_,i)=>gzCell(i,LB)).join('')}</div><div class="gzp"></div><div class="gres"></div></div>`).join('')}</div>
  <div class="gztries">${Array.from({length:GZT},()=>'<i></i>').join('')}</div>
  <div class="gbtns"><button class="btn gold gzgo">주입하기</button><button class="btn gray gzauto">자동 주입</button></div></div>`;
  $('#game').appendChild(m);
- const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,finished=false,auto=null;
+ const boxes=[...m.querySelectorAll('.gbox')];const lv=eggs.map(()=>0);let t=0,busy=false,finished=false,auto=false;
  const label=()=>boxes.forEach((b,j)=>{const z=b.querySelector('.gzp');if(lv[j]>=LB.length){z.innerHTML='<b class="gzfull">가득 찼어요!</b>';return}z.innerHTML=t>=GZT?'':`다음 칸 성공 확률 <b>${gaugeNextChance(plan,t,lv[j])}%</b>`});
  const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
  label();tries();
  const press=()=>{
   if(finished||busy||t>=GZT||!m.isConnected)return;
-  busy=true;const i=t++;tries();
+  busy=true;const started=performance.now(),i=t++;tries();
   const tense=eggs.some(e=>e.gz.steps[i]?.lv>=3);
-  const wait=tense?290:140, hold=tense?680:440;
-  boxes.forEach((b,j)=>{if(eggs[j].gz.steps[i])b.classList.add('injecting')});
+  const wait=tense?130:85;
+  boxes.forEach((b,j)=>{if(eggs[j].gz.steps[i]){b.querySelector('.geimg').classList.remove('gok','gno');b.classList.add('injecting')}});
   setTimeout(()=>{
    if(!m.isConnected)return;
    boxes.forEach((b,j)=>{
@@ -1045,14 +1066,18 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
     gzFx(m,b,st.ok,level,sm);
    });
    label();
-   setTimeout(()=>{busy=false;if(!m.isConnected)return;if(t>=GZT||lv.every(x=>x>=LB.length))finish();else if(auto)auto=setTimeout(press,130)},hold);
   },wait);
+  setTimeout(()=>{
+   busy=false;if(!m.isConnected)return;
+   if(t>=GZT||lv.every(x=>x>=LB.length))finish();
+   else if(auto)press();
+  },Math.max(0,500-(performance.now()-started)));
  };
  if(!multi)m.querySelector('.gwrap').addEventListener('click',event=>{
     if(!finished&&!auto&&!event.target.closest('button,input,a'))press();
  });
  const finish=()=>{
-  if(finished)return;finished=true;clearTimeout(auto);
+  if(finished)return;finished=true;
   const panel=m.querySelector('.gwrap');panel.classList.add('lab-result');if(sm)panel.classList.add('res8');
   panel.querySelector('.gztitle').textContent='믹스 결과';
   const sub=panel.querySelector('.gzsub'),summary=['믹스 알 '+eggs.length+'개',mixRewardSummary(eggs)].filter(Boolean).join(' · ');
@@ -1075,9 +1100,12 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
    const history=e.gz.steps.slice(0,t).filter(Boolean),pop=box.querySelector('.injection-status');
    box.append(pop);delete pop.dataset.outcome;pop.textContent='주입 성공 '+history.filter(step=>step.ok).length+' · 실패 '+history.filter(step=>!step.ok).length;
    delete e.gz;
-   const plan=rvPlan(e,floor)||(j===best?{start:STARS.indexOf(byId[e.sid].t),ups:0,fake:false}:null);
+   const grade=byId[e.sid].t,rank=STARS.indexOf(grade),rate=info.row[info.stars.indexOf(grade)];
+   const rareLegend=SNUM(grade)===5&&rate>0&&rate<=1;
+   const plan=rareLegend?{start:rank-1,ups:1,fake:false,suspense:true}:
+    rvPlan(e,floor)||(j===best?{start:rank,ups:0,fake:false}:null);
    if(!plan){reveal(j);return}
-   pending.set(j,plan);name.textContent='미확인 알';const hint=STARS[plan.start]||sp.t;box.style.setProperty('--c',rarityColor(hint,e.p3));box.querySelector('.gres').innerHTML=collectionStars(hint,17,e.p3);
+   pending.set(j,plan);name.textContent='미확인 알';const hint=STARS[plan.start]||grade;box.style.setProperty('--c',rarityColor(hint,e.p3));box.querySelector('.gres').innerHTML=collectionStars(hint,17,e.p3);
    const crack=document.createElement('button');crack.className='mix-crack';crack.textContent='눌러서 깨기';crack.setAttribute('aria-label',(j+1)+'번째 알 눌러서 깨기');
    box.classList.add('unopened-egg');box.querySelector('.gres').append(crack);crack.onclick=()=>{if(panel.classList.contains('opening-eggs')||panel.querySelector('.rvl'))return;rvOne(panel,e,plan,()=>reveal(j),()=>reveal(j))};
   });
@@ -1516,7 +1544,7 @@ SCENES.mixpick.html=function(){const isA=MIXP.pickFor==='a';const mine=isA?MIXP.
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612011836';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612011850';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1543,7 +1571,8 @@ window.gzFx=function(m,b,ok,level,multi){
  const egg=b.querySelector('.gegg'),sprite=egg.querySelector('.geimg');
  const color=!ok?'#f2949b':level>=5?'#fff0a0':level===4?'#ffc261':'#88ead3';
  b.dataset.lv=level;b.style.setProperty('--lvc',color);
- sprite.classList.remove('gok','gno');void sprite.offsetWidth;sprite.classList.add(ok?'gok':'gno');
+ sprite.classList.add(ok?'gok':'gno');
+ if(multi&&m.querySelector('.mix-two-rows'))return;
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const ring=document.createElement('i');ring.className='gzring';ring.style.setProperty('--c',color);egg.append(ring);setTimeout(()=>ring.remove(),700);
  if(!ok)return;
@@ -1786,6 +1815,8 @@ window.rvRun=function(m,Q,eggs,showBox,end){let qi=0;let o=null;
 
 // 알 하나 가운데로 불러와 깨기 (눌렀을 때만) · 7성은 웅장하게
 window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.start,ups=pl.ups,fake=pl.fake,busy=false,cracked=false;const seven=sp.t==='7성 태초';
+ const mixRare=m.classList.contains('lab-result')&&(SNUM(sp.t)>=6||pl.suspense);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const o=document.createElement('div');o.className='rvl egg-spotlight'+(seven?' rv7':'');m.appendChild(o);
  const T=()=>STARS[cur];
  o.innerHTML=`<button class="rvskip">바로 공개</button><div class="rvrays"></div>${seven?'<div class="rv7p"></div>':''}<div class="rvc"><div class="rvn"></div><div class="rvegg">${shellPieces(`<img alt="" src="${UIP.egg0}">`)}</div><div class="rvt">눌러서 깨기!</div><div class="rvs"></div></div>`;
@@ -1800,6 +1831,22 @@ window.rvOne=function(m,e,pl,onCrack,onSkip){const sp=byId[e.sid];let cur=pl.sta
  const re=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
  const vib=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(x){}};
  o.onclick=()=>{if(busy||closed)return;if(cracked){close();return}busy=true;
+  if(mixRare&&(reduced||ups<=1)){
+   const revealRare=()=>{
+    eg.classList.remove('rvcrack');eg.classList.add('opened');o.classList.remove('mix-rare-charging');
+    cur=STARS.indexOf(sp.t);set();eg.innerHTML=eggSvg(sp,'',seven?2.6:2.4);
+    ss.innerHTML=`<b class="rvfin" style="color:${SC[sp.t]}">${esc(sp.n)} · ${SL(sp.t)}</b>`;
+    tx.textContent='눌러서 닫기';o.querySelector('.rvskip').textContent='목록 보기';
+    if(!reduced)burst(seven?42:24,SC[sp.t]);
+    cracked=true;onCrack();busy=false;
+   };
+   if(reduced){revealRare();return}
+   const hold=seven?1350:sp.t.endsWith('+')?1000:760;
+   o.style.setProperty('--suspense',hold+'ms');o.classList.add('mix-rare-charging');
+   tx.textContent='껍질 사이로 빛이 새어 나온다…';ss.textContent='';
+   later(()=>{re(eg,'rvcrack');tx.textContent='';vib(seven?[45,60,90]:45)},hold);
+   later(revealRare,hold+420);return;
+  }
   if(ups>0){ups--;cur++;re(eg,'rvup');flash(SC[T()]);if(seven&&cur>=7){re(o,'rvshk')}
    later(()=>{set();burst(14+cur*3,SC[T()]);ss.innerHTML=`<b>등급 상승!</b>`;re(ss,'rvpop');tx.textContent=ups>0||fake?'한 번 더!':'눌러서 깨기!';if(cur>=7)re(o,'rvshk');busy=false},350);vib(50);return}
   if(fake){fake=false;re(eg,'rvfake');o.classList.add('rvswell');ss.innerHTML='';tx.textContent='…!?';later(()=>{o.classList.remove('rvswell');ss.innerHTML='<b class="dim">피식…</b>';re(ss,'rvpop');tx.textContent='눌러서 깨기!';busy=false},1100);return}
