@@ -1455,7 +1455,7 @@ Object.assign(MIX56,{"5x5": [85, 13.9, 1, 0.1, 0], "5x5+": [80, 18.35, 1.5, 0.15
 (function(){const st=document.createElement('style');st.textContent=`.etile>b{font-size:17px!important;font-weight:900;color:#fff!important;-webkit-text-stroke:.8px #000;paint-order:stroke fill;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--sc) 70%,#000)}`;document.head.appendChild(st)})();
 
 // 새 버전 알림 (친구 화면이 옛날 버전으로 남지 않게)
-(function(){let mine='2612011526';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
+(function(){let mine='2612011612';const chk=async()=>{try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!mine){mine=v;return}
  if(v!==mine&&!document.getElementById('newver')){const b=document.createElement('div');b.id='newver';b.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:99999;white-space:nowrap;padding:10px 18px;border-radius:16px;background:linear-gradient(180deg,#ffd43b,#f59f00);color:#2a1a00;font-weight:900;font-size:17px;box-shadow:0 4px 14px #000a;cursor:pointer';
   b.textContent='✨ 새 업데이트가 있어요 · 눌러서 적용';b.onclick=()=>{try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};window.NEWVER=b;(document.getElementById('game')||document.body).appendChild(b)}}catch(e){}};
  chk();setInterval(chk,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
@@ -1973,22 +1973,27 @@ function netTake(){fishSync();const F=S.fish;if(!F.n)return null;let fs=0;const 
  for(const nm in F.it){const v=F.it[nm];got.it[nm]=v;if(nm==='쓰레기'){}else if(nm==='모래시계')S.hour+=v;else if(nm==='둥지')S.nest+=v;else S.items[nm]=(S.items[nm]||0)+v}
  F.n=0;F.f={};F.it={};F.t=Date.now();F.seen=0;labExp(5);try{dqSync();S.cnt.net++}catch(e){}save(true);return got}
 let NQ={tab:'net',sel:null};
-window.netQuick=function(welcome){fishInit();fishSync();document.querySelectorAll('.nqm').forEach(x=>x.remove());const m=document.createElement('div');m.className='nqm';m.onclick=e=>{const row=e.target.closest('button.nqd[data-uid]');if(row)feedFor(row.dataset.uid,NQ.sel,nqDraw);else if(e.target===m)m.remove()};$('#game').appendChild(m);NQ.welcome=welcome;nqDraw()};
+window.netQuick=function(welcome){fishInit();fishSync();document.querySelectorAll('.nqm').forEach(x=>x.remove());const m=document.createElement('div');m.className='nqm';m.onclick=e=>{
+ if(e.target===m)m.remove();
+ else if(NQ.tab==='feed')handleFeedPickerClick(e,m,grade=>{NQ.sel=grade});
+ };$('#game').appendChild(m);NQ.welcome=welcome;nqDraw()};
 function nqDraw(){const m=document.querySelector('.nqm');if(!m)return;const F=S.fish,cap=netCap(),on=F.on!==false;const sec=catchSec(F.rod),el=(Date.now()-F.t)/1000;
  const inNet=[...FG.filter(g=>F.f[g]).map(g=>`<div class="nqt" style="--c:${FGC[g]}">${fishIco(g,46)}<b>${g}</b><i>×${F.f[g]}</i></div>`),...Object.keys(F.it).map(nm=>`<div class="nqt">${itIco(nm,42)}<b>${nm}</b><i>×${F.it[nm]}</i></div>`)].join('')||'<div class="nqe">그물이 비어 있어요</div>';
- const inv=FG.filter(g=>S.fishInv[g]>0);
  let body='';
  if(NQ.tab==='net')body=`<div class="nqs">${NQ.welcome&&F.n?`<div class="nqw">🎉 자리를 비운 사이 <b>${F.n}개</b> 낚였어요!</div>`:''}<div class="nqgrid">${inNet}</div>
   <div class="nqbar"><div><i style="width:${Math.min(100,F.n/cap*100)}%"></i></div><span>어망 ${F.n}/${cap} · 미끼 ${fmt(S.bait||0)} · ${!on?'그물을 내려놓으면 자동으로 낚여요':(S.bait||0)<=0?'⚠ 미끼가 없어요':F.n>=cap?'⚠ 어망이 가득 찼어요':`다음 물고기까지 ${Math.max(0,Math.ceil(sec-el))}초`}</span></div>
-  <div class="nqbtns">${on?`<button class="btn gold" ${F.n?'':'disabled'} onclick="nqTake()">🪝 끌어올리기</button>`:`<button class="btn gold" onclick="nqDrop()">🎣 그물 내려놓기</button>`}<button class="btn" onclick="NQ.tab='inv';NQ.sel=null;nqDraw()">🐟 내 물고기 ${inv.reduce((a,g)=>a+S.fishInv[g],0)}</button><button class="btn gray" onclick="document.querySelector('.nqm').remove();go('fish')">⛵ 낚시터 이동하기</button></div></div>`;
+  <div class="nqbtns">${on?`<button class="btn gold" ${F.n?'':'disabled'} onclick="nqTake()">🪝 끌어올리기</button>`:`<button class="btn gold" onclick="nqDrop()">🎣 그물 내려놓기</button>`}<button class="btn" data-open-feed onclick="NQ.tab='feed';NQ.sel=FG.find(g=>S.fishInv[g]>0)||null;nqDraw()">🐟 물고기 먹이기</button><button class="btn gray" onclick="document.querySelector('.nqm').remove();go('fish')">⛵ 낚시터 이동하기</button></div></div>`;
  else if(NQ.tab==='inv'){const g=NQ.sel;body=`<div class="nqs"><div class="nqgrid">${FG.map(x=>`<div class="nqt ${S.fishInv[x]>0?'':'no'} ${g===x?'on':''}" style="--c:${FGC[x]}" onclick="${S.fishInv[x]>0?`NQ.sel='${x}';nqDraw()`:''}">${fishIco(x,46)}<b>${x}</b><i>×${S.fishInv[x]||0}</i></div>`).join('')}</div>
   ${g?`<div class="nqinfo">${fishIco(g,64)}<div><b style="color:${FGC[g]}">${g} 물고기</b><span>드래곤에게 먹이면 <b>경험치 +${fmt(FEXP[g])}</b> · 보유 ${S.fishInv[g]||0}마리</span></div><button class="btn gold" onclick="NQ.tab='feed';nqDraw()">사용하기 ›</button></div>`:`<div class="nqe">물고기를 누르면 설명이 나와요</div>`}
   <div class="nqbtns"><button class="btn gray" onclick="NQ.tab='net';nqDraw()">‹ 어망으로</button></div></div>`}
- else if(NQ.tab==='feed'){const g=NQ.sel;const ps=new Set(S.party);const L=[...S.dragons].filter(d=>d.lv<100).sort((a,b)=>(ps.has(b.uid)-ps.has(a.uid))||STARS.indexOf(byId[b.sid].t)-STARS.indexOf(byId[a.sid].t)||b.lv-a.lv);
-  body=`<div class="nqs"><div class="nqinfo sm">${fishIco(g,40)}<div><b style="color:${FGC[g]}">${g} 물고기 · 남은 ${S.fishInv[g]||0}마리</b><span>먹일 드래곤을 선택하세요 · 한 마리당 경험치 +${fmt(FEXP[g])}</span></div></div>
-  <div class="nqdl scroll">${L.map(d=>feedDragonChoice(d,ps)).join('')||'<div class="nqe">먹이를 줄 드래곤이 없어요</div>'}</div>
-  <div class="nqbtns"><button class="btn gray" onclick="NQ.tab='inv';nqDraw()">‹ 물고기로</button></div></div>`}
- m.innerHTML=`<div class="glass pop nqp"><button class="nqx" onclick="document.querySelector('.nqm').remove()">✕</button><div class="nqh"><img src="${UI('net')}"><b>${NQ.tab==='net'?'어망':NQ.tab==='inv'?'내 물고기':'물고기 먹이기'}</b></div>${body}</div>`}
+ else if(NQ.tab==='feed'){
+  body=`<div class="nqs"><div class="nqdl scroll">${feedDragonChoices(true)}</div>
+  <div class="nqbtns"><button class="btn gray" onclick="NQ.tab='inv';nqDraw()">‹ 내 물고기</button></div></div>`;
+ }
+ const header=NQ.tab==='feed' ? feedFishHeader() : `<div class="nqh"><img src="${UI('net')}"><b>${NQ.tab==='net'?'어망':'내 물고기'}</b></div>`;
+ m.innerHTML=`<div class="glass pop nqp"><button class="nqx" onclick="document.querySelector('.nqm').remove()">✕</button>${header}${body}</div>`;
+ if(NQ.tab==='feed')NQ.sel=showFeedGrade(m.querySelector('.feed-fish-header'),NQ.sel);
+}
 function nqTake(){const got=netTake();if(!got){lockMsg('그물이 비어 있어요');return}NQ.welcome=false;const m=document.querySelector('.nqm .nqgrid');const L=[...Object.keys(got.f).map(g=>`${g} 물고기 ${got.f[g]}`),...Object.keys(got.it).map(n=>`${n} ${got.it[n]}`)];toast(`🪝 끌어올렸어요! ${L.join(' · ')}`);NQ.tab='inv';NQ.sel=FG.slice().reverse().find(g=>S.fishInv[g]>0)||null;nqDraw();const w=document.querySelector('.mnet b');if(w)w.textContent=`어망 0/${netCap()}`}
 function nqDrop(){const F=fishInit();F.on=true;F.t=Date.now();save(true);toast('🎣 그물을 내려놓았어요 · 이제 자동으로 낚여요');nqDraw()}
 // 메인 어망 버튼 → 빠른 창

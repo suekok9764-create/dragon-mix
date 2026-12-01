@@ -188,23 +188,111 @@ function fishHarvest(){fishSync();const F=S.fish;if(!F.n){lockMsg('그물이 비
  const n=F.n;F.n=0;F.f={};F.it={};F.t=Date.now();labExp(5);save(true);toast(`그물 수확! 물고기 ${fs}마리${its.length?' · '+its.join(' '):''}`);go('fish',undefined,true)}
 function rodUp(){const F=fishInit();const nx=F.rod+1,c=RODUP[nx];if(!c)return;if(S.gold<c[0]){lockMsg(`골드가 부족해요 (${fmt(c[0])})`);return}if((S.items.흑진주||0)<c[1]){lockMsg(`흑진주가 부족해요 (${c[1]}개)`);return}
  fishSync();S.gold-=c[0];S.items.흑진주=(S.items.흑진주||0)-c[1];F.rod=nx;save(true);toast(`그물 Lv.${nx}! 한 마리에 ${catchSec(nx).toFixed(1)}초`);go('fish',undefined,true)}
-function feedDragonChoice(d,party){
- const sp=byId[d.sid];
- return `<button class="nqd" type="button" data-uid="${esc(d.uid)}" style="--t:${SC[sp.t]}"><div class="pface" style="background-image:url(${faceImg(d.sid)})"></div><div class="nqdi"><b>${esc(d.nick||sp.n)}</b><span>${compactRarity(sp.t,d.p3)} · Lv.${d.lv}${party.has(d.uid)?' · 파티':''}</span></div>${dragonXpMeter(d)}<strong>선택 ›</strong></button>`;
+function orderedFeedDragons(byRarity){
+ const pinned=[S.main,...S.party];
+ const priority=d=>{
+  const slot=pinned.indexOf(d.uid);
+  return slot>=0 ? slot : pinned.length+(d.feedFavorite===true?0:1);
+ };
+ const dragons=S.dragons.filter(d=>d.uid && !d.tmp && byId[d.sid] && d.lv<100);
+ dragons.sort((a,b)=>priority(a)-priority(b) ||
+  (byRarity && STARS.indexOf(byId[b.sid].t)-STARS.indexOf(byId[a.sid].t)) || b.lv-a.lv);
+ return dragons;
+}
+function feedDragonChoices(byRarity=false){
+ return orderedFeedDragons(byRarity).map(feedDragonChoice).join('') || '<div class="nqe">먹이를 줄 드래곤이 없어요</div>';
+}
+function feedDragonChoice(d){
+ const sp=byId[d.sid], name=esc(d.nick||sp.n), uid=esc(d.uid);
+ const role=d.uid===S.main?'대표':S.party.includes(d.uid)?'파티':'';
+ const starred=Boolean(role) || d.feedFavorite===true;
+ const title=role?role+' 자동 즐겨찾기':starred?'즐겨찾기 해제':'즐겨찾기 추가';
+ return `<div class="feed-choice-card" style="--t:${rarityColor(sp.t,d.p3)}">
+  <button class="nqd" type="button" data-uid="${uid}">
+   <span class="pface" aria-hidden="true" style="background-image:url(${faceImg(d.sid)})"></span>
+   <span class="feed-choice-id">
+    <span class="feed-choice-name">${ai(sp.a,27)}<b title="${name}">${name}</b>${role?`<small class="feed-party">${role}</small>`:''}</span>
+    <span class="feed-choice-rank">${collectionStars(sp.t,18,d.p3)}<span class="feed-choice-grades">${collectionGrades(d,21)}</span>${levelArt(d.lv)}</span>
+   </span>
+   ${dragonXpMeter(d)}
+  </button>
+  <button class="feed-favorite" type="button" data-feed-favorite="${uid}" aria-pressed="${starred}" aria-label="${name} ${role?title:'즐겨찾기'}" title="${title}" ${role?'disabled':''} onclick="toggleFeedFavorite(this)">${starred?'★':'☆'}</button>
+ </div>`;
+}
+function toggleFeedFavorite(button){
+ const d=byUid(button.dataset.feedFavorite);
+ if(!d || d.uid===S.main || S.party.includes(d.uid))return;
+ d.feedFavorite=!d.feedFavorite;
+ save(true);
+ button.setAttribute('aria-pressed',String(d.feedFavorite));
+ button.textContent=d.feedFavorite?'★':'☆';
+ button.title=d.feedFavorite?'즐겨찾기 해제':'즐겨찾기 추가';
+ const card=button.closest('.feed-choice-card'), list=card.parentElement;
+ const ordered=orderedFeedDragons(list.classList.contains('nqdl'));
+ const next=ordered[ordered.indexOf(d)+1];
+ const anchor=next?list.querySelector(`[data-feed-favorite="${CSS.escape(next.uid)}"]`)?.closest('.feed-choice-card')||null:null;
+ if(card.nextElementSibling===anchor)return;
+ const scroll=list.scrollTop, restoreFocus=button.matches(':focus-visible');
+ list.insertBefore(card,anchor);
+ list.scrollTop=scroll;
+ if(restoreFocus)button.focus();
+}
+const feedShortCount=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:1});
+function feedFishHeader(){
+ return `<header class="feed-fish-header"><div class="feed-fish-heading"><h2>물고기 먹이기</h2><p class="feed-fish-summary" aria-live="polite"></p></div>
+  <div class="feed-fish-strip" role="group" aria-label="물고기 등급">${FG.map(g=>`<button type="button" data-feed-grade="${g}" style="--fish-color:${FGC[g]}">${fishIco(g,36)}<b>${g}</b><small></small></button>`).join('')}</div></header>`;
+}
+function showFeedGrade(header,grade){
+ const selected=FG.includes(grade) && S.fishInv[grade]>0 ? grade : '';
+ header.dataset.selectedFeedGrade=selected;
+ for(const button of header.querySelectorAll('[data-feed-grade]')){
+  const g=button.dataset.feedGrade, count=S.fishInv[g]||0;
+  button.disabled=count===0;
+  button.setAttribute('aria-pressed',String(g===selected));
+  button.title=g+' 물고기 '+fmt(count)+'마리 · 한 마리당 경험치 +'+fmt(FEXP[g]);
+  button.setAttribute('aria-label',button.title);
+  button.querySelector('small').textContent='×'+(count>=100000?feedShortCount.format(count):fmt(count));
+ }
+ header.querySelector('.feed-fish-summary').innerHTML=selected ? `<span>${selected} · 보유 ${fmt(S.fishInv[selected])}마리</span><span>한 마리당 경험치 +${fmt(FEXP[selected])}</span>`
+  : FG.some(g=>S.fishInv[g]>0) ? '먹일 물고기를 선택하세요' : '보유한 물고기가 없어요';
+ return selected;
+}
+function handleFeedPickerClick(e,panel,updated){
+ const gradeButton=e.target.closest('[data-feed-grade]'), row=e.target.closest('.nqd[data-uid]');
+ if(!gradeButton && !row)return;
+ const header=panel.querySelector('.feed-fish-header');
+ if(gradeButton){
+  if(!gradeButton.disabled)updated(showFeedGrade(header,gradeButton.dataset.feedGrade),false);
+  return;
+ }
+ const grade=header.dataset.selectedFeedGrade;
+ if(!grade || !(S.fishInv[grade]>0)){
+  updated(showFeedGrade(header,''),false);
+  toast(header.querySelector('.feed-fish-summary').textContent);return;
+ }
+ feedFor(row.dataset.uid,grade,(choice,fed)=>{
+  if(!panel.isConnected)return;
+  updated(showFeedGrade(header,choice),fed);
+  if(!fed)return;
+  const list=row.closest('.nqdl,.fpl'), scroll=list.scrollTop;
+  list.innerHTML=feedDragonChoices(list.classList.contains('nqdl'));
+  list.scrollTop=scroll;
+ });
 }
 function feedPick(grade){
  if(!(S.fishInv[grade]>0)){lockMsg('그 등급 물고기가 없어요');return}
- const origin=SCENE;
- const party=new Set(S.party);
- const list=S.dragons.filter(d=>!d.tmp && d.lv<100).sort((a,b)=>Number(party.has(b.uid))-Number(party.has(a.uid)) || b.lv-a.lv);
- const modal=document.createElement('div');
+ const origin=SCENE, modal=document.createElement('div');
+ let fed=false;
  modal.className='modal';
- modal.innerHTML=`<div class="glass pop fpick"><div class="fph">${fishIco(grade,54)}<div><b>${grade} 물고기</b> · 보유 ${fmt(S.fishInv[grade])}마리<br><small>먹일 드래곤을 선택하세요</small></div><button class="btn gray" data-close>닫기</button></div>
- <div class="fpl scroll">${list.map(d=>feedDragonChoice(d,party)).join('')||'<div class="nqe">먹이를 줄 드래곤이 없어요</div>'}</div></div>`;
+ modal.innerHTML=`<div class="glass pop fpick">${feedFishHeader()}
+  <div class="fpl scroll">${feedDragonChoices()}</div>
+  <div class="feed-picker-footer"><button class="btn gray" data-close>닫기</button></div></div>`;
+ showFeedGrade(modal.querySelector('.feed-fish-header'),grade);
  modal.onclick=e=>{
-  const target=e.target.closest('[data-uid]');
-  if(target){modal.remove();feedFor(target.dataset.uid,grade,()=>{go(origin,undefined,true);if(S.fishInv[grade]>0)feedPick(grade)})}
-  else if(e.target===modal||e.target.closest('[data-close]'))modal.remove();
+  if(e.target===modal||e.target.closest('[data-close]')){
+   modal.remove();if(fed)go(origin,undefined,true);return;
+  }
+  handleFeedPickerClick(e,modal,(_grade,used)=>{if(used)fed=true});
  };
  $('#game').appendChild(modal);
 }
@@ -244,10 +332,11 @@ function feedFor(uid,initialGrade,onClose){
  modal.setAttribute('aria-label','경험치 주기');
  const sp=byId[d.sid];
  let choice=FG.includes(initialGrade)?initialGrade:FG.find(g=>S.fishInv[g]>0)||FG[0];
- let quantity=1;
+ let quantity=1, fed=false;
  const sheet=document.createElement('section');
  sheet.className='nest-feed-sheet';
- sheet.innerHTML=`<header><img src="${imgT(sp.id)}" alt=""><div><h2>경험치 주기</h2><b>${esc(d.nick||sp.n)} <span data-level></span></b></div><div data-meter></div></header>
+ sheet.innerHTML=`<header><img src="${imgT(sp.id)}" alt=""><div><h2>경험치 주기</h2><div class="feed-detail-id">${ai(sp.a,25)}<b>${esc(d.nick||sp.n)}</b><span data-level></span></div>
+   ${collectionStars(sp.t,16,d.p3)}</div><div data-meter></div></header>
   <div class="nest-feed-body scroll"><h3>물고기 선택 <small>1마리당 경험치</small></h3>
   <div class="nest-feed-fish">${FG.map(g=>`<button type="button" data-choice="${g}" style="--fish-color:${FGC[g]}">${fishIco(g,62)}<b>${g}</b><em>+${fmt(FEXP[g])}</em><small data-stock></small></button>`).join('')}</div>
   <div class="feed-quantity" aria-label="선택한 물고기 수량"><span>한 번에</span><button type="button" data-quantity="1">1마리</button><button type="button" data-quantity="10">10마리</button></div>
@@ -256,13 +345,13 @@ function feedFor(uid,initialGrade,onClose){
  modal.appendChild(sheet);
  const feed=sheet.querySelector('[data-feed]'),preview=sheet.querySelector('.nest-feed-preview');
  function draw(){
-  sheet.querySelector('[data-level]').textContent='Lv.'+d.lv;
+  sheet.querySelector('[data-level]').innerHTML=levelArt(d.lv);
   sheet.querySelector('[data-meter]').innerHTML=dragonXpMeter(d);
   for(const item of sheet.querySelectorAll('[data-choice]')){
    const key=item.dataset.choice,single=FG.includes(key),plan=dragonFeedPlan(d,key);
    item.disabled=!plan.count;
    item.setAttribute('aria-pressed',String(key===choice && !item.disabled));
-   item.querySelector('small').textContent=single?'보유 '+fmt(S.fishInv[key]||0):plan.count?fmt(plan.count)+'마리 · Lv.'+plan.lv:'물고기 부족';
+   item.querySelector('small').innerHTML=single?'보유 '+fmt(S.fishInv[key]||0):plan.count?fmt(plan.count)+'마리 · '+levelArt(plan.lv):'물고기 부족';
   }
   const plan=dragonFeedPlan(d,choice,quantity),empty=!FG.some(g=>S.fishInv[g]>0);
   sheet.querySelector('.feed-quantity').hidden=!FG.includes(choice);
@@ -270,7 +359,7 @@ function feedFor(uid,initialGrade,onClose){
   feed.disabled=!plan.count;
   feed.innerHTML=plan.count?fmt(plan.count)+'마리 먹이기'+(FG.includes(choice)?'<small>길게 눌러 연속</small>':''):'먹이기';
   const projection=plan.lv===100?'최고 레벨':fmt(plan.xp)+' / '+fmt(needExp(plan.lv));
-  preview.innerHTML=plan.count?`<b>Lv.${d.lv} → Lv.${plan.lv} <em>+${fmt(plan.gain)} EXP</em></b><small>먹인 뒤 경험치 · ${projection}</small>`:
+  preview.innerHTML=plan.count?`<b>${plan.lv>d.lv?levelArt(d.lv)+' → '+levelArt(plan.lv):levelArt(d.lv)} <em>+${fmt(plan.gain)} EXP</em></b><small>먹인 뒤 경험치 · ${projection}</small>`:
    d.lv===100?'<b>최고 레벨에 도달했어요</b>':empty?'<b>보유한 물고기가 없어요</b><button type="button" data-fish>낚시터 가기</button>':'<b>먹일 물고기를 선택하세요</b>';
  }
  function give(){
@@ -280,7 +369,7 @@ function feedFor(uid,initialGrade,onClose){
   ensureAcc(d);
   for(const [g,n] of Object.entries(plan.use))S.fishInv[g]-=n;
   while(d.lv<plan.lv)levelUp(d);
-  d.exp=plan.xp;save(true);
+  d.exp=plan.xp;fed=true;save(true);
   draw();
   return true;
  }
@@ -288,7 +377,7 @@ function feedFor(uid,initialGrade,onClose){
  function stop(){clearTimeout(timer);timer=null}
  function close(){
   stop();modal.remove();
-  if(onClose)onClose();
+  if(onClose)onClose(FG.includes(choice)?choice:initialGrade,fed);
   else if(SCENE==='detail')go('detail',uid,true);
  }
  sheet.onclick=e=>{
