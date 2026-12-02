@@ -71,19 +71,19 @@ post7('detail',(a)=>{if(DTAB!=='stat')return;const d=byUid(a||LASTARG7||'');if(!
 // 메인 광장: 처음 화면(가장 가깝게)이 기본 · 손가락 두 개/버튼으로 멀리만 볼 수 있음 · 들어올 때마다 다시 기본으로
 setupHomePan=function(map){
  const world=map.querySelector('.home-world'),controls=map.parentElement.querySelector('.home-zoom');if(!world)return;
- const ZMAX=1,ZMIN=.75;let zoom=ZMAX,dragged=false;const pointers=new Map();
+ const ZMAX=1.6,ZMIN=.75;let zoom=ZMIN,dragged=false;const pointers=new Map();
  const sync=()=>{if(!controls)return;controls.querySelector('[data-zoom="1"]').disabled=zoom>=ZMAX-.001;controls.querySelector('[data-zoom="-1"]').disabled=zoom<=ZMIN+.001};
- const recenter=()=>{zoom=ZMAX;world.style.zoom=ZMAX;map.scrollLeft=HOME_PLAZA_CENTER-map.clientWidth/2;const hasParty=map.querySelector('.home-party-row .home-caption');map.scrollTop=HOME_LINEUP_OFFSET_Y+(hasParty?Math.max(0,832-map.clientHeight):Math.max(0,416-map.clientHeight/2));fitGap();sync()};
+ const recenter=()=>{zoom=ZMIN;world.style.zoom=ZMIN;map.scrollLeft=HOME_PLAZA_CENTER*ZMIN-map.clientWidth/2;const hasParty=map.querySelector('.home-party-row .home-caption');map.scrollTop=(HOME_LINEUP_OFFSET_Y+(hasParty?Math.max(0,832-map.clientHeight):Math.max(0,416-map.clientHeight/2)))*ZMIN;fitGap();sync()};
  // 파티 카드가 아래 메뉴·어망·퀘스트 칸과 겹치지 않게 (12px 띄우기)
  const fitGap=()=>{const sc=map.closest('.scene')||document;const caps=[...map.querySelectorAll('.home-caption')];if(!caps.length)return;
   const bottom=Math.max(...caps.map(c=>box10(c).b));const L=Math.min(...caps.map(c=>box10(c).l)),R=Math.max(...caps.map(c=>box10(c).r));
   const huds=[...sc.querySelectorAll('.mbar,.mnet,.mguide')].map(box10).filter(b=>b.w&&b.r>L&&b.l<R);if(!huds.length)return;
-  const top=Math.min(...huds.map(b=>b.t));const d=bottom-(top-12);if(d>0)map.scrollTop+=d};
+  const top=Math.min(...huds.map(b=>b.t));const d=bottom-(top-12);map.scrollTop+=d};
  recenter();setTimeout(recenter,60);setTimeout(recenter,400);
  const center=()=>[map.clientWidth/2,map.clientHeight/2];
  const point=e=>{const r=map.getBoundingClientRect(),[x,y]=center();const [dx,dy]=gdel(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);return [x+dx,y+dy]};
  const adjust=(v,from,to)=>{const next=Math.max(ZMIN,Math.min(ZMAX,v));if(Math.abs(next-zoom)<.0005)return;const k=next/zoom;const L=(map.scrollLeft+from[0])*k-to[0],T=(map.scrollTop+from[1])*k-to[1];world.style.zoom=next;zoom=next;map.scrollLeft=L;map.scrollTop=T;sync()};
- if(controls)controls.onclick=e=>{const b=e.target.closest('[data-zoom]');if(!b)return;const n=Number(b.dataset.zoom);if(n>0&&zoom+.125>=ZMAX)return recenter();adjust(zoom+n*.125,center(),center())};
+ if(controls)controls.onclick=e=>{const b=e.target.closest('[data-zoom]');if(!b)return;const n=Number(b.dataset.zoom);if(n<0&&zoom-.125<=ZMIN)return recenter();adjust(zoom+n*.125,center(),center())};
  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  map.addEventListener('pointerdown',e=>{if(e.button!==0||pointers.size>=2)return;pointers.set(e.pointerId,point(e));if(pointers.size===2){dragged=true;for(const id of pointers.keys())try{map.setPointerCapture(id)}catch(_){}}});
  map.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;const pos=point(e);if(!dragged&&dist(old,pos)<8)return;dragged=true;try{map.setPointerCapture(e.pointerId)}catch(_){}
@@ -271,3 +271,17 @@ window.growHelp11=el=>{document.querySelectorAll('.pop11').forEach(x=>x.remove()
  p.innerHTML=`<b>지금 성장치란?</b><span>레벨이 오를 때마다 능력치가 조금씩 붙어요</span><span>기준값 = <em>자질 성장치 + 성격 보너스</em></span><span>실제로는 운에 따라 기준보다 ±4% 안에서 더 또는 덜 붙어요</span><span><em>지금 성장치</em> = 지금까지 실제로 붙은 값의 평균</span><span><i class="ar11 up">▲</i> 기준보다 잘 컸어요 · <i class="ar11 dn">▼</i> 덜 컸어요 · <i class="ar11 eq">＝</i> 기준 그대로</span>`;
  g.appendChild(p);const pw=p.offsetWidth,ph=p.offsetHeight;let x=r.l+r.w/2-pw/2,y=r.b+8;if(y+ph>(g.offsetHeight||720)-6)y=r.t-ph-8;const GW=g.offsetWidth||1280;p.style.right=Math.max(8,GW-(r.r+40))+'px';p.style.left='auto';p.style.top=y+'px';
  setTimeout(()=>{const off=e=>{if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true)},0)};
+
+// ---------- 메인 화면 칸 간격 정리: 붙거나 겹치면 12px 이상 띄우기 ----------
+function hudGap11(){if(typeof SCENE==='undefined'||SCENE!=='main')return;const sc=document.querySelector('#game .scene');if(!sc)return;const G12=12;
+ const q=s=>{const e=sc.querySelector(s);return e&&e.offsetWidth?e:null};
+ const push=(upper,lower)=>{if(!upper||!lower)return;const a=box10(upper),b=box10(lower);const hx=Math.min(a.r,b.r)-Math.max(a.l,b.l);if(hx<=0)return;const need=a.b+G12-b.t;if(need>0){const t=parseFloat(getComputedStyle(lower).top)||b.t;lower.style.setProperty('top',Math.round(t+need)+'px','important');lower.style.setProperty('bottom','auto','important')}};
+ const prof=q('.mprof'),pc=q('.home-party-control'),att=q('.attb7'),chat=q('.mchat');
+ push(prof,att);push(pc,att);push(prof,chat);push(pc,chat);
+ if(att&&chat){const a=box10(chat),b=box10(att);const vy=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(vy>0&&b.l>=a.l+a.w/2){if(b.l<a.r+G12)att.style.left=Math.round(a.r+G12)+'px'}else push(att,chat)}
+ // 퀘스트 칸이 아래 메뉴와 겹치면 폭 줄이기
+ const gd=q('.mguide'),bar=q('.mbar');if(gd&&bar){const a=box10(gd),b=box10(bar);if(a.r>b.l-G12){gd.style.setProperty('width',Math.round(b.l-G12-a.l)+'px','important');gd.style.setProperty('max-width',Math.round(b.l-G12-a.l)+'px','important')}}
+ const nt=q('.mnet');if(nt&&bar){const a=box10(nt),b=box10(bar);if(a.l<b.r+G12){nt.style.setProperty('width',Math.round(a.r-(b.r+G12))+'px','important');nt.style.setProperty('left','auto','important')}}
+ // 확대 버튼은 자동 사냥 칸 아래 12px
+ const z=q('.home-zoom'),h=q('.mhunt');if(z&&h){const H=box10(h);z.style.top=Math.round(H.b+G12)+'px';z.style.right=Math.round((sc.offsetWidth||1280)-H.r)+'px'}}
+post7('main',()=>{[90,160,450].forEach(t=>setTimeout(hudGap11,t))});addEventListener('resize',()=>setTimeout(hudGap11,500));

@@ -11,11 +11,11 @@ function stackLeft(){if(SCENE!=='main')return;const sc=document.querySelector('#
  const setChat=y=>{if(chat){chat.style.setProperty('top',y+'px','important');chat.style.setProperty('bottom','auto','important')}};
  if(pcBelow){ // 좁은 화면: 파티 편성이 프로필 아래 → 출석은 파티 편성 오른쪽, 채팅은 파티 편성 아래
   const cw=chat?box(chat).w:0;
-  if(att){att.style.left=Math.round(Math.max(C.r,cw)+8)+'px';att.style.top=Math.round(P.b+6)+'px'}
-  setChat(Math.round(C.b+8));
+  if(att){att.style.left=Math.round(Math.max(C.r,cw)+14)+"px";att.style.top=Math.round(P.b+10)+"px"}
+  setChat(Math.round(C.b+14));
  }else{ // 넓은 화면: 프로필 아래 출석, 그 아래 채팅
-  let y=Math.max(P.b,C&&C.l<300?C.b:0)+8;
-  if(att){att.style.left='';att.style.top=Math.round(y)+'px';y=box(att).b+6}
+  let y=Math.max(P.b,C&&C.l<300?C.b:0)+10;
+  if(att){att.style.left='';att.style.top=Math.round(y)+'px';y=box(att).b+14}
   setChat(Math.round(y));
  }}
 post7('main',()=>{stackLeft();setTimeout(stackLeft,60)});
