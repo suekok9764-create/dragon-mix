@@ -916,7 +916,7 @@ const btBg=(c,i)=>`url(img/bt/c${Math.max(1,Math.min(15,c))}.webp) ${i*25}% 0/50
 
 // ================= 9가지 추가 =================
 // 1) 일일 퀘스트
-const DQ=[['mix','믹스 3번',3],['hatch','알 5개 부화',5],['stage','스테이지 50판 (자동 사냥 포함)',50],['net','어망 수확 2번',2],['ref','상점 직접 갱신 1번',1]];
+const DQ=[['mix','믹스 3번',3],['hatch','알 5개 부화',5],['stage','스테이지 50판',50],['net','어망 수확 2번',2],['ref','상점 직접 갱신 1번',1]];
 function dqSync(){S.cnt.stage=S.cnt.stage||0;S.cnt.net=S.cnt.net||0;S.cnt.ref=S.cnt.ref||0;const day=KST();if(!S.dq||S.dq.day!==day)S.dq={day,base:{mix:S.cnt.mix||0,hatch:S.cnt.hatch||0,stage:S.cnt.stage,net:S.cnt.net,ref:S.cnt.ref},got:{}};return S.dq}
 function dqProg(k){const q=dqSync();return Math.max(0,(S.cnt[k]||0)-(q.base[k]||0))}
 function dqDone(){return DQ.filter(([k,,n])=>dqProg(k)>=n).length}

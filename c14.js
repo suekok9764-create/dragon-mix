@@ -37,9 +37,12 @@ ${bk?'<button class="btn gray" id="sybak" style="padding:12px 18px;font-size:17p
  b.querySelector('#sypush').onclick=()=>{confirmBox('이 기기 기록으로 서버 기록을 덮을까요?<br>다른 기기의 최근 진행은 사라져요.',async()=>{await up();m.remove();toast('이 기기 기록을 올렸어요')})};
  const bb=b.querySelector('#sybak');if(bb)bb.onclick=()=>{confirmBox('백업해 둔 이 기기 기록으로 되돌릴까요?<br>서버 기록도 이걸로 바뀌어요.',async()=>{S=bk;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}await up();b.innerHTML='백업 기록으로 되돌렸어요. 다시 켜는 중…';setTimeout(()=>location.reload(),600)})};
 }
-window.openSync=openSync;
+window.openSync=openSync;window.card14=card;
 function addRow(){const g=document.querySelector('.modal:last-child .glass');if(!g||g.querySelector('#syncrow'))return;
- const grid=g.querySelector('.set8g');if(grid){const b=document.createElement('button');b.className='btn';b.id='syncrow';b.textContent='🔄 최신 기록 불러오기';b.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openSync()};grid.appendChild(b);return}
+ // 깃허브로 옮기기·기록 옮기기(내보내기/가져오기)는 빼기
+ [...g.querySelectorAll('div')].filter(d=>/^\s*(🚚\s*)?깃허브로 옮기기/.test(d.textContent)||/^\s*기록 옮기기/.test(d.textContent)).forEach(d=>{let x=d;while(x.parentElement&&x.parentElement!==g&&!x.parentElement.classList.contains('set8g')&&x.parentElement.textContent.trim()===x.textContent.trim())x=x.parentElement;x.remove()});
+ const grid=g.querySelector('.set8g');if(grid){const b=document.createElement('button');b.className='btn';b.id='syncrow';b.textContent='🔄 최신 기록 불러오기';b.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openSync()};grid.appendChild(b);
+  const b2=document.createElement('button');b2.className='btn';b2.textContent='💾 기록 백업하기';b2.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openBackup()};grid.appendChild(b2);return}
  g.insertAdjacentHTML('beforeend',`<div id="syncrow" style="margin-top:14px;padding-top:12px;border-top:1px solid #ffffff22;display:flex;align-items:center;gap:10px">
 <div style="flex:1;min-width:0"><b style="font-size:16px">기기마다 기록이 달라요?</b><div style="font-size:13px;color:#cfd6ff">폰·컴퓨터 기록을 비교해서 최신으로 맞춰요</div></div>
 <button class="btn" style="padding:10px 14px;font-size:15px;white-space:nowrap" onclick="this.closest('.modal').remove();openSync()">최신 기록 불러오기</button></div>`)}
@@ -104,3 +107,39 @@ window.openCapClean=function(){const over=S.dragons.length-DRAGON_CAP;if(over<=0
 // 부화 막힐 때와 켤 때 한 번 띄우기
 (function capWatch(){const ok=(()=>{try{return S&&S.started&&S.dragons}catch(e){return false}})();if(!ok){setTimeout(capWatch,2000);return}
  setTimeout(()=>{try{if(S.dragons.length>DRAGON_CAP&&!document.querySelector('.modal'))openCapClean()}catch(e){}},6000)})();
+
+// ===== 기록 백업하기: 서버에 따로 한 벌 저장 · 되돌리기 =====
+window.openBackup=async function(){if(typeof DB==='undefined'||!DB||typeof MYID==='undefined'||!MYID){toast('인터넷에 연결된 뒤 다시 눌러 주세요');return}
+ const ref=DB.collection('data/users/'+MYID).doc('backup');
+ const m=document.createElement('div');m.className='modal';m.style.zIndex=130;
+ m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;position:relative;text-align:center"><b style="font-size:22px">기록 백업</b>
+<button class="btn gray" style="position:absolute;right:14px;top:14px;padding:6px 12px" onclick="this.closest('.modal').remove()">✕</button>
+<div id="bkbody" style="margin-top:14px;font-size:16px">백업을 확인하는 중…</div></div>`;$('#game').appendChild(m);const b=m.querySelector('#bkbody');
+ let bk=null,bt=0;try{const sv=await ref.get();const d=sv&&(sv.data?sv.data():sv);if(d){bk=await unpackSave(d);bt=d.t||0}}catch(e){console.warn(e)}
+ const draw=()=>{b.innerHTML=`<div style="display:flex;gap:12px">${bk?card14('저장된 백업',bk,false):'<div style="flex:1;padding:14px;border-radius:14px;background:#0b1230;border:3px solid #2d4a86">아직 백업이 없어요</div>'}${card14('지금 기록',S,true)}</div>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:14px">${bk?'<button class="btn gray" id="bkload" style="padding:12px 18px;font-size:17px">백업으로 되돌리기</button>':''}<button class="btn" id="bksave" style="padding:12px 18px;font-size:17px">지금 백업하기</button></div>
+<div style="margin-top:10px;font-size:14px;color:#cfd6ff">백업은 한 벌만 남아요 · 새로 백업하면 예전 백업은 바뀌어요</div>`;
+  b.querySelector('#bksave').onclick=async()=>{try{const pk=await packSave(S);await ref.set({...pk,t:Date.now()});bk=JSON.parse(JSON.stringify(S));draw();toast('백업했어요')}catch(e){console.warn(e);toast('백업이 안 됐어요 · 잠시 뒤 다시 해 주세요')}};
+  const ld=b.querySelector('#bkload');if(ld)ld.onclick=()=>{confirmBox('백업한 기록으로 되돌릴까요?<br>지금 기록은 사라져요.',async()=>{S=bk;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}window.KICKED=false;try{SYNCED=true}catch(e){}dirty=true;await pushSave();toast('백업으로 되돌렸어요');setTimeout(()=>location.reload(),600)})}};
+ draw()};
+// ===== 도감 자동 등록: 종류마다 개체값(첫 능력치 평균)이 가장 높은 드래곤을 자동으로 =====
+function dexAuto(){if(!S||!S.dragons||typeof registerDex!=='function')return 0;const best={};const iv=d=>{try{return window.avgPct11?avgPct11(d.r):d.r.reduce((a,b)=>a+b,0)}catch(e){return 0}};
+ S.dragons.forEach(d=>{if(!byId[d.sid])return;const b=best[d.sid];if(!b||iv(d)>iv(b)||(iv(d)===iv(b)&&(d.lv||1)>(b.lv||1)))best[d.sid]=d});
+ let n=0;Object.entries(best).forEach(([sid,d])=>{const old=S.dex[sid];const cur=old&&old.uid&&byUid(old.uid);if(old&&old.uid===d.uid)return;if(cur&&iv(cur)>=iv(d))return;if(old&&!cur&&old.r&&iv(old)>=iv(d))return;
+  let pw=0;try{pw=Math.round(power(stats(d)))}catch(e){}S.dex[sid]={uid:d.uid,lv:d.lv,g:d.g,comp:d.comp,pers:d.pers,pw,r:d.r,growthPair:typeof growthPair==='function'?growthPair(d):undefined,t:Date.now()};if(!old)S.cnt.reg++;n++});
+ if(n)save();return n}
+window.dexAuto=dexAuto;
+(function dexWatch(){let last=-1;setInterval(()=>{try{if(!S||!S.started)return;const k=S.dragons.length+':'+(S.dragons[S.dragons.length-1]||{}).uid;if(k===last)return;last=k;const n=dexAuto();if(n&&SCENE==='dex')go('dex',undefined,true)}catch(e){}},4000)})();
+try{const _dh=SCENES.dex.html;SCENES.dex.html=function(){try{dexAuto()}catch(e){}return _dh.apply(this,arguments)}}catch(e){}
+// ===== 출석: 화면 크기마다 자리가 바뀌지 않게 오른쪽 위 우편 옆에 고정 =====
+function placeAtt14(){try{if(SCENE!=='main'||!window.box10)return;const sc=document.querySelector('#game .scene');if(!sc)return;const att=sc.querySelector('.attb7');if(!att)return;
+ const mail=[...sc.querySelectorAll('button,div')].find(e=>/우편/.test(e.textContent)&&e.textContent.length<12&&getComputedStyle(e).position==='absolute');if(!mail)return;
+ att.style.setProperty('display','none','important');let p=sc.querySelector('.att14');if(!p){p=document.createElement('button');p.className='mmail att14';p.onclick=()=>{try{attOpen()}catch(e){att.click()}};sc.appendChild(p)}
+ const dot=att.querySelector('i');const on=dot&&getComputedStyle(dot).display!=='none'&&(getComputedStyle(dot).backgroundColor!=='rgba(0, 0, 0, 0)'||dot.textContent.trim());
+ p.innerHTML='<img class="aico" src="img/ui4/i_gift.webp" style="width:34px;height:34px">출석'+(on?'<i style="font-size:15px">!</i>':'');p.style.fontSize=mail.style.fontSize||'';
+ const M=box10(mail);p.style.setProperty('position','absolute','important');p.style.setProperty('right','auto','important');p.style.setProperty('bottom','auto','important');p.style.setProperty('top',Math.round(M.t)+'px','important');p.style.setProperty('left','0px','important');
+ const Pw=box10(p).w;p.style.setProperty('left',Math.round(M.l-Pw-12)+'px','important');
+ const prof=sc.querySelector('.mprof'),pc=sc.querySelector('.home-party-control'),chat=sc.querySelector('.mchat');if(prof&&chat){const P=box10(prof),C=pc&&box10(pc);const y=Math.max(P.b,C&&C.l<300?C.b:0)+14;chat.style.setProperty('top',Math.round(y)+'px','important');chat.style.setProperty('bottom','auto','important')}
+ sc.querySelectorAll('.mguide div').forEach(d=>{d.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(d).fontSize);while(d.scrollWidth>d.clientWidth+1&&f>11){f-=1;d.style.fontSize=f+'px'}})}catch(e){}}
+try{post7('main',()=>{setTimeout(placeAtt14,120);setTimeout(placeAtt14,500)})}catch(e){}
+addEventListener('resize',()=>setTimeout(placeAtt14,700));
