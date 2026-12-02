@@ -135,7 +135,7 @@ ${s?`<button class="btn gray" data-i="${i}" style="padding:8px 14px;font-size:15
  draw()};
 // ===== 알 보관함 최대 200개 (보관함이 차면 믹스 막기) =====
 const EGG_CAP=200;
-window.addEventListener('load',()=>setTimeout(()=>{const f=window.doMix;if(typeof f!=='function')return;window.doMix=function(){try{const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid)).length;if(store>=EGG_CAP){toast(`알 보관함이 가득 찼어요 (${EGG_CAP}개) · 부화하거나 정리한 뒤 믹스해요`);return}}catch(e){}return f.apply(this,arguments)}},0));
+window.addEventListener('load',()=>setTimeout(()=>{const f=window.doMix;if(typeof f!=='function')return;window.doMix=function(){try{const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid)).length;if(store>=EGG_CAP){openEggClean();return}}catch(e){}return f.apply(this,arguments)}},0));
 // ===== 도감 자동 등록: 종류마다 개체값(첫 능력치 평균)이 가장 높은 드래곤을 자동으로 =====
 function dexAuto(){if(!S||!S.dragons||typeof registerDex!=='function')return 0;const best={};const iv=d=>{try{return window.avgPct11?avgPct11(d.r):d.r.reduce((a,b)=>a+b,0)}catch(e){return 0}};
  S.dragons.forEach(d=>{if(!byId[d.sid])return;const b=best[d.sid];if(!b||iv(d)>iv(b)||(iv(d)===iv(b)&&(d.lv||1)>(b.lv||1)))best[d.sid]=d});
@@ -157,3 +157,25 @@ function placeAtt14(){try{if(SCENE!=='main'||!window.box10)return;const sc=docum
  sc.querySelectorAll('.mguide div').forEach(d=>{d.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(d).fontSize);while(d.scrollWidth>d.clientWidth+1&&f>11){f-=1;d.style.fontSize=f+'px'}})}catch(e){}}
 try{post7('main',()=>{setTimeout(placeAtt14,120);setTimeout(placeAtt14,500)})}catch(e){}
 addEventListener('resize',()=>setTimeout(placeAtt14,700));
+
+// ===== 알 보관함 가득 → 바로 팔기 창 =====
+const storeEggs=()=>S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid)&&byId[e.sid]);
+window.openEggClean=function(){document.querySelectorAll('.modal.egg14').forEach(x=>x.remove());const st=storeEggs();
+ const sr=e=>STARS.indexOf(byId[e.sid].t);const safe=st.filter(e=>!/6성|7성/.test(byId[e.sid].t)).sort((a,b)=>sr(a)-sr(b)||(G.indexOf(a.comp)-G.indexOf(b.comp)));
+ const need=Math.max(0,st.length-(EGG_CAP-50));
+ const m=document.createElement('div');m.className='modal egg14';m.style.zIndex=126;
+ const opts=[...new Set([need,20,50,100].filter(n=>n>0&&n<=safe.length))].sort((a,b)=>a-b);
+ m.innerHTML=`<div class="glass pop" style="width:600px;padding:24px;position:relative;text-align:center">
+<button class="btn gray" style="position:absolute;right:14px;top:14px;padding:6px 12px" onclick="this.closest('.modal').remove()">✕</button>
+<b style="font-size:24px;color:#ffe28a">알 보관함${st.length>=EGG_CAP?'이 가득 찼어요':''}</b>
+<div style="font-size:30px;margin:10px 0 2px"><b style="color:${st.length>=EGG_CAP?'#ff8a8a':'#fff'}">${st.length}</b> / ${EGG_CAP}개</div>
+<div style="font-size:16px;color:#cfd6ff">낮은 등급 알부터 바로 팔아요 · 6성·태초 알은 빼고 팔아요</div>
+<div style="font-size:15px;margin-top:6px;white-space:nowrap">팔면 알 껍질이 쌓여요 · 껍질이 가득 차면 골드로 받아요</div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;margin-top:16px">${opts.map(n=>`<button class="btn${n===need?'':' gray'}" data-n="${n}" style="padding:12px 14px;font-size:17px;white-space:nowrap">${n}개${n===need?' · 추천':''}</button>`).join('')||'<span>팔 수 있는 알이 없어요</span>'}</div>
+<button class="btn gray" style="margin-top:12px;padding:10px 16px;font-size:15px" onclick="this.closest('.modal').remove();try{eggSellPick()}catch(e){go('hatch')}">직접 골라서 팔기</button></div>`;
+ $('#game').appendChild(m);
+ m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const L=safe.slice(0,+b.dataset.n);let sh=0,gd=0;const ids=new Set();
+  L.forEach(e=>{const t=byId[e.sid].t;const v=(typeof SHELL!=='undefined'&&SHELL[t])||1;if(typeof shTot==='function'&&typeof SHELL_CAP!=='undefined'&&shTot()+v<=SHELL_CAP){shAdd(v);sh+=v}else{gd+=Math.round(((typeof relGold==='function'?relGold(t):100))/2)}ids.add(e.eid)});
+  S.gold+=gd;S.eggs=S.eggs.filter(e=>!ids.has(e.eid));save(true);m.remove();try{go(SCENE,undefined,true)}catch(e){}toast(`알 ${ids.size}개 팔았어요${sh?` · 껍질 +${sh}`:''}${gd?` · 골드 +${gd}`:''}`)})};
+// 믹스로 알이 생겨 보관함이 가득 차면 바로 창 띄우기
+(function eggWatch(){let lastN=-1;setInterval(()=>{try{if(!S||!S.started)return;const n=storeEggs().length;if(n>=EGG_CAP&&lastN<EGG_CAP&&lastN>=0&&!document.querySelector('.modal'))openEggClean();lastN=n}catch(e){}},2500)})();
