@@ -134,7 +134,7 @@ ${s?`<button class="btn gray" data-i="${i}" style="padding:8px 14px;font-size:15
   b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const g=got[+x.dataset.i];confirmBox(`${L[+x.dataset.i][1]} 기록으로 되돌릴까요?<br>지금 기록은 사라져요.`,async()=>{S=g.s;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}window.KICKED=false;try{SYNCED=true}catch(e){}dirty=true;await pushSave();toast('되돌렸어요');setTimeout(()=>location.reload(),600)})})};
  draw()};
 // ===== 알 보관함 최대 200개 (보관함이 차면 믹스 막기) =====
-const EGG_CAP=200;
+const EGG_CAP=300;
 window.addEventListener('load',()=>setTimeout(()=>{const f=window.doMix;if(typeof f!=='function')return;window.doMix=function(){try{const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid)).length;if(store>=EGG_CAP){openEggClean();return}}catch(e){}return f.apply(this,arguments)}},0));
 // ===== 도감 자동 등록: 종류마다 개체값(첫 능력치 평균)이 가장 높은 드래곤을 자동으로 =====
 function dexAuto(){if(!S||!S.dragons||typeof registerDex!=='function')return 0;const best={};const iv=d=>{try{return window.avgPct11?avgPct11(d.r):d.r.reduce((a,b)=>a+b,0)}catch(e){return 0}};
