@@ -155,3 +155,10 @@
 .cs16{gap:6px}.cs16 b{font-size:15px}
 .pers16 .ptx16{flex:1;min-width:0}
 .pers16{padding:0 26px}.pbt16,.pbt16 .bt16{width:190px}
+/* 부화소 둥지 칸 */
+#game .incubator-cell.n16{border:3px solid var(--sc)!important;box-shadow:0 0 12px color-mix(in srgb,var(--sc) 40%,transparent)!important}
+#game .incubator-cell.n16 .incubator-egg img{filter:drop-shadow(0 0 6px var(--sc))!important}
+.pg16{display:block;width:100%;max-width:150px;height:7px;border-radius:4px;background:#0009;overflow:hidden;margin-top:3px}
+.pg16 i{display:block;height:100%;background:linear-gradient(90deg,#4aa8ff,#7dd3ff);border-radius:4px}
+#game .incubator-cell.ripe .pg16 i{background:#5BE36B}
+#game .incubator-cell.ripe .podtime{color:#7dffb0!important}

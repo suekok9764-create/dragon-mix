@@ -172,3 +172,11 @@ window.hresShow7=hresShow7=function(animate){
  if(ds.length===1)one(ds[0],back);else six(ds,back)};
 window.hatchOne16=one;window.hatchSix16=six;
 })();
+// ---------- 부화소 둥지 칸: 시안처럼 등급색 테두리 · 진행 막대 · 부화 가능! ----------
+(function(){
+function bars(){if(typeof SCENE==='undefined'||SCENE!=='hatch')return;const cells=[...document.querySelectorAll('#game .incubator-cell')];const now=Date.now();
+ cells.forEach((c,i)=>{const s=S.slots[i];if(!s||c.classList.contains('empty-slot'))return;const p=Math.max(0,Math.min(1,(now-s.start)/(s.dur*60000||1)));
+  let b=c.querySelector('.pg16');if(!b){b=document.createElement('span');b.className='pg16';b.innerHTML='<i></i>';(c.querySelector('.incubator-info')||c).appendChild(b)}
+  b.firstChild.style.width=(p*100).toFixed(1)+'%';c.classList.add('n16');const t=c.querySelector('.podtime');if(t&&p>=1)t.textContent='부화 가능!'})}
+if(typeof post7==='function')post7('hatch',()=>{bars();const it=setInterval(()=>{if(SCENE!=='hatch'){clearInterval(it);return}bars()},1000)});
+})();
