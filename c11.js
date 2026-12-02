@@ -68,23 +68,33 @@ post7('detail',(a)=>{if(DTAB!=='stat')return;const d=byUid(a||LASTARG7||'');if(!
  sc.querySelector('.detail-stats-panel')?.classList.add('has11')});
 
 // ---------- 메인 광장: 처음엔 늘 같은 거리(확대 1배, 단상 가운데) · 두 손가락 확대/축소 · +/- 는 자동 사냥 위 ----------
-{const _sp=setupHomePan;setupHomePan=function(map){_sp.apply(this,arguments);
+// 메인 광장: 처음 화면(가장 가깝게)이 기본 · 손가락 두 개/버튼으로 멀리만 볼 수 있음 · 들어올 때마다 다시 기본으로
+setupHomePan=function(map){
  const world=map.querySelector('.home-world'),controls=map.parentElement.querySelector('.home-zoom');if(!world)return;
- const recenter=()=>{world.style.zoom=1;map.scrollLeft=HOME_PLAZA_CENTER-map.clientWidth/2;const hasParty=map.querySelector('.home-party-row .home-caption');map.scrollTop=HOME_LINEUP_OFFSET_Y+(hasParty?Math.max(0,832-map.clientHeight):Math.max(0,416-map.clientHeight/2))};
- setTimeout(recenter,60);setTimeout(recenter,400);
- // 두 손가락 (터치 이벤트로도)
- let t0=null;const zoomNow=()=>parseFloat(world.style.zoom)||1;
- const apply=(z,cx,cy)=>{const cur=zoomNow(),next=Math.max(.75,Math.min(1.6,z)),k=next/cur;const L=(map.scrollLeft+cx)*k-cx,T=(map.scrollTop+cy)*k-cy;world.style.zoom=next;map.scrollLeft=L;map.scrollTop=T;
-  if(controls){controls.querySelector('[data-zoom="1"]').disabled=next>=1.6;controls.querySelector('[data-zoom="-1"]').disabled=next<=.75}};
- const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
- map.addEventListener('touchstart',e=>{if(e.touches.length===2){t0={d:dist(e.touches[0],e.touches[1]),z:zoomNow()};e.preventDefault()}},{passive:false});
- map.addEventListener('touchmove',e=>{if(t0&&e.touches.length===2){e.preventDefault();const r=map.getBoundingClientRect(),zz=parseFloat(document.getElementById('game').style.zoom)||1;
-  const cx=((e.touches[0].clientX+e.touches[1].clientX)/2-r.left)/zz,cy=((e.touches[0].clientY+e.touches[1].clientY)/2-r.top)/zz;apply(t0.z*dist(e.touches[0],e.touches[1])/Math.max(1,t0.d),cx,cy)}},{passive:false});
- map.addEventListener('touchend',e=>{if(e.touches.length<2)t0=null});
- if(controls)controls.onclick=e=>{const b=e.target.closest('[data-zoom]');if(b)apply(zoomNow()+Number(b.dataset.zoom)*.15,map.clientWidth/2,map.clientHeight/2)};
- // 사파리 자체 확대 막기
+ const ZMAX=1,ZMIN=.75;let zoom=ZMAX,dragged=false;const pointers=new Map();
+ const sync=()=>{if(!controls)return;controls.querySelector('[data-zoom="1"]').disabled=zoom>=ZMAX-.001;controls.querySelector('[data-zoom="-1"]').disabled=zoom<=ZMIN+.001};
+ const recenter=()=>{zoom=ZMAX;world.style.zoom=ZMAX;map.scrollLeft=HOME_PLAZA_CENTER-map.clientWidth/2;const hasParty=map.querySelector('.home-party-row .home-caption');map.scrollTop=HOME_LINEUP_OFFSET_Y+(hasParty?Math.max(0,832-map.clientHeight):Math.max(0,416-map.clientHeight/2));fitGap();sync()};
+ // 파티 카드가 아래 메뉴·어망·퀘스트 칸과 겹치지 않게 (12px 띄우기)
+ const fitGap=()=>{const sc=map.closest('.scene')||document;const caps=[...map.querySelectorAll('.home-caption')];if(!caps.length)return;
+  const bottom=Math.max(...caps.map(c=>box10(c).b));const L=Math.min(...caps.map(c=>box10(c).l)),R=Math.max(...caps.map(c=>box10(c).r));
+  const huds=[...sc.querySelectorAll('.mbar,.mnet,.mguide')].map(box10).filter(b=>b.w&&b.r>L&&b.l<R);if(!huds.length)return;
+  const top=Math.min(...huds.map(b=>b.t));const d=bottom-(top-12);if(d>0)map.scrollTop+=d};
+ recenter();setTimeout(recenter,60);setTimeout(recenter,400);
+ const center=()=>[map.clientWidth/2,map.clientHeight/2];
+ const point=e=>{const r=map.getBoundingClientRect(),[x,y]=center();const [dx,dy]=gdel(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);return [x+dx,y+dy]};
+ const adjust=(v,from,to)=>{const next=Math.max(ZMIN,Math.min(ZMAX,v));if(Math.abs(next-zoom)<.0005)return;const k=next/zoom;const L=(map.scrollLeft+from[0])*k-to[0],T=(map.scrollTop+from[1])*k-to[1];world.style.zoom=next;zoom=next;map.scrollLeft=L;map.scrollTop=T;sync()};
+ if(controls)controls.onclick=e=>{const b=e.target.closest('[data-zoom]');if(!b)return;const n=Number(b.dataset.zoom);if(n>0&&zoom+.125>=ZMAX)return recenter();adjust(zoom+n*.125,center(),center())};
+ const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ map.addEventListener('pointerdown',e=>{if(e.button!==0||pointers.size>=2)return;pointers.set(e.pointerId,point(e));if(pointers.size===2){dragged=true;for(const id of pointers.keys())try{map.setPointerCapture(id)}catch(_){}}});
+ map.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;const pos=point(e);if(!dragged&&dist(old,pos)<8)return;dragged=true;try{map.setPointerCapture(e.pointerId)}catch(_){}
+  const other=[...pointers].find(([id])=>id!==e.pointerId)?.[1];
+  if(other)adjust(zoom*dist(other,pos)/Math.max(1,dist(other,old)),mid(old,other),mid(pos,other));else{map.scrollLeft+=old[0]-pos[0];map.scrollTop+=old[1]-pos[1]}
+  pointers.set(e.pointerId,pos)});
+ const end=e=>{if(!pointers.delete(e.pointerId))return;if(dragged)window._dragged=Date.now();if(!pointers.size)dragged=false};
+ map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);map.addEventListener('pointerleave',e=>{if(!map.hasPointerCapture(e.pointerId))end(e)});
+ map.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();adjust(zoom*(e.deltaY>0?.92:1.08),center(),center())},{passive:false});
  ['gesturestart','gesturechange'].forEach(t=>map.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-}}
+};
 function zoomPlace(){if(SCENE!=='main')return;const sc=document.querySelector('#game .scene');const z=sc&&sc.querySelector('.home-zoom'),h=sc&&sc.querySelector('.mhunt');if(!z||!h)return;const H=box10(h);const tp=H.t-58<260?H.b+10:H.t-58;z.style.top=Math.round(tp)+'px';z.style.right=Math.round((sc.offsetWidth||1280)-H.r)+'px'}
 post7('main',()=>{setTimeout(zoomPlace,80)});addEventListener('resize',()=>setTimeout(zoomPlace,450));
 
@@ -249,3 +259,15 @@ window.hourAll=()=>openHourPlan();
   if(PTAB==='floor')b.innerHTML=`<table class="pt7"><thead><tr><th>믹스 (능력치마다 따로)</th><th>확률</th><th>보장</th></tr></thead><tbody><tr><td>기본</td><td>70%</td><td>두 부모 평균보다 4칸 아래까지</td></tr><tr><td>부모 닮기</td><td>30%</td><td>두 부모 평균보다 2칸 아래까지</td></tr></tbody></table><div class="pn7">예: 두 부모의 물공 1레벨 등급 평균이 SS면 아이 물공은 B 이상 (30%는 S 이상)<br>안정 시약을 넣은 능력치는 부모 자질 평균에 따라 B·A·S 이상을 보장해요</div>`}}
 
 })();
+
+// ---------- 성장치 표: 지금 성장치 ▲▼ (자질 성장치 + 성격 보너스와 비교) · ? 누르면 설명 ----------
+post7('detail',(a)=>{if(typeof DTAB==='undefined'||DTAB!=='stat'||typeof DVIEW7==='undefined'||DVIEW7!=='grow')return;const d=byUid(a||LASTARG7||'');if(!d)return;const g=document.querySelector('#game .scene .gt7');if(!g||g.dataset.a11)return;g.dataset.a11=1;
+ const I=gInfo(d);const s5=x=>x.slice(1).reduce((p,q)=>p+q,0);
+ const mark=(m,e)=>{const r=(m-e)/Math.max(1e-6,e);return Math.abs(r)<.005?'<i class="ar11 eq">＝</i>':r>0?'<i class="ar11 up">▲</i>':'<i class="ar11 dn">▼</i>'};
+ const rows=[...g.querySelectorAll('.gr7')];rows.forEach((row,i)=>{const c=row.children[4];if(!c||c.querySelector('.ar11'))return;
+  if(row.classList.contains('tot8'))c.insertAdjacentHTML('beforeend',mark(I.m[0]+s5(I.m),I.exp[0]+s5(I.exp)));else if(i<6)c.insertAdjacentHTML('beforeend',mark(I.m[i],I.exp[i]))});
+ const h=g.querySelector('.gh7');const hc=h&&h.children[4];if(hc&&!hc.querySelector('.q11b'))hc.insertAdjacentHTML('beforeend','<button class="q11b" onclick="event.stopPropagation();growHelp11(this)">?</button>')});
+window.growHelp11=el=>{document.querySelectorAll('.pop11').forEach(x=>x.remove());const g=document.getElementById('game'),r=box10(el);const p=document.createElement('div');p.className='pop11 gh11';
+ p.innerHTML=`<b>지금 성장치란?</b><span>레벨이 오를 때마다 능력치가 조금씩 붙어요</span><span>기준값 = <em>자질 성장치 + 성격 보너스</em></span><span>실제로는 운에 따라 기준보다 ±4% 안에서 더 또는 덜 붙어요</span><span><em>지금 성장치</em> = 지금까지 실제로 붙은 값의 평균</span><span><i class="ar11 up">▲</i> 기준보다 잘 컸어요 · <i class="ar11 dn">▼</i> 덜 컸어요 · <i class="ar11 eq">＝</i> 기준 그대로</span>`;
+ g.appendChild(p);const pw=p.offsetWidth,ph=p.offsetHeight;let x=r.l+r.w/2-pw/2,y=r.b+8;if(y+ph>(g.offsetHeight||720)-6)y=r.t-ph-8;const GW=g.offsetWidth||1280;p.style.right=Math.max(8,GW-(r.r+40))+'px';p.style.left='auto';p.style.top=y+'px';
+ setTimeout(()=>{const off=e=>{if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true)},0)};
