@@ -193,3 +193,5 @@
 #game .mhunt b,#game .mhunt span{grid-column:2;white-space:nowrap}
 #game .home-caption .level-readable{overflow:visible!important;width:auto!important;max-width:none!important;flex:none!important}
 #game .home-zoom button:disabled{opacity:1!important;background:#1a3242!important;color:#6f8188!important;border-color:#3d5560!important}
+#game .lab-reset11{min-height:41px;padding:0 14px;border-radius:12px;border:2px solid #ffd76a;background:#1a2a48;color:#ffd76a;font-size:16px;font-weight:900;white-space:nowrap}
+#game .lab-reset11:disabled{border-color:#3d5560;color:#6f8188;background:#14223a}

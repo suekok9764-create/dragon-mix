@@ -1144,7 +1144,7 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
  const tries=()=>m.querySelectorAll('.gztries i').forEach((x,i)=>x.className=i<t?'used':'');
  label();tries();
  const press=()=>{
-  if(finished||busy||t>=GZT||!m.isConnected)return;
+  if(finished||busy||t>=GZT||!m.isConnected||doneShown)return;
   busy=true;const started=performance.now(),i=t++;tries();
   const tense=eggs.some(e=>e.gz.steps[i]?.lv>=3);
   const near=eggs.some((e,j)=>{const st=e.gz.steps[i];return st&&st.lv>=Math.max(1,LB.length-2)});
@@ -1167,13 +1167,19 @@ mixGauge=function(eggs,info,multi){const m=document.createElement('div');m.class
   },wait);
   setTimeout(()=>{
    busy=false;if(!m.isConnected)return;
-   if(t>=GZT||lv.every(x=>x>=LB.length))finish();
+   if(t>=GZT||lv.every(x=>x>=LB.length))gzDone();
    else if(auto)press();
   },Math.max(0,500-(performance.now()-started)));
  };
  if(!multi)m.querySelector('.gwrap').addEventListener('click',event=>{
     if(!finished&&!auto&&!event.target.closest('button,input,a'))press();
  });
+ // 주입이 끝나면: 게이지가 어디까지 찼는지 보여주고 '확인하기'를 눌러야 알을 확인 (12-02)
+ let doneShown=false;const gzDone=()=>{if(doneShown||finished)return;doneShown=true;auto=false;
+  boxes.forEach((b,j)=>{const full=lv[j]>=LB.length;const star=SN[plan[Math.min(plan.length-1,lv[j])]?.star]||'';b.classList.add(full?'gzfull13':'gzstop13');
+   const pop=b.querySelector('.injection-status');pop.dataset.outcome=full?'full':'stop';pop.textContent=full?'게이지 가득!':`${lv[j]}칸에서 멈췄어요`;
+   const z=b.querySelector('.gzp');z.innerHTML=`<b class="gzfin">${full?'최고 단계 도달':'여기까지 채웠어요'}${star?` · ${star}`:''}</b>`});
+  const c=m.querySelector('.gbtns');c.innerHTML='<button class="btn gold gzok">확인하기</button>';c.querySelector('.gzok').onclick=e=>{e.stopPropagation();finish()}};
  const finish=()=>{
   if(finished)return;finished=true;
   const panel=m.querySelector('.gwrap');panel.classList.add('lab-result');if(sm)panel.classList.add('res8');

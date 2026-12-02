@@ -50,7 +50,7 @@ const remake=o=>{const sp=byId[o.sid];if(!sp||!o.r)return false;const aw=(o.aw||
   o.r=statsFor(tk(sp.t),z,null);const zz=zjOf11(sp,o.r,aw);o.g=zz;if(o.comp!==undefined||true)o.comp=zz;o.v11=2;if(o.acc!==undefined&&typeof ensureAcc==='function'){}return true};
 window.remake11=remake;
 
-const fix=()=>{if(typeof S==='undefined'||!S||!S.dragons)return setTimeout(fix,400);let n=0;S.dragons.forEach(d=>{if(d.v11!==2&&remake(d))n++});(S.eggs||[]).forEach(e=>{if(e.v11!==2&&remake(e))n++});(S.slots||[]).forEach(s=>{if(s&&s.egg&&s.egg.v11!==2&&remake(s.egg))n++});if(n){if(typeof save==='function')save(true);if(typeof SCENE!=='undefined'&&SCENE&&typeof go==='function')go(SCENE,typeof LASTARG7!=='undefined'?LASTARG7:undefined,true)}};fix();setInterval(()=>{if(typeof S!=="undefined"&&S&&S.dragons&&S.dragons.some(d=>d.v11!==2))fix()},3000);
+const fix=()=>{if(typeof S==='undefined'||!S||!S.dragons)return setTimeout(fix,400);if(S.mig11===2)return;let n=0;S.dragons.forEach(d=>{if(d.v11!==2&&remake(d))n++});(S.eggs||[]).forEach(e=>{if(e.v11!==2&&remake(e))n++});(S.slots||[]).forEach(s=>{if(s&&s.egg&&s.egg.v11!==2&&remake(s.egg))n++});S.mig11=2;if(typeof save==='function')save(true);if(n&&typeof SCENE!=='undefined'&&SCENE&&typeof go==='function'&&!document.querySelector('#game .modal'))go(SCENE,typeof LASTARG7!=='undefined'?LASTARG7:undefined,true)};fix();setInterval(()=>{if(typeof S!=='undefined'&&S&&S.dragons&&S.mig11!==2)fix()},3000);
 // ---------- 드래곤 상세 능력치 표: "1레벨" 칸 (처음 등급 · 값 · 누르면 등급 범위) ----------
 const LGN=['F','E','D','C','B','A','S','S+','SS'];
 window.lv1Info11=(d,i)=>{const sp=byId[d.sid];const g=lvG11(d.r[i]);const s=1+((d.r[i]||1)-1)*2/3;const L=sp.l[i];const b=lvBand11(g);
@@ -122,7 +122,7 @@ post7('main',()=>{setTimeout(zoomPlace,80)});addEventListener('resize',()=>setTi
 
 // ---------- 획득 팝업 (드빌3 "아이템 획득!" 느낌) ----------
 window.gainPop11=function(title,items,sub){document.querySelectorAll('.gp11').forEach(x=>x.remove());const g=document.getElementById('game');if(!g)return;
- const o=document.createElement('div');o.className='gp11';
+ const o=document.createElement('div');o.className='modal gp11';
  o.innerHTML=`<div class="gp11r"></div><div class="gp11b"><h2>${title}</h2><div class="gp11i">${items.map((it,k)=>`<div class="gp11c" style="animation-delay:${.15+k*.07}s">${it.ico}<b>${it.name}</b><i>×${fmt(it.n)}</i></div>`).join('')}</div>${sub?`<p>${sub}</p>`:''}<small>화면을 누르면 닫혀요</small></div>`;
  o.onclick=e=>{e.stopPropagation();o.remove()};g.appendChild(o)};
 // ---------- 어망 창 새로 ----------
@@ -199,13 +199,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 post7('mixpick',()=>{document.querySelectorAll('#game .mix-charge').forEach(c=>{const n=c.querySelector('strong');c.classList.add('mc11');if(n&&+n.textContent===0){c.classList.add('zero');c.innerHTML='<small>남은 횟수</small><b>다 씀</b>'}else if(n){const tot=(c.textContent.split('/')[1]||'').trim();c.innerHTML=`<small>남은 횟수</small><b>${n.textContent}</b><i>/${tot}</i>`}})});
 
 // ---------- 믹스 부모 고르기: 새로 들어올 때마다 필터는 "전체"로 ----------
-{const _go=go;go=function(name){try{if(name==='mixpick'&&SCENE!=='mixpick'&&typeof labFilters!=='undefined')labFilters.mixpick={t:new Set(),a:new Set()}}catch(e){}return _go.apply(this,arguments)}}
+// 믹스 부모 고르기: 골라 둔 별 등급·속성 그대로 유지 (껐다 켜도) · 초기화 버튼
+{const KEY='dml_mixf';const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof labFilters!=='undefined')labFilters.mixpick={t:new Set(o.t||[]),a:new Set(o.a||[])}}catch(e){}};
+ const keep=()=>{try{const f=labFilters.mixpick;localStorage.setItem(KEY,JSON.stringify({t:[...f.t],a:[...f.a]}))}catch(e){}};
+ const _go=go;go=function(name){try{if(SCENE==='mixpick')keep();if(name==='mixpick')load()}catch(e){}return _go.apply(this,arguments)};
+ if(typeof useMixParent==='function'){window.useMixParent=useMixParent=function(uid){const d=byUid(uid);if(!d||!MIXOK()||SNUM(byId[d.sid].t)===7)return;const first=mixLeft(d)>0;MIXP.a=first?uid:null;MIXP.b=first?null:uid;MIXP.pickFor=first?'b':'a';closeModal();go('mixpick')}}
+ if(typeof labFilterBar==='function'){const _lfb=labFilterBar;window.labFilterBar=labFilterBar=function(scene){const h=_lfb.apply(this,arguments);if(scene!=='mixpick')return h;const f=labFilters.mixpick;const on=f.t.size||f.a.size;return h.replace(/<\/div>$/,`<button class="lab-reset11" ${on?'':'disabled'} onclick="labFilters.mixpick={t:new Set(),a:new Set()};try{localStorage.removeItem('${KEY}')}catch(e){}go('mixpick',undefined,true)">↺ 초기화</button></div>`)}}
+ window.mixFKeep11=keep;}
 
 // ---------- 한 마리 부화: 드빌3 느낌 연출 (알 흔들림 → 번쩍 깨짐 → 드래곤 크게 등장 → 등급 탕 → 성격 오라) ----------
 {const _hs=hresShow7;hresShow7=function(animate){if(!animate||HRES7.length!==1||matchMedia('(prefers-reduced-motion: reduce)').matches)return _hs.apply(this,arguments);
  const args=arguments,d=byUid(HRES7[0]);if(!d)return _hs.apply(this,args);const sp=byId[d.sid],col=rarityColor(sp.t,d.p3);
  const ta=d.pers&&typeof TRAIT_ART!=='undefined'&&TRAIT_ART.get?TRAIT_ART.get(d.pers):null;
- const g=document.getElementById('game');const o=document.createElement('div');o.className='hx11';o.style.setProperty('--c',col);
+ const g=document.getElementById('game');const o=document.createElement('div');o.className='modal hx11';o.style.setProperty('--c',col);
  o.innerHTML=`<div class="hx-rays"></div><div class="hx-egg">${eggSvg(sp,'',1.6)}</div><div class="hx-flash"></div>
   <div class="hx-dr"><img src="${img(sp.id)}" alt=""></div><div class="hx-slash"></div>
   <div class="hx-info"><div class="hx-stars">${collectionStars(sp.t,30,d.p3)}</div><div class="hx-name">${ai(sp.a,36)}<b>${esc(d.nick||sp.n)}</b></div>
@@ -285,3 +291,4 @@ function hudGap11(){if(typeof SCENE==='undefined'||SCENE!=='main')return;const s
  // 확대 버튼은 자동 사냥 칸 아래 12px
  const z=q('.home-zoom'),h=q('.mhunt');if(z&&h){const H=box10(h);z.style.top=Math.round(H.b+G12)+'px';z.style.right=Math.round((sc.offsetWidth||1280)-H.r)+'px'}}
 post7('main',()=>{[90,160,450].forEach(t=>setTimeout(hudGap11,t))});addEventListener('resize',()=>setTimeout(hudGap11,500));
+{const _ho=hatchOne;window.hatchOne=hatchOne=function(){const d=_ho.apply(this,arguments);if(d)d.v11=2;return d}}

@@ -1,0 +1,52 @@
+/* ===== 13: 손조작 전투 · 리더 아이콘 · 상태 턴 ===== */
+#game .st13{display:inline-flex;align-items:center;gap:2px;margin-left:3px;padding:0 5px;border-radius:6px;font-size:12px;font-weight:900;color:#111}
+#game .st13 b{font-size:11px;padding:0 3px;border-radius:5px;background:#0006;color:#fff}
+/* 손조작: 아래 스킬 줄 숨기고 오른쪽 패널 */
+#game.man13 #skillbar{display:none!important}
+#game.man13 .wait11{display:none!important}
+#game .mp13{position:absolute;right:16px;bottom:14px;z-index:40;display:flex;flex-direction:row;align-items:flex-end;gap:12px;background:none;border:0;padding:0}
+#game .sk13{position:relative;width:112px;height:112px;border-radius:24px;border:3px solid #4f6fa8;background:radial-gradient(circle at 50% 35%,#24407a,#0e1a3a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;color:#fff;cursor:pointer;transition:transform .12s;box-shadow:0 6px 14px #000a}
+#game .sk13>img,#game .sk13>div:first-child,#game .sk13>svg{width:72px!important;height:72px!important;border-radius:16px}
+#game .sk13 span{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 2px 3px #000}
+#game .sk13.u{border-color:#ff8787}#game .sk13.b{border-color:#74c0fc}
+#game .sk13.on{border-color:#ffd76a;box-shadow:0 0 0 4px #ffd76a66,0 0 20px #ffd76a;transform:translateY(-6px) scale(1.04)}
+#game .sk13.cd{filter:grayscale(.85) brightness(.7)}
+#game .sk13 em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:38px;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;border-radius:20px;background:#0007}
+#game .sk13 em small{font-size:16px;margin-left:2px}
+#game .sk13.ps{width:76px;height:76px;border-radius:18px;border-color:#9775fa;background:radial-gradient(circle at 50% 35%,#3a2a78,#1d1740)}
+#game .sk13.ps>*:first-child{width:40px!important;height:40px!important}
+#game .sk13.ps span{font-size:13px}
+#game .ski13{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:10px;background:#2b3a70;font-size:16px}
+/* 차례 표시: 발밑 금빛 고리 + 머리 위 작은 ▼ */
+#field .me13 .body::before{content:'';position:absolute;left:50%;bottom:-4px;width:150px;height:34px;transform:translateX(-50%);border-radius:50%;border:3px solid #ffd76a;box-shadow:0 0 14px #ffd76a,inset 0 0 10px #ffd76a88;animation:me13 1.6s ease-in-out infinite;pointer-events:none}
+#field .me13::before{content:'▼';position:absolute;left:50%;top:-26px;transform:translateX(-50%);color:#ffd76a;font-size:18px;text-shadow:0 0 6px #000;animation:me13b 1s ease-in-out infinite}
+@keyframes me13{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes me13b{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+/* 대상 표시 */
+#field .tg13{cursor:pointer}
+#field .tg13 .body::after{content:'';position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #ff6b6b;opacity:.9;animation:tg13 2.4s linear infinite;pointer-events:none}
+#field .tg13.all13 .body::after{border-style:solid;border-color:#ff922b}
+@keyframes tg13{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#field .hl13 .body{animation:hl13 .45s ease-in-out 3}
+@keyframes hl13{50%{filter:brightness(1.6) drop-shadow(0 0 16px #ffd76a)}}
+/* 말풍선 */
+#game .bb13{position:absolute;z-index:200;max-width:520px;display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-radius:16px;background:#0c1630f4;border:2px solid #ffd76a;box-shadow:0 8px 24px #000a;color:#fff;pointer-events:auto}
+#game .bb13 b{font-size:18px;color:#ffd76a;white-space:nowrap}
+#game .bb13 small{font-size:13px;color:#9ec5ff;font-weight:800;white-space:nowrap}
+#game .bb13 span{font-size:16px;line-height:1.45;color:#e8eeff;word-break:keep-all}
+/* 리더 스킬: 왼쪽 위 작게 */
+#game .ldl9.battle-lead{display:none!important}
+#game .ld13{position:absolute;left:14px;top:146px;z-index:30;display:flex;align-items:center;gap:6px}
+#game .ldc13{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid #ffd76a;background:radial-gradient(#3a2f10,#0b1230);display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px #ffd76a55}
+#game .ldc13 img{width:28px;height:28px}
+#game .ldf13{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid #9ec5ff;overflow:hidden;background:#1b2550}
+#game .ldf13 img{width:100%;height:100%;object-fit:cover}
+#game .mr13{padding:4px 10px;border-radius:999px;background:#2a1f05e8;border:2px solid #ffd76a;color:#ffd76a;font-size:14px;font-weight:900;white-space:nowrap;cursor:pointer}
+/* 믹스 주입 끝: 결과 게이지 · 확인하기 */
+#game .gbox.gzfull13 .ggs{box-shadow:0 0 0 3px #ffd76a,0 0 22px #ffd76a;border-radius:10px;animation:gzf13 1s ease-in-out infinite}
+@keyframes gzf13{50%{box-shadow:0 0 0 3px #fff3b0,0 0 34px #ffd76a}}
+#game .gbox.gzstop13 .ggs{box-shadow:0 0 0 2px #9ec5ff88;border-radius:10px}
+#game .gzfin{font-size:18px;color:#ffd76a;white-space:nowrap}
+#game .gbox.gzstop13 .gzfin{color:#cfe3ff}
+#game .gzok{min-width:220px;min-height:58px;font-size:22px;animation:gzok13 1.2s ease-in-out infinite}
+@keyframes gzok13{50%{transform:scale(1.05)}}
