@@ -10,28 +10,32 @@ function card(title,x,hot){const s=sum(x);
 <span style="font-size:16px;white-space:nowrap">드래곤 ${s.dr}마리</span>
 <span style="font-size:16px;white-space:nowrap">골드 ${typeof fmt==='function'?fmt(s.gold):s.gold}</span>
 <span style="font-size:15px;color:#cfd6ff;white-space:nowrap">${when(s.t)} · ${ago(s.t)}</span></div>`}
-async function openSync(){
+async function openSync(conflict){
  if(typeof DB==='undefined'||!DB||typeof MYID==='undefined'||!MYID){toast('인터넷에 연결된 뒤 다시 눌러 주세요');return}
  const m=document.createElement('div');m.className='modal';m.style.zIndex=130;
- m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;position:relative"><b style="font-size:22px">최신 기록 불러오기</b>
+ m.innerHTML=`<div class="glass pop" style="width:640px;padding:22px;position:relative"><b style="font-size:22px">${conflict?'기록이 두 개예요 · 골라 주세요':'최신 기록 불러오기'}</b>
 <button class="btn gray" style="position:absolute;right:14px;top:14px;padding:6px 12px" id="syx">✕</button>
 <div id="sybody" style="margin-top:14px;font-size:16px;text-align:center">서버 기록을 확인하는 중…</div></div>`;
  $('#game').appendChild(m);m.querySelector('#syx').onclick=()=>m.remove();
  let rem=null,rt=0;
- try{const sv=await DB.collection('data/users/'+MYID).doc('save').get();const d=sv&&(sv.data?sv.data():sv);if(d&&d.json){rem=JSON.parse(d.json);rt=d.t||rem.last||0}}catch(e){console.warn(e)}
+ if(window.SYNC_CONFLICT){rem=window.SYNC_CONFLICT.rem;rt=window.SYNC_CONFLICT.rt}
+ else{try{const sv=await DB.collection('data/users/'+MYID).doc('save').get();const d=sv&&(sv.data?sv.data():sv);if(d&&d.json){rem=JSON.parse(d.json);rt=d.t||rem.last||0}}catch(e){console.warn(e)}}
+ let bk=null;try{const j=localStorage.getItem('dml2_bak');if(j){bk=JSON.parse(j);if(JSON.stringify(sum(bk))===JSON.stringify(sum(S)))bk=null}}catch(e){}
  const b=m.querySelector('#sybody');
- if(!rem){b.textContent='서버에 저장된 기록이 없어요.';return}
- const remNew=(rem.last||rt)>(S.last||0);
- b.innerHTML=`<div style="display:flex;gap:12px">${card('서버 기록',rem,remNew)}${card('이 기기',S,!remNew)}</div>
-<div style="margin:12px 0 4px;font-size:15px;color:#cfd6ff">고른 기록으로 맞추고 게임을 다시 켜요</div>
-<div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
-<button class="btn" id="sypull" style="padding:12px 18px;font-size:17px">서버 기록 불러오기</button>
-<button class="btn gray" id="sypush" style="padding:12px 18px;font-size:17px">이 기기 기록 올리기</button></div>`;
- b.querySelector('#sypull').onclick=()=>{try{clearTimeout(saveTimer)}catch(e){}dirty=false;window.KICKED=true;S=rem;
-  try{localStorage.setItem('dml2',JSON.stringify(rem));localStorage.setItem('dmSyncT',String(rt))}catch(e){}
-  b.innerHTML='서버 기록으로 바꿨어요. 다시 켜는 중…';setTimeout(()=>location.reload(),500)};
- b.querySelector('#sypush').onclick=()=>{confirmBox('이 기기 기록으로 서버 기록을 덮을까요?<br>다른 기기의 최근 진행은 사라져요.',async()=>{
-  window.KICKED=false;dirty=true;try{SYNCED=true}catch(e){}await pushSave();b.innerHTML='이 기기 기록을 올렸어요. 다른 기기는 다시 켜면 이 기록으로 맞춰져요.'})};
+ if(!rem&&!bk){b.textContent='서버에 저장된 기록이 없어요.';return}
+ const remNew=rem&&(rem.last||rt)>(S.last||0);
+ b.innerHTML=`<div style="display:flex;gap:12px">${rem?card('서버 기록',rem,remNew):''}${card('이 기기',S,!remNew)}${bk?card('이 기기 백업',bk,false):''}</div>
+<div style="margin:12px 0 4px;font-size:15px;color:#cfd6ff">${conflict?'이 기기에 더 진행된 기록이 있어서 멈췄어요. 맞는 쪽을 골라 주세요':'고른 기록으로 맞추고 게임을 다시 켜요'}</div>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+${rem?'<button class="btn" id="sypull" style="padding:12px 18px;font-size:17px">서버 기록 불러오기</button>':''}
+<button class="btn gray" id="sypush" style="padding:12px 18px;font-size:17px">이 기기 기록 올리기</button>
+${bk?'<button class="btn gray" id="sybak" style="padding:12px 18px;font-size:17px">백업 되살리기</button>':''}</div>`;
+ const up=async()=>{window.SYNC_CONFLICT=null;window.KICKED=false;try{SYNCED=true}catch(e){}dirty=true;await pushSave()};
+ const pull=b.querySelector('#sypull');if(pull)pull.onclick=()=>{try{clearTimeout(saveTimer)}catch(e){}dirty=false;window.KICKED=true;window.SYNC_CONFLICT=null;
+  try{if(S&&S.started){localStorage.setItem('dml2_bak',JSON.stringify(S));localStorage.setItem('dml2_bakT',String(Date.now()))}localStorage.setItem('dml2',JSON.stringify(rem));localStorage.setItem('dmSyncT',String(rt))}catch(e){}
+  S=rem;b.innerHTML='서버 기록으로 바꿨어요. 다시 켜는 중…';setTimeout(()=>location.reload(),500)};
+ b.querySelector('#sypush').onclick=()=>{confirmBox('이 기기 기록으로 서버 기록을 덮을까요?<br>다른 기기의 최근 진행은 사라져요.',async()=>{await up();m.remove();toast('이 기기 기록을 올렸어요')})};
+ const bb=b.querySelector('#sybak');if(bb)bb.onclick=()=>{confirmBox('백업해 둔 이 기기 기록으로 되돌릴까요?<br>서버 기록도 이걸로 바뀌어요.',async()=>{S=bk;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}await up();b.innerHTML='백업 기록으로 되돌렸어요. 다시 켜는 중…';setTimeout(()=>location.reload(),600)})};
 }
 window.openSync=openSync;
 function addRow(){const g=document.querySelector('.modal:last-child .glass');if(!g||g.querySelector('#syncrow'))return;

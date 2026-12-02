@@ -1177,8 +1177,10 @@ async function boot(){fit();(new Image()).src='img/mainbg.webp';(new Image()).sr
   const syncT=+(localStorage.getItem('dmSyncT')||0),rt=data.t||rem.last||0;
   // 다른 기기가 마지막으로 맞춘 뒤에 저장했으면 서버 기록이 최신 (예전엔 드래곤 수로 비교해서, 믹스로 드래곤이 줄면 옛 기록이 덮어쓰는 문제가 있었음)
   const remoteNewer=!S.started||pull||(syncT?rt>syncT+2000:(rem.last||0)>LT);
-  if(remoteNewer){S=rem;try{localStorage.setItem('dml2',JSON.stringify(S));localStorage.setItem('dmSyncT',String(rt))}catch(e){}offline();go(SCENE==='battle'?'main':SCENE)}else if(LT>(rem.last||0)){dirty=true;pushSave()}else{try{localStorage.setItem('dmSyncT',String(rt))}catch(e){}}}else if(S.started)save(true);
-  SYNCED=true;if(dirty)pushSave();
+  const bak=()=>{try{if(S&&S.started){localStorage.setItem('dml2_bak',JSON.stringify(S));localStorage.setItem('dml2_bakT',String(Date.now()))}}catch(e){}};
+  if(remoteNewer&&S.started&&!pull&&pg(S)>pg(rem)){bak();window.SYNC_CONFLICT={rem,rt};setTimeout(()=>{try{openSync(true)}catch(e){}},600)}
+  else if(remoteNewer){bak();S=rem;try{localStorage.setItem('dml2',JSON.stringify(S));localStorage.setItem('dmSyncT',String(rt))}catch(e){}offline();go(SCENE==='battle'?'main':SCENE)}else if(LT>(rem.last||0)){dirty=true;pushSave()}else{try{localStorage.setItem('dmSyncT',String(rt))}catch(e){}}}else if(S.started)save(true);
+  if(!window.SYNC_CONFLICT){SYNCED=true;if(dirty)pushSave()}
   if(S.started)await pushProfile();
   DB.collection('chat').orderBy('t','desc').limit(30).onSnapshot(sn=>{const arr=[];(sn.forEach?sn:{forEach:f=>(sn.docs||[]).forEach(f)}).forEach(d=>arr.push({id:d.id,...d.data()}));CHAT=arr;arr.slice().reverse().forEach(chatLine)})}catch(e){console.warn('db',e)}}
  setInterval(()=>{if(dirty)pushSave()},60000);clearInterval(FTICK);FTICK=setInterval(fishGlobal,5000)}
