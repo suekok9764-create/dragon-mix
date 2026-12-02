@@ -65,7 +65,7 @@ const uni=(sid,comp)=>{if(!window.zjOf11||!window.lvG11)return null;const sp=byI
 // 드래곤 최대 500마리 (기록이 너무 커지면 서버 저장이 막혀서)
 const DRAGON_CAP=500;
 window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&&S.dragons&&S.dragons.length>=DRAGON_CAP}catch(e){return false}};
- const msg=()=>{try{toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
+ const msg=()=>{try{if(S.dragons.length>DRAGON_CAP)openCapClean();else toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
  ['hatchSlot','hatchAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(full()){msg();return}return f.apply(this,arguments)}});
 },0));
 // 쩡런 최종 복구: 태초·신화+ 임시 지급분은 전부 빼고, 자질 S 6성 신화+ 4마리 + 5성 빛·어둠 1마리씩
@@ -79,3 +79,28 @@ window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&
  const L5=DR.filter(d=>d.t==='5성 전설');mk(pick(L5.filter(d=>d.a==='빛')).id);mk(pick(L5.filter(d=>d.a==='어둠')).id);
  S.fixes.r1202=S.fixes.r1202||1;S.fixes.r1202b=S.fixes.r1202c=S.fixes.r1202d=S.fixes.r1202e=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
  setTimeout(()=>{try{confirmBox('기록 복구<br>자질 S 6성 신화+ 4마리 · 5성 빛·어둠 1마리씩<br>드래곤이 500마리를 넘었어요 · 믹스 재료로 정리해 주세요',()=>{})}catch(e){toast('기록 복구: 6성 신화+ 4마리 · 5성 2마리')}},2500)})();
+// 500마리 넘으면 정리 창 (추천대로 놓아주기)
+function capTargets(n){const keep=new Set([...(S.party||[]),...Object.values(S.dex||{}).map(v=>v&&v.uid).filter(Boolean)]);
+ const rank=d=>STARS.indexOf(byId[d.sid].t)*100+G.indexOf(d.comp)*10+Math.min(9,Math.floor((d.lv||1)/10));
+ return S.dragons.filter(d=>!keep.has(d.uid)&&!d.lock&&!d.fix&&byId[d.sid]).sort((a,b)=>rank(a)-rank(b)).slice(0,n)}
+window.openCapClean=function(){const over=S.dragons.length-DRAGON_CAP;if(over<=0)return;document.querySelectorAll('.modal.cap14').forEach(x=>x.remove());
+ const L=capTargets(over);const grp={};L.forEach(d=>{const t=byId[d.sid].t;grp[t]=(grp[t]||0)+1});
+ const gold=L.reduce((a,d)=>a+(typeof relGold==='function'?relGold(byId[d.sid].t):0),0);
+ const m=document.createElement('div');m.className='modal cap14';m.style.zIndex=125;
+ m.innerHTML=`<div class="glass pop" style="width:600px;padding:24px;position:relative;text-align:center">
+<button class="btn gray" style="position:absolute;right:14px;top:14px;padding:6px 12px" onclick="this.closest('.modal').remove()">✕</button>
+<b style="font-size:24px;color:#ffe28a">드래곤이 너무 많아요</b>
+<div style="font-size:30px;margin:10px 0 2px"><b style="color:#ff8a8a">${S.dragons.length}</b> / ${DRAGON_CAP}마리</div>
+<div style="font-size:16px;color:#cfd6ff">${over}마리를 정리해야 다시 부화할 수 있어요</div>
+<div style="margin:16px 0 8px;font-size:17px">추천: 파티·도감 대표·잠금이 아닌 낮은 등급부터</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.entries(grp).map(([t,n])=>`<span style="padding:6px 12px;border-radius:12px;background:#0b1230;border:2px solid #4f6fa8;font-size:16px;white-space:nowrap">${t} ${n}마리</span>`).join('')}</div>
+<div style="margin:12px 0 4px;font-size:16px">받는 것: 골드 ${typeof fmt==='function'?fmt(gold):gold}${L.some(d=>STARS.indexOf(byId[d.sid].t)>=3)?' · 각성의 정수':''}</div>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+<button class="btn gray" style="padding:12px 20px;font-size:17px" onclick="this.closest('.modal').remove();go('list')">직접 고르기</button>
+<button class="btn" id="capgo" style="padding:12px 20px;font-size:17px">추천대로 ${L.length}마리 놓아주기</button></div></div>`;
+ $('#game').appendChild(m);
+ m.querySelector('#capgo').onclick=()=>{confirmBox(`${L.length}마리를 놓아줄까요?<br>되돌릴 수 없어요.`,()=>{const ids=new Set(L.map(d=>d.uid));let g=0;L.forEach(d=>{g+=typeof relGold==='function'?relGold(byId[d.sid].t):0;try{essGive(d)}catch(e){}});
+  S.gold+=g;S.dragons=S.dragons.filter(d=>!ids.has(d.uid));save(true);m.remove();try{go(SCENE,undefined,true)}catch(e){}toast(`${ids.size}마리 정리 · 골드 ${g} 받았어요`)})}};
+// 부화 막힐 때와 켤 때 한 번 띄우기
+(function capWatch(){const ok=(()=>{try{return S&&S.started&&S.dragons}catch(e){return false}})();if(!ok){setTimeout(capWatch,2000);return}
+ setTimeout(()=>{try{if(S.dragons.length>DRAGON_CAP&&!document.querySelector('.modal'))openCapClean()}catch(e){}},6000)})();
