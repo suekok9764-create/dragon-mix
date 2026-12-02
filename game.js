@@ -154,15 +154,23 @@ const needExp=L=>Math.round(40*Math.pow(L,2.6));
 // ===== 저장 =====
 let S=null,DB=null,USER=null,MYID=null,saveTimer=null,dirty=false;
 function fresh(){return {v:1,gv:2,gold:5000,coin:10,hour:10,nest:5,gnest:0,dragons:[],eggs:[],slots:[null,null,null,null,null],party:[],dex:{},prog:{},quest:0,mixRewardPoints:0,cnt:{hatch:0,mix:0,clear:0,reg:0,capture:0},lab:{lv:1,exp:0},last:Date.now(),started:false,auto:false,speed:1,cur:null}}
-function save(now){dirty=true;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}
+let LSFAILT=0;function save(now){dirty=true;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){if(Date.now()-LSFAILT>600000){LSFAILT=Date.now();try{toast('이 기기 저장 공간이 가득 찼어요 · 서버에는 계속 저장돼요')}catch(x){}}}
  clearTimeout(saveTimer);saveTimer=setTimeout(pushSave,now?300:4000)}
 let SYNCED=false;
 // 저장 크기 줄이기: 1MB 넘으면 서버(파이어스토어)가 저장을 거부해서, 큰 기록은 압축해서 저장
 async function packSave(o){const raw=JSON.stringify(o);if(raw.length<700000||typeof CompressionStream==='undefined')return {json:raw};
  const u=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return {z:btoa(b)}}
-async function unpackSave(d){if(!d)return null;if(d.z){const b=atob(d.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).text())}if(d.json)return JSON.parse(d.json);return null}
+// 1MB 벽 없애기: 큰 기록은 여러 칸(문서)으로 나눠 저장 · a/b 두 벌을 번갈아 써서 쓰는 도중에도 이전 벌이 온전히 남음
+async function writeBig(name,obj,t){const pk=await packSave(obj);const kind=pk.z!==undefined?'z':'json',str=pk[kind];const col=DB.collection('data/users/'+MYID);
+ if(str.length<=900000){await col.doc(name).set({[kind]:str,t});return}
+ const CH=800000,N=Math.ceil(str.length/CH);let prev='';try{prev=localStorage.getItem('dmSet_'+name)||''}catch(e){}const set=prev==='a'?'b':'a';
+ for(let i=0;i<N;i++)await col.doc(name+'_'+set+i).set({d:str.slice(i*CH,(i+1)*CH),t});
+ await col.doc(name).set({chunks:N,set,kind,name,t});try{localStorage.setItem('dmSet_'+name,set)}catch(e){}}
+async function unpackSave(d){if(!d)return null;
+ if(d.chunks){const col=DB.collection('data/users/'+MYID);const parts=await Promise.all(Array.from({length:d.chunks},(_,i)=>col.doc(d.name+'_'+d.set+i).get()));const str=parts.map(p=>{const x=p.data?p.data():p;return x&&x.d||''}).join('');return unpackSave({[d.kind]:str})}
+ if(d.z){const b=atob(d.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).text())}if(d.json)return JSON.parse(d.json);return null}
 let SAVEFAILT=0;
-async function pushSave(){if(!DB||!MYID||!dirty||!SYNCED)return;dirty=false;const t=Date.now();try{const pk=await packSave(S);if((pk.json||pk.z).length>1040000)throw new Error('too big');await DB.collection('data/users/'+MYID).doc('save').set({...pk,t});try{localStorage.setItem('dmSyncT',String(t))}catch(x){}await pushProfile()}catch(e){dirty=true;console.warn(e);if(Date.now()-SAVEFAILT>600000){SAVEFAILT=Date.now();try{toast('서버 저장이 안 됐어요 · 이 기기 기록은 남아 있어요')}catch(x){}}}}
+async function pushSave(){if(!DB||!MYID||!dirty||!SYNCED)return;dirty=false;const t=Date.now();try{await writeBig('save',S,t);try{localStorage.setItem('dmSyncT',String(t))}catch(x){}await pushProfile()}catch(e){dirty=true;console.warn(e);if(Date.now()-SAVEFAILT>600000){SAVEFAILT=Date.now();try{toast('서버 저장이 안 됐어요 · 이 기기 기록은 남아 있어요')}catch(x){}}}}
 async function pushProfile(){if(!DB||!MYID)return;const {best,party,partner}=localProfile();
  try{await DB.doc('profiles/'+MYID).set({lab:S.lab.lv,best,party,partner,avatar:S.avatar||null,dex:S.dex,pw:best.reduce((a,b)=>a+b.pw,0),etw:S.etw?S.etw.wf:0,etwk:S.etw?S.etw.week:0,t:Date.now()})}catch(e){console.warn(e)}}
 function bestFour(){return [...S.dragons].sort((a,b)=>power(stats(b))-power(stats(a))).slice(0,4)}

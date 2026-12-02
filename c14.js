@@ -42,7 +42,9 @@ function addRow(){const g=document.querySelector('.modal:last-child .glass');if(
  // 깃허브로 옮기기·기록 옮기기(내보내기/가져오기)는 빼기
  [...g.querySelectorAll('div')].filter(d=>/^\s*(🚚\s*)?깃허브로 옮기기/.test(d.textContent)||/^\s*기록 옮기기/.test(d.textContent)).forEach(d=>{let x=d;while(x.parentElement&&x.parentElement!==g&&!x.parentElement.classList.contains('set8g')&&x.parentElement.textContent.trim()===x.textContent.trim())x=x.parentElement;x.remove()});
  const grid=g.querySelector('.set8g');if(grid){const b=document.createElement('button');b.className='btn';b.id='syncrow';b.textContent='🔄 최신 기록 불러오기';b.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openSync()};grid.appendChild(b);
-  const b2=document.createElement('button');b2.className='btn';b2.textContent='💾 기록 백업하기';b2.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openBackup()};grid.appendChild(b2);return}
+  const b2=document.createElement('button');b2.className='btn';b2.textContent='💾 기록 백업하기';b2.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openBackup()};grid.appendChild(b2);
+  let sz=0;try{sz=JSON.stringify(S).length}catch(e){}const pct=Math.min(100,Math.round(sz/4500000*100));const col=pct>=80?'#ff7b7b':pct>=60?'#ffd76a':'#7dffb0';
+  grid.insertAdjacentHTML('afterend',`<div style="margin-top:12px;display:flex;align-items:center;gap:10px;font-size:15px;white-space:nowrap"><span>저장 공간</span><span style="flex:1;height:12px;border-radius:6px;background:#0008;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${col}"></i></span><b style="color:${col}">${pct}%</b><span style="color:#cfd6ff">드래곤 ${S.dragons.length}/${DRAGON_CAP} · 알 ${S.eggs.length}</span></div>`);return}
  g.insertAdjacentHTML('beforeend',`<div id="syncrow" style="margin-top:14px;padding-top:12px;border-top:1px solid #ffffff22;display:flex;align-items:center;gap:10px">
 <div style="flex:1;min-width:0"><b style="font-size:16px">기기마다 기록이 달라요?</b><div style="font-size:13px;color:#cfd6ff">폰·컴퓨터 기록을 비교해서 최신으로 맞춰요</div></div>
 <button class="btn" style="padding:10px 14px;font-size:15px;white-space:nowrap" onclick="this.closest('.modal').remove();openSync()">최신 기록 불러오기</button></div>`)}
@@ -66,7 +68,7 @@ const uni=(sid,comp)=>{if(!window.zjOf11||!window.lvG11)return null;const sp=byI
  S.fixes[r.id]=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
  if(msg.length)setTimeout(()=>{try{confirmBox('기록이 되돌아간 만큼 복구했어요<br>'+msg.join(' · '),()=>{})}catch(e){toast('기록 복구: '+msg.join(' · '))}},800)})();
 // 드래곤 최대 500마리 (기록이 너무 커지면 서버 저장이 막혀서)
-const DRAGON_CAP=500;
+const DRAGON_CAP=1000;
 window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&&S.dragons&&S.dragons.length>=DRAGON_CAP}catch(e){return false}};
  const msg=()=>{try{if(S.dragons.length>DRAGON_CAP)openCapClean();else toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
  ['hatchSlot','hatchAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(full()){msg();return}return f.apply(this,arguments)}});
@@ -81,7 +83,7 @@ window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&
  const M=DR.filter(d=>d.t==='6성 신화+');const LDm=M.filter(d=>d.a==='빛'||d.a==='어둠').map(d=>d.id),ELm=M.filter(d=>d.a!=='빛'&&d.a!=='어둠').map(d=>d.id);mk(pick(LDm),'S');for(let i=0;i<3;i++)mk(pick(ELm),'S');
  const L5=DR.filter(d=>d.t==='5성 전설');mk(pick(L5.filter(d=>d.a==='빛')).id);mk(pick(L5.filter(d=>d.a==='어둠')).id);
  S.fixes.r1202=S.fixes.r1202||1;S.fixes.r1202b=S.fixes.r1202c=S.fixes.r1202d=S.fixes.r1202e=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
- setTimeout(()=>{try{confirmBox('기록 복구<br>자질 S 6성 신화+ 4마리 · 5성 빛·어둠 1마리씩<br>드래곤이 500마리를 넘었어요 · 믹스 재료로 정리해 주세요',()=>{})}catch(e){toast('기록 복구: 6성 신화+ 4마리 · 5성 2마리')}},2500)})();
+ setTimeout(()=>{try{confirmBox('기록 복구<br>자질 S 6성 신화+ 4마리 · 5성 빛·어둠 1마리씩',()=>{})}catch(e){toast('기록 복구: 6성 신화+ 4마리 · 5성 2마리')}},2500)})();
 // 500마리 넘으면 정리 창 (추천대로 놓아주기)
 function capTargets(n){const keep=new Set([...(S.party||[]),...Object.values(S.dex||{}).map(v=>v&&v.uid).filter(Boolean)]);
  const rank=d=>STARS.indexOf(byId[d.sid].t)*100+G.indexOf(d.comp)*10+Math.min(9,Math.floor((d.lv||1)/10));
@@ -102,26 +104,38 @@ window.openCapClean=function(){const over=S.dragons.length-DRAGON_CAP;if(over<=0
 <button class="btn gray" style="padding:12px 20px;font-size:17px" onclick="this.closest('.modal').remove();go('list')">직접 고르기</button>
 <button class="btn" id="capgo" style="padding:12px 20px;font-size:17px">추천대로 ${L.length}마리 놓아주기</button></div></div>`;
  $('#game').appendChild(m);
- m.querySelector('#capgo').onclick=()=>{confirmBox(`${L.length}마리를 놓아줄까요?<br>되돌릴 수 없어요.`,()=>{const ids=new Set(L.map(d=>d.uid));let g=0;L.forEach(d=>{g+=typeof relGold==='function'?relGold(byId[d.sid].t):0;try{essGive(d)}catch(e){}});
+ m.querySelector('#capgo').onclick=()=>{confirmBox(`${L.length}마리를 놓아줄까요?<br>되돌릴 수 없어요.`,async()=>{try{await autoBackup(true)}catch(e){}const ids=new Set(L.map(d=>d.uid));let g=0;L.forEach(d=>{g+=typeof relGold==='function'?relGold(byId[d.sid].t):0;try{essGive(d)}catch(e){}});
   S.gold+=g;S.dragons=S.dragons.filter(d=>!ids.has(d.uid));save(true);m.remove();try{go(SCENE,undefined,true)}catch(e){}toast(`${ids.size}마리 정리 · 골드 ${g} 받았어요`)})}};
 // 부화 막힐 때와 켤 때 한 번 띄우기
 (function capWatch(){const ok=(()=>{try{return S&&S.started&&S.dragons}catch(e){return false}})();if(!ok){setTimeout(capWatch,2000);return}
  setTimeout(()=>{try{if(S.dragons.length>DRAGON_CAP&&!document.querySelector('.modal'))openCapClean()}catch(e){}},6000)})();
 
-// ===== 기록 백업하기: 서버에 따로 한 벌 저장 · 되돌리기 =====
+// ===== 기록 백업: 직접 백업 1벌 + 자동 백업 3벌(하루 한 번, 큰 정리 직전) =====
+const dayKST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+window.autoBackup=async function(force){try{if(typeof DB==='undefined'||!DB||!MYID||!SYNCED||!S||!S.started)return;S.abk=S.abk||{day:'',slot:-1,ts:[0,0,0]};if(!force&&S.abk.day===dayKST())return;
+ const slot=(S.abk.slot+1)%3;await writeBig('auto'+slot,S,Date.now());S.abk.slot=slot;S.abk.day=dayKST();S.abk.ts[slot]=Date.now();save()}catch(e){console.warn('autobk',e)}};
+(function abWait(){let ok=false;try{ok=SYNCED&&S&&S.started&&MYID}catch(e){}if(!ok){setTimeout(abWait,3000);return}setTimeout(()=>autoBackup(false),8000)})();
 window.openBackup=async function(){if(typeof DB==='undefined'||!DB||typeof MYID==='undefined'||!MYID){toast('인터넷에 연결된 뒤 다시 눌러 주세요');return}
- const ref=DB.collection('data/users/'+MYID).doc('backup');
+ const col=DB.collection('data/users/'+MYID);
  const m=document.createElement('div');m.className='modal';m.style.zIndex=130;
- m.innerHTML=`<div class="glass pop" style="width:560px;padding:22px;position:relative;text-align:center"><b style="font-size:22px">기록 백업</b>
+ m.innerHTML=`<div class="glass pop" style="width:680px;padding:22px;position:relative;text-align:center"><b style="font-size:22px">기록 백업</b>
 <button class="btn gray" style="position:absolute;right:14px;top:14px;padding:6px 12px" onclick="this.closest('.modal').remove()">✕</button>
 <div id="bkbody" style="margin-top:14px;font-size:16px">백업을 확인하는 중…</div></div>`;$('#game').appendChild(m);const b=m.querySelector('#bkbody');
- let bk=null,bt=0;try{const sv=await ref.get();const d=sv&&(sv.data?sv.data():sv);if(d){bk=await unpackSave(d);bt=d.t||0}}catch(e){console.warn(e)}
- const draw=()=>{b.innerHTML=`<div style="display:flex;gap:12px">${bk?card14('저장된 백업',bk,false):'<div style="flex:1;padding:14px;border-radius:14px;background:#0b1230;border:3px solid #2d4a86">아직 백업이 없어요</div>'}${card14('지금 기록',S,true)}</div>
-<div style="display:flex;gap:10px;justify-content:center;margin-top:14px">${bk?'<button class="btn gray" id="bkload" style="padding:12px 18px;font-size:17px">백업으로 되돌리기</button>':''}<button class="btn" id="bksave" style="padding:12px 18px;font-size:17px">지금 백업하기</button></div>
-<div style="margin-top:10px;font-size:14px;color:#cfd6ff">백업은 한 벌만 남아요 · 새로 백업하면 예전 백업은 바뀌어요</div>`;
-  b.querySelector('#bksave').onclick=async()=>{try{const pk=await packSave(S);await ref.set({...pk,t:Date.now()});bk=JSON.parse(JSON.stringify(S));draw();toast('백업했어요')}catch(e){console.warn(e);toast('백업이 안 됐어요 · 잠시 뒤 다시 해 주세요')}};
-  const ld=b.querySelector('#bkload');if(ld)ld.onclick=()=>{confirmBox('백업한 기록으로 되돌릴까요?<br>지금 기록은 사라져요.',async()=>{S=bk;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}window.KICKED=false;try{SYNCED=true}catch(e){}dirty=true;await pushSave();toast('백업으로 되돌렸어요');setTimeout(()=>location.reload(),600)})}};
+ const read=async n=>{try{const sv=await col.doc(n).get();const d=sv&&(sv.data?sv.data():sv);return d?{s:await unpackSave(d),t:d.t||0}:null}catch(e){return null}};
+ const L=[['backup','직접 백업'],['auto0','자동 백업 1'],['auto1','자동 백업 2'],['auto2','자동 백업 3']];
+ const got=await Promise.all(L.map(([n])=>read(n)));
+ const row=(i)=>{const g=got[i];const s=g&&g.s;return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0b1230;border:2px solid ${i?'#2d4a86':'#ffd76a'};text-align:left">
+<b style="width:110px;font-size:16px;white-space:nowrap">${L[i][1]}</b><span style="flex:1;font-size:15px;white-space:nowrap">${s?`Lv.${(s.lab&&s.lab.lv)||1} · 드래곤 ${(s.dragons||[]).length}마리 · ${new Date(g.t||s.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'없어요'}</span>
+${s?`<button class="btn gray" data-i="${i}" style="padding:8px 14px;font-size:15px">되돌리기</button>`:''}</div>`};
+ const draw=()=>{b.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">${L.map((_,i)=>row(i)).join('')}</div>
+<div style="margin-top:10px;font-size:14px;color:#cfd6ff">자동 백업은 하루 한 번, 그리고 드래곤을 한꺼번에 정리하기 직전에 저절로 돼요 (3벌 돌아가며)</div>
+<button class="btn" id="bksave" style="margin-top:12px;padding:12px 22px;font-size:17px">지금 직접 백업하기</button>`;
+  b.querySelector('#bksave').onclick=async()=>{try{await writeBig('backup',S,Date.now());got[0]={s:JSON.parse(JSON.stringify(S)),t:Date.now()};draw();toast('백업했어요')}catch(e){console.warn(e);toast('백업이 안 됐어요 · 잠시 뒤 다시 해 주세요')}};
+  b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const g=got[+x.dataset.i];confirmBox(`${L[+x.dataset.i][1]} 기록으로 되돌릴까요?<br>지금 기록은 사라져요.`,async()=>{S=g.s;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}window.KICKED=false;try{SYNCED=true}catch(e){}dirty=true;await pushSave();toast('되돌렸어요');setTimeout(()=>location.reload(),600)})})};
  draw()};
+// ===== 알 보관함 최대 200개 (보관함이 차면 믹스 막기) =====
+const EGG_CAP=200;
+window.addEventListener('load',()=>setTimeout(()=>{const f=window.doMix;if(typeof f!=='function')return;window.doMix=function(){try{const store=S.eggs.filter(e=>!S.slots.some(x=>x&&x.eid===e.eid)).length;if(store>=EGG_CAP){toast(`알 보관함이 가득 찼어요 (${EGG_CAP}개) · 부화하거나 정리한 뒤 믹스해요`);return}}catch(e){}return f.apply(this,arguments)}},0));
 // ===== 도감 자동 등록: 종류마다 개체값(첫 능력치 평균)이 가장 높은 드래곤을 자동으로 =====
 function dexAuto(){if(!S||!S.dragons||typeof registerDex!=='function')return 0;const best={};const iv=d=>{try{return window.avgPct11?avgPct11(d.r):d.r.reduce((a,b)=>a+b,0)}catch(e){return 0}};
  S.dragons.forEach(d=>{if(!byId[d.sid])return;const b=best[d.sid];if(!b||iv(d)>iv(b)||(iv(d)===iv(b)&&(d.lv||1)>(b.lv||1)))best[d.sid]=d});
