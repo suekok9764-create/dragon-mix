@@ -35,9 +35,9 @@ async function openSync(){
 }
 window.openSync=openSync;
 function addRow(){const g=document.querySelector('.modal:last-child .glass');if(!g||g.querySelector('#syncrow'))return;
- const grid=g.querySelector('.set8g');if(grid){const b=document.createElement('button');b.className='btn';b.id='syncrow';b.textContent='🔄 최신 기록 불러오기';b.onclick=openSync;grid.appendChild(b);return}
+ const grid=g.querySelector('.set8g');if(grid){const b=document.createElement('button');b.className='btn';b.id='syncrow';b.textContent='🔄 최신 기록 불러오기';b.onclick=()=>{const md=g.closest('.modal');if(md)md.remove();openSync()};grid.appendChild(b);return}
  g.insertAdjacentHTML('beforeend',`<div id="syncrow" style="margin-top:14px;padding-top:12px;border-top:1px solid #ffffff22;display:flex;align-items:center;gap:10px">
 <div style="flex:1;min-width:0"><b style="font-size:16px">기기마다 기록이 달라요?</b><div style="font-size:13px;color:#cfd6ff">폰·컴퓨터 기록을 비교해서 최신으로 맞춰요</div></div>
-<button class="btn" style="padding:10px 14px;font-size:15px;white-space:nowrap" onclick="openSync()">최신 기록 불러오기</button></div>`)}
+<button class="btn" style="padding:10px 14px;font-size:15px;white-space:nowrap" onclick="this.closest('.modal').remove();openSync()">최신 기록 불러오기</button></div>`)}
 window.addEventListener('load',()=>setTimeout(()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){const r=_o.apply(this,arguments);try{addRow()}catch(e){}return r}},0));
 })();
