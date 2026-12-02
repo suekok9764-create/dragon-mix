@@ -156,7 +156,8 @@ let S=null,DB=null,USER=null,MYID=null,saveTimer=null,dirty=false;
 function fresh(){return {v:1,gv:2,gold:5000,coin:10,hour:10,nest:5,gnest:0,dragons:[],eggs:[],slots:[null,null,null,null,null],party:[],dex:{},prog:{},quest:0,mixRewardPoints:0,cnt:{hatch:0,mix:0,clear:0,reg:0,capture:0},lab:{lv:1,exp:0},last:Date.now(),started:false,auto:false,speed:1,cur:null}}
 function save(now){dirty=true;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}
  clearTimeout(saveTimer);saveTimer=setTimeout(pushSave,now?300:4000)}
-async function pushSave(){if(!DB||!MYID||!dirty)return;dirty=false;try{await DB.collection('data/users/'+MYID).doc('save').set({json:JSON.stringify(S),t:Date.now()});await pushProfile()}catch(e){console.warn(e)}}
+let SYNCED=false;
+async function pushSave(){if(!DB||!MYID||!dirty||!SYNCED)return;dirty=false;const t=Date.now();try{await DB.collection('data/users/'+MYID).doc('save').set({json:JSON.stringify(S),t});try{localStorage.setItem('dmSyncT',String(t))}catch(x){}await pushProfile()}catch(e){dirty=true;console.warn(e)}}
 async function pushProfile(){if(!DB||!MYID)return;const {best,party,partner}=localProfile();
  try{await DB.doc('profiles/'+MYID).set({lab:S.lab.lv,best,party,partner,avatar:S.avatar||null,dex:S.dex,pw:best.reduce((a,b)=>a+b.pw,0),etw:S.etw?S.etw.wf:0,etwk:S.etw?S.etw.week:0,t:Date.now()})}catch(e){console.warn(e)}}
 function bestFour(){return [...S.dragons].sort((a,b)=>power(stats(b))-power(stats(a))).slice(0,4)}
@@ -1170,10 +1171,14 @@ async function sendChat(){const i=$('#cin');const t=(i.value||'').trim();if(!t||
 function questGo(){const q=S.quest;const map=[['hatch'],['hatch'],['list'],['map'],['mix'],['hatch'],['map'],['list'],['map'],['map'],['mix'],['mix'],['map'],['mix'],['map']];go(...(map[q]||['main']))}
 function capFix(){if(S.gv===2)return;const f=o=>{const sp=byId[o.sid];if(sp&&o.r){o.g=growthFrom(sp,o.r);if(o.acc){o.accLv=-1}}};(S.dragons||[]).forEach(f);(S.eggs||[]).forEach(f);Object.entries(S.dex||{}).forEach(([k,v])=>{const sp=byId[k];if(sp&&v.r)v.g=growthFrom(sp,v.r)});S.gv=2}
 function offline(){capFix();if(S.started&&!S.tg1){S.tg1=1;S.hour+=100;S.nest+=50;save(true);setTimeout(()=>toast('테스트 선물: 모래시계 100 · 둥지 50'),1200)}const gap=Math.min(12*3600,(Date.now()-(S.last||Date.now()))/1000);if(S.started&&gap>300&&S.cur){const c=S.cur.match(/(\d+)장 (\d+)/);if(c){const g=Math.round(stageGold(+c[1],+c[2])*(gap/25)*.6);S.gold+=g;setTimeout(()=>toast(`자리 비운 사이 ${Math.round(gap/60)}분 · 골드 +${fmt(g)} (60%)`),800)}}}
-async function boot(){fit();(new Image()).src='img/mainbg.webp';(new Image()).src='img/worldmap.webp';try{S=JSON.parse(localStorage.getItem('dml2'))}catch(e){}if(!S)S=fresh();offline();go('main');
+async function boot(){fit();(new Image()).src='img/mainbg.webp';(new Image()).src='img/worldmap.webp';try{S=JSON.parse(localStorage.getItem('dml2'))}catch(e){}if(!S)S=fresh();const LT=S.last||0;offline();go('main');
  try{DB=await claude.use('db');USER=await claude.use('user')}catch(e){DB=null}
  if(DB&&USER){try{MYID=await USER.id();const sv=await DB.collection('data/users/'+MYID).doc('save').get();const data=sv&&(sv.data?sv.data():sv);if(data&&data.json){const rem=JSON.parse(data.json);const pg=x=>((x.lab&&x.lab.lv)||0)*1000+((x.dragons&&x.dragons.length)||0)+((x.dex&&Object.keys(x.dex).length)||0);let pull=false;try{pull=!!localStorage.getItem('dmPull');localStorage.removeItem('dmPull')}catch(e){}
-  if(!S.started||pull||pg(rem)>pg(S)||(rem.last>S.last&&pg(rem)>=pg(S))){S=rem;try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}offline();go(SCENE==='battle'?'main':SCENE)}else if(pg(S)>pg(rem)){dirty=true;pushSave()}}else if(S.started)save(true);
+  const syncT=+(localStorage.getItem('dmSyncT')||0),rt=data.t||rem.last||0;
+  // 다른 기기가 마지막으로 맞춘 뒤에 저장했으면 서버 기록이 최신 (예전엔 드래곤 수로 비교해서, 믹스로 드래곤이 줄면 옛 기록이 덮어쓰는 문제가 있었음)
+  const remoteNewer=!S.started||pull||(syncT?rt>syncT+2000:(rem.last||0)>LT);
+  if(remoteNewer){S=rem;try{localStorage.setItem('dml2',JSON.stringify(S));localStorage.setItem('dmSyncT',String(rt))}catch(e){}offline();go(SCENE==='battle'?'main':SCENE)}else if(LT>(rem.last||0)){dirty=true;pushSave()}else{try{localStorage.setItem('dmSyncT',String(rt))}catch(e){}}}else if(S.started)save(true);
+  SYNCED=true;if(dirty)pushSave();
   if(S.started)await pushProfile();
   DB.collection('chat').orderBy('t','desc').limit(30).onSnapshot(sn=>{const arr=[];(sn.forEach?sn:{forEach:f=>(sn.docs||[]).forEach(f)}).forEach(d=>arr.push({id:d.id,...d.data()}));CHAT=arr;arr.slice().reverse().forEach(chatLine)})}catch(e){console.warn('db',e)}}
  setInterval(()=>{if(dirty)pushSave()},60000);clearInterval(FTICK);FTICK=setInterval(fishGlobal,5000)}
