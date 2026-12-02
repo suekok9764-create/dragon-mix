@@ -6,8 +6,6 @@
 (function(){
 const gi=g=>Math.max(0,G.indexOf(g==='EX'?'SSS':(g||'F')));
 const LG=['F','E','D','C','B','A','S','S+','SS'];
-const LGW={"1~3성": [18, 20, 24, 22, 12, 3, 1, 0, 0], "4성": [12, 16, 25, 23, 15, 5, 3, 1, 0], "4성+": [11.2, 15, 22, 22, 17, 7, 4, 1.5, 0.3], "5성": [3, 10, 23, 22.5, 22, 10, 5, 3, 1.5], "5성+": [1, 7, 21, 23, 22, 12, 7, 5, 2], "6성": [0.3, 2.7, 15, 24, 24, 15, 10, 6, 3], "6성+": [0.1, 1.9, 12, 22, 22, 18, 12, 8, 4], "7성": [0, 2.5, 8, 17.5, 22, 20, 15, 10, 5]};
-const ZT={"1~3성": [534.4, 542.79, 554.29, 567.67, 586.69, 623.73], "4성": [537.81, 547.84, 562.78, 576.39, 592.99, 600.59], "4성+": [539.08, 550.15, 562.06, 579.32, 597.65, 605.2], "5성": [535.11, 555.83, 571.83, 586.8, 606.94, 617.46], "5성+": [541.05, 561.28, 578.26, 594.66, 613.84, 624.72], "6성": [-1, 568.55, 587.51, 602.85, 621.86, 632.28], "6성+": [-1, 570.4, 590.48, 608.28, 627.47, 638.21], "7성": [-1, 572.2, 588.19, 611.95, 631.78, 642.18]};
 const tk=t=>LOWT(t)?'1~3성':t.replace(/ .*?(\+?)$/,'$1').replace(/^(\d성).*?(\+?)$/,'$1$2');
 window.tierKey11=tk;
 const cen=g=>1+(g-4)*.04;
@@ -17,25 +15,42 @@ window.lvG11=r=>Math.max(0,Math.min(8,Math.round((sOf(r)-1)/.04)+4)); // 1레벨
 window.lvGName11=r=>LG[lvG11(r)];
 window.lvBand11=(g)=>[Math.round((cen(g)-.02)*100),Math.round((cen(g)+.02)*100)];
 const wroll=w=>{const s=w.reduce((a,b)=>a+b,0);let x=Math.random()*s;for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return 4};
-window.zjOf11=(sp,r)=>{const k=tk(sp.t);const tot=r.reduce((a,v)=>a+sOf(v)*100,0);const th=ZT[k]||ZT['4성'];let z=0;for(const t of th)if(tot>=t)z++;if(k==='1~3성')z=Math.min(z,5);return G[Math.min(6,z)]};
+// 자질 = 여섯 능력치 1레벨 값 평균의 등급 (능력치 등급과 같은 칸: B 98~102%, 한 칸 4%) · 각성 전 최고 S (1~3성 A)
+const ZP3={"1~3성":[10,15,30,30,14,1,0],"4성":[5,12,34,30,16,2,1],"4성+":[4,11,23,38,20,2.5,1.5],"5성":[.1,5,22.9,35,30,5,2],"5성+":[.05,3.5,20.95,37,30,6,2.5],"6성":[0,2,20,35,33,7,3],"6성+":[0,1,15,37.5,35,8,3.5],"7성":[0,.5,5.5,39,40,10,5]};
+window.ZP311=ZP3;
+const OFF=[[-2,8],[-1,24],[0,36],[1,24],[2,8]];       // 자질 등급에서 능력치마다 얼마나 흩어지는지
+const capZ=(sp,aw)=>aw?8:LOWT(sp.t)?5:6;
+const minG=k=>/^[67]성/.test(k)?1:0;                  // 6성 이상은 1레벨 F 없음
+window.avgPct11=r=>r.reduce((a,v)=>a+sOf(v)*100,0)/6;
+window.zjOf11=(sp,r,aw)=>{const a=avgPct11(r);const z=Math.round((a/100-1)/.04)+4;return G[Math.max(0,Math.min(capZ(sp,aw),z))]};
+const rollZ=k=>wroll(ZP3[k]||ZP3['4성']);
+const rollOff=()=>{let x=Math.random()*100;for(const[o,w]of OFF){x-=w;if(x<0)return o}return 0};
+// 자질 등급 z를 먼저 정하고, 능력치 여섯 개를 그 주변으로 뽑음 → 평균이 z칸에 들어올 때까지 다시 뽑기
+const statsFor=(k,z,each)=>{let best=null;for(let t=0;t<400;t++){const gs=ST.map((_,i)=>{let g=Math.max(minG(k),Math.min(8,z+rollOff()));return each?each(g,i):g});
+  const r=gs.map(g=>rOf(cen(g)+(Math.random()-.5)*.04));const zz=Math.round((avgPct11(r)/100-1)/.04)+4;best=r;if(zz===z||each)return r}return best};
+// 각 별 등급의 능력치 하나 확률 (확률표용)
+window.statMarg11=k=>{const out=Array(9).fill(0);const zp=ZP3[k];const tot=zp.reduce((a,b)=>a+b,0);zp.forEach((pz,z)=>{for(const[o,w]of OFF){const g=Math.max(minG(k),Math.min(8,z+o));out[g]+=pz/tot*w}});return out};
 const _mk=makeEgg;
-makeEgg=function(sid,opt={}){let e=_mk.apply(this,arguments);if(!e)return e;const sp=byId[e.sid||sid];if(!sp)return e;
- const w=LGW[tk(sp.t)]||LGW['4성'];
- // 부모 (믹스)
+makeEgg=function(sid,opt={}){let e=_mk.apply(this,arguments);if(!e)return e;const sp=byId[e.sid||sid];if(!sp)return e;const k=tk(sp.t);
  let P=null,reag=[],avgZ=-1;
  if(opt.parents&&typeof MIXP!=='undefined'){const A=byUid(MIXP.a),Bd=byUid(MIXP.b);if(A&&Bd&&A.r&&Bd.r){P=ST.map((_,i)=>Math.round((lvG11(A.r[i])+lvG11(Bd.r[i]))/2));avgZ=Math.round((gi(A.g)+gi(Bd.g))/2);reag=(typeof MIXOPT!=='undefined'&&MIXOPT.reag)||[]}}
  const reFl=avgZ<0||avgZ<=3?4:avgZ<=5?5:6;
  const cap=opt.cap!=null?Math.min(8,Math.max(0,opt.cap-2)):8, fl0=opt.floor?opt.floor.map(f=>Math.min(8,Math.max(0,f-2))):null;
- const one=()=>ST.map((_,i)=>{let g=wroll(w);if(opt.center>1&&Math.random()<.3)g=Math.max(g,wroll(w));
+ const each=(P||reag.length||fl0||opt.center>1||opt.cap!=null)?(g,i)=>{
+   if(opt.center>1&&Math.random()<.3)g=Math.max(g,Math.max(minG(k),Math.min(8,rollZ(k)+rollOff())));
    if(P){const X=Math.random()<.3?P[i]-2:P[i]-4;g=Math.max(g,X)}
    if(reag.includes(i))g=Math.max(g,reFl);
-   if(fl0)g=Math.max(g,fl0[i]);g=Math.max(0,Math.min(cap,g));
-   return rOf(cen(g)+(Math.random()-.5)*.04)});
+   if(fl0)g=Math.max(g,fl0[i]);return Math.max(0,Math.min(cap,g))}:null;
+ const one=()=>statsFor(k,rollZ(k),each);
  let r=one(),z=zjOf11(sp,r);
- if(opt.minComp!=null){for(let k=0;k<3000&&gi(z)<opt.minComp;k++){r=one();z=zjOf11(sp,r)}}
- e.r=r;e.comp=e.g=z;e.v11=1;return e};
-// 예전 드래곤: 자질이 S보다 높으면 S로 (1~3성은 A)
-const fix=()=>{if(!window.S||!S.dragons)return setTimeout(fix,400);let n=0;const cut=(o)=>{const sp=byId[o.sid];if(!sp)return;const c=LOWT(sp.t)?5:6;if(gi(o.g)>c){o.g=o.comp=G[c];n++}};S.dragons.forEach(cut);(S.eggs||[]).forEach(cut);if(n&&typeof save==='function')save(true)};fix();
+ if(opt.minComp!=null){for(let n=0;n<3000&&gi(z)<opt.minComp;n++){r=one();z=zjOf11(sp,r)}}
+ e.r=r;e.comp=e.g=z;e.v11=2;return e};
+// 예전 드래곤·알: 지금 자질은 그대로 두고(S 넘으면 S, 1~3성은 A) 1레벨 능력치를 새 규칙으로 다시 뽑아 평균이 자질 칸에 맞게
+const remake=o=>{const sp=byId[o.sid];if(!sp||!o.r)return false;const aw=(o.aw||0)>0;let z=gi(o.g);z=Math.min(z,capZ(sp,aw));
+  o.r=statsFor(tk(sp.t),z,null);const zz=zjOf11(sp,o.r,aw);o.g=zz;if(o.comp!==undefined||true)o.comp=zz;o.v11=2;if(o.acc!==undefined&&typeof ensureAcc==='function'){}return true};
+window.remake11=remake;
+
+const fix=()=>{if(typeof S==='undefined'||!S||!S.dragons)return setTimeout(fix,400);let n=0;S.dragons.forEach(d=>{if(d.v11!==2&&remake(d))n++});(S.eggs||[]).forEach(e=>{if(e.v11!==2&&remake(e))n++});(S.slots||[]).forEach(s=>{if(s&&s.egg&&s.egg.v11!==2&&remake(s.egg))n++});if(n){if(typeof save==='function')save(true);if(typeof SCENE!=='undefined'&&SCENE&&typeof go==='function')go(SCENE,typeof LASTARG7!=='undefined'?LASTARG7:undefined,true)}};fix();setInterval(()=>{if(typeof S!=="undefined"&&S&&S.dragons&&S.dragons.some(d=>d.v11!==2))fix()},3000);
 // ---------- 드래곤 상세 능력치 표: "1레벨" 칸 (처음 등급 · 값 · 누르면 등급 범위) ----------
 const LGN=['F','E','D','C','B','A','S','S+','SS'];
 window.lv1Info11=(d,i)=>{const sp=byId[d.sid];const g=lvG11(d.r[i]);const s=1+((d.r[i]||1)-1)*2/3;const L=sp.l[i];const b=lvBand11(g);
@@ -229,8 +244,8 @@ window.hourAll=()=>openHourPlan();
 {const ZP={"1~3성":[10,15,30,30,14,1,0],"4성":[5,12,34,30,16,2,1],"4성+":[4,11,23,38,20,2.5,1.5],"5성":[.1,5,22.9,35,30,5,2],"5성+":[.05,3.5,20.95,37,30,6,2.5],"6성":[0,2,20,35,33,7,3],"6성+":[0,1,15,37.5,35,8,3.5],"7성":[0,.5,5.5,39,40,10,5]};
  const pc=v=>v?(v<1?v.toFixed(v<.1?2:1):v)+'%':'-';
  const _pp=window.probPop;window.probPop=function(){_pp.apply(this,arguments);const b=document.querySelector('#prob7 .pb7');if(!b)return;
-  if(PTAB==='stat')b.innerHTML=`<table class="pt7 sm"><thead><tr><th>알</th>${LG.map(g=>`<th>${g}</th>`).join('')}</tr></thead><tbody>${Object.keys(LGW).map(k=>`<tr><td>${k}</td>${LGW[k].map(v=>`<td>${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="pn7">능력치마다 따로 1레벨 등급이 정해져요 · 등급 한 칸 = 그 드래곤 B급 기준값의 4% (B = 98~102%)</div>`;
-  if(PTAB==='comp')b.innerHTML=`<table class="pt7"><thead><tr><th>알</th>${['F','E','D','C','B','A','S'].map(g=>`<th>${g}</th>`).join('')}</tr></thead><tbody>${Object.keys(ZP).map(k=>`<tr><td>${k}</td>${ZP[k].map(v=>`<td>${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="pn7">자질은 여섯 능력치 처음 값의 총합으로 정해져요 (같은 별 등급 안에서 순위) · 각성 전 최고 S, 1~3성은 A</div>`;
+  if(PTAB==='stat')b.innerHTML=`<table class="pt7 sm"><thead><tr><th>알</th>${LG.map(g=>`<th>${g}</th>`).join('')}</tr></thead><tbody>${Object.keys(ZP3).map(k=>`<tr><td>${k}</td>${statMarg11(k).map(v=>`<td>${pc(Math.round(v*10)/10)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="pn7">능력치 하나가 이 등급으로 태어날 확률 · 한 칸 = B급 기준값의 4% (B 98~102%) · 여섯 능력치 평균의 등급이 곧 자질</div>`;
+  if(PTAB==='comp')b.innerHTML=`<table class="pt7"><thead><tr><th>알</th>${['F','E','D','C','B','A','S'].map(g=>`<th>${g}</th>`).join('')}</tr></thead><tbody>${Object.keys(ZP).map(k=>`<tr><td>${k}</td>${ZP[k].map(v=>`<td>${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="pn7">자질 = 여섯 능력치 1레벨 값 평균의 등급 (예: 평균 98~102%면 B) · 각성 전 최고 S, 1~3성은 A</div>`;
   if(PTAB==='floor')b.innerHTML=`<table class="pt7"><thead><tr><th>믹스 (능력치마다 따로)</th><th>확률</th><th>보장</th></tr></thead><tbody><tr><td>기본</td><td>70%</td><td>두 부모 평균보다 4칸 아래까지</td></tr><tr><td>부모 닮기</td><td>30%</td><td>두 부모 평균보다 2칸 아래까지</td></tr></tbody></table><div class="pn7">예: 두 부모의 물공 1레벨 등급 평균이 SS면 아이 물공은 B 이상 (30%는 S 이상)<br>안정 시약을 넣은 능력치는 부모 자질 평균에 따라 B·A·S 이상을 보장해요</div>`}}
 
 })();

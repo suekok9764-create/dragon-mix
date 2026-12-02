@@ -1,0 +1,56 @@
+/* ===== 12: 전투 생동감 ===== */
+#field .idle12{animation:idle12 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes idle12{0%,100%{translate:0 0;scale:1 1}50%{translate:0 -5px;scale:1.015 .985}}
+#field .lunge-r{animation:lr12 calc(.46s*var(--bs,1)) cubic-bezier(.3,.7,.3,1)}
+#field .lunge-l{animation:ll12 calc(.46s*var(--bs,1)) cubic-bezier(.3,.7,.3,1)}
+@keyframes lr12{0%{transform:none}18%{transform:translateX(-10px) scale(.97)}45%{transform:translateX(78px) scale(1.07)}100%{transform:none}}
+@keyframes ll12{0%{transform:none}18%{transform:translateX(10px) scale(.97)}45%{transform:translateX(-78px) scale(1.07)}100%{transform:none}}
+#field .knock-r{animation:knr12 calc(.32s*var(--bs,1))}#field .knock-l{animation:knl12 calc(.32s*var(--bs,1))}
+@keyframes knr12{0%{filter:brightness(4) saturate(0)}35%{transform:translateX(20px) rotate(3deg);filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes knl12{0%{filter:brightness(4) saturate(0)}35%{transform:translateX(-20px) rotate(-3deg);filter:brightness(1.6)}100%{transform:none;filter:none}}
+#field .turn12 .body{filter:drop-shadow(0 0 10px #fff8) brightness(1.12)}
+#field .turn12 .body::after{content:'';position:absolute;left:50%;bottom:-6px;width:150px;height:30px;transform:translateX(-50%);border-radius:50%;border:3px solid #fff;opacity:0;animation:ring12 calc(.5s*var(--bs,1)) ease-out;pointer-events:none}
+@keyframes ring12{0%{opacity:.9;transform:translateX(-50%) scale(.5)}100%{opacity:0;transform:translateX(-50%) scale(1.3)}}
+/* 스킬 이름 */
+#field .sk12{position:absolute;z-index:30;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;padding:5px 16px 5px 12px;border-radius:999px;background:linear-gradient(90deg,#0b1230ee,#0b1230cc);border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent);white-space:nowrap;pointer-events:none;animation:sk12 calc(1.05s*var(--bs,1)) ease-out forwards}
+#field .sk12 i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+#field .sk12 b{font-size:20px;color:#fff;font-weight:900;text-shadow:0 2px 0 #000a}
+#field .sk12.ult b{font-size:22px;color:#ffe08a}
+@keyframes sk12{0%{opacity:0;transform:translate(-50%,-70%) scale(.6)}14%{opacity:1;transform:translate(-50%,-105%) scale(1.1)}24%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%)}}
+/* 필살기 컷인 */
+#field .ci12{position:absolute;left:0;right:0;top:240px;height:190px;z-index:45;pointer-events:none;animation:ci12 calc(.9s*var(--bs,1)) ease-out forwards}
+#field .ci12b{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#05081acc 12%,#05081add 50%,#05081acc 88%,transparent);border-top:3px solid var(--c);border-bottom:3px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent)}
+#field .ci12 img{position:absolute;top:-30px;height:250px;width:auto;filter:drop-shadow(0 0 12px var(--c))}
+#field .ci12.l img{left:160px;animation:cil12 calc(.9s*var(--bs,1)) ease-out}
+#field .ci12.r img{right:160px;transform:scaleX(-1);animation:cir12 calc(.9s*var(--bs,1)) ease-out}
+#field .ci12t{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+#field .ci12.l .ci12t{left:560px}#field .ci12.r .ci12t{right:560px}
+#field .ci12t small{font-size:20px;font-weight:900;color:var(--c);letter-spacing:4px}
+#field .ci12t b{font-size:46px;font-weight:900;color:#fff;text-shadow:0 0 16px var(--c),0 3px 0 #000}
+@keyframes ci12{0%{opacity:0;transform:scaleY(.2)}12%{opacity:1;transform:scaleY(1)}78%{opacity:1}100%{opacity:0}}
+@keyframes cil12{0%{transform:translateX(-160px);opacity:0}25%{transform:none;opacity:1}100%{transform:translateX(30px)}}
+@keyframes cir12{0%{transform:scaleX(-1) translateX(-160px);opacity:0}25%{transform:scaleX(-1);opacity:1}100%{transform:scaleX(-1) translateX(30px)}}
+#field.shk12{animation:shk12 calc(.4s*var(--bs,1))}
+@keyframes shk12{15%{transform:translate(10px,-6px)}30%{transform:translate(-9px,5px)}45%{transform:translate(7px,4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(3px,2px)}}
+/* 궤적 · 맞는 빛 */
+#field .tr12{position:absolute;height:8px;margin-top:-4px;transform-origin:0 50%;transform:rotate(var(--a));z-index:7;pointer-events:none;border-radius:6px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 70%,#fff) 60%,#fff);box-shadow:0 0 12px var(--c);animation:tr12 calc(.36s*var(--bs,1)) ease-out forwards}
+#field .tr12.big{height:16px;margin-top:-8px;box-shadow:0 0 22px var(--c)}
+@keyframes tr12{0%{clip-path:inset(0 100% 0 0);opacity:1}45%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 100%);opacity:0}}
+#field .hb12{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;z-index:7;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--c) 28%,transparent 62%);opacity:0;animation:hb12 calc(.4s*var(--bs,1)) ease-out}
+@keyframes hb12{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
+/* 피해 숫자 */
+#field .float.f12{font-family:inherit;-webkit-text-stroke:2px #1a0d00;paint-order:stroke fill;letter-spacing:-1px;animation:f12 calc(.95s*var(--bs,1)) cubic-bezier(.2,.8,.3,1) forwards;z-index:25}
+#field .float.f12.big12{animation-name:f12b}
+#field .float.f12.heal12{-webkit-text-stroke:2px #04310e}
+@keyframes f12{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}14%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}26%{transform:translate(-50%,-10px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-44px)}}
+@keyframes f12b{0%{opacity:0;transform:translate(-50%,10px) scale(.4) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-18px) scale(1.45) rotate(3deg)}28%{transform:translate(-50%,-12px) scale(1.1) rotate(0)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-52px) scale(1.05)}}
+/* 체력 잔상 */
+#field .lag12{position:absolute;left:0;top:0;height:100%;border-radius:6px;background:#fff;opacity:.85}
+/* 쓰러짐 */
+#field .die12 .body{animation:die12 calc(.6s*var(--bs,1)) ease-in forwards}
+@keyframes die12{0%{transform:none;filter:brightness(3)}30%{transform:translateY(-10px) rotate(-4deg)}100%{transform:translateY(14px) rotate(6deg) scale(.92)}}
+#field .ko12{position:absolute;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;z-index:8;pointer-events:none;border:6px solid var(--c);opacity:0;animation:ko12 calc(.65s*var(--bs,1)) ease-out}
+@keyframes ko12{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){#field .idle12,#field .ci12 img{animation:none}}
+#field .wait12 .body{animation:wait12 1s ease-in-out infinite}
+@keyframes wait12{0%,100%{filter:drop-shadow(0 0 6px #ffd76a) brightness(1.05)}50%{filter:drop-shadow(0 0 18px #ffd76a) brightness(1.22)}}
