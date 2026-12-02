@@ -1,0 +1,185 @@
+/* ===== c11 (Claude 2026-12-02) ===== */
+/* 먹이기 레벨업: 레벨당 평균 성장치와 자질 기준 성장치 */
+#game .focus-gains i.lv11{grid-column:1/-1;font-style:normal;font-size:14px;line-height:1.3;white-space:nowrap;color:#cfe0ec}
+#game .focus-gains i.lv11.up{color:#7dffb0;font-weight:800}
+#game .focus-gains i.lv11.dn{color:#ff9a9a;font-weight:800}
+#game .focus-gains i.lv11.base{color:#9fb3c4}
+/* 상세 능력치 표: 1레벨 칸 */
+#game .detail-stats-panel.has11 .sh4,#game .detail-stats-panel.has11 .sr4{grid-template-columns:52px 84px 118px minmax(60px,1fr) 64px 92px 70px!important}
+#game .sr4 .l11{display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;border-radius:8px;padding:2px 4px;background:#ffffff0d}
+#game .sr4 .l11 small{font-size:16px;color:#fff;font-weight:800}
+#game .sh4 .l11h{text-align:center}
+#game .pop11{position:absolute;z-index:160;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 16px;border-radius:14px;background:#0c1630f2;border:2px solid #ffd76a;box-shadow:0 6px 20px #000a;white-space:nowrap;font-size:16px;color:#dfe8ff}
+#game .pop11 b{font-size:18px;color:#ffd76a}#game .pop11 em{font-style:normal;font-weight:900;color:#fff;font-size:18px}
+#game .detail-stats-panel.has11 .sr4.t11>:first-child{grid-column:span 2}
+/* 메인 +/- : 자동 사냥 판 바로 위, 가로로 */
+#game .home-zoom{flex-direction:row!important;gap:8px!important;transform:none!important}
+#game .home-zoom button{width:48px!important;height:48px!important;font-size:26px!important;border:2px solid #9cc2cc!important}
+/* 먹이기 카드 수량 고르기 */
+#game .feed-focus{position:relative}
+#game .feed-focus>.x7.fx11{position:absolute;right:12px;top:12px;z-index:5}
+#game .feed-focus .focus-tools{padding-right:64px}
+#game .focus-amounts.am11{display:grid!important;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px!important;flex:1}
+#game .q11{display:flex;align-items:center;gap:8px}
+#game .q11b{width:46px;height:46px;border-radius:12px;background:#22435a;border:2px solid #6fa3bd;color:#fff;font-size:26px;font-weight:900}
+#game .q11n{min-width:64px;text-align:center;font-size:28px;color:#ffe08a;font-variant-numeric:tabular-nums}
+#game .q11r{width:100%;accent-color:#7ee0c8;height:28px}
+#game .q11c{display:flex;gap:6px}
+#game .q11c button{min-width:62px;height:44px;border-radius:10px;background:#1c3346;border:2px solid #557f97;color:#e8f4ff;font-size:17px;font-weight:800}
+#game .focus-amounts .q11go{min-width:150px!important;min-height:58px!important;background:linear-gradient(180deg,#ffd76a,#f0a92a)!important;border:2px solid #fff3c4!important;color:#3a2200!important;border-radius:14px!important}
+#game .focus-amounts .q11go b{font-size:22px!important}#game .focus-amounts .q11go small{font-size:14px!important;color:#5a3a00!important}
+#game .feed-focus footer.f11{justify-content:center}
+/* 어망 창 */
+#game .nqp.n11{width:min(1040px,96%)!important;max-width:none!important;max-height:660px;padding:20px 26px 22px!important;gap:16px;align-items:stretch;border:2px solid #6d8fb8;border-radius:22px;background:linear-gradient(180deg,#17264a,#0e1733)!important}
+#game .nqp.n11>.x7{position:absolute;right:16px;top:16px!important;z-index:5}
+#game .nh11{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 64px}
+#game .nh11 img{width:52px;height:52px}#game .nh11 b{font-size:30px;color:#ffe08a}
+#game .st11{font-size:18px;font-weight:800;padding:6px 14px;border-radius:999px;white-space:nowrap;background:#0006}
+#game .st11.on{color:#7dffb0}#game .st11.off{color:#cfd6ff}#game .st11.full,#game .st11.warn{color:#ffb347}
+#game .ng11{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;min-height:140px;align-content:center}
+#game .nc11{width:132px;height:140px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:#0c1532;border:2px solid color-mix(in srgb,var(--c,#7d8fb3) 75%,#0000)}
+#game .nc11 b{font-size:16px;color:#fff;white-space:nowrap}#game .nc11 i{font-style:normal;font-size:20px;font-weight:900;color:#ffe066}
+#game .ne11{font-size:20px;color:#9fb0d6}
+#game .nb11{display:flex;flex-direction:column;align-items:center;gap:8px}
+#game .nbar11{width:100%;height:16px;border-radius:9px;background:#0007;border:1.5px solid #3c5a86;overflow:hidden}
+#game .nbar11 i{display:block;height:100%;background:linear-gradient(90deg,#4aa8ff,#7dffd0)}
+#game .nb11 span{font-size:18px;color:#d6e2ff;white-space:nowrap}
+#game .na11{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#game .na11 .btn{height:64px;font-size:21px;white-space:nowrap;border-radius:16px}
+#game .go11 em{font-style:normal;display:inline-block;animation:go11 1s ease-in-out infinite}
+@keyframes go11{50%{transform:translateX(6px)}}
+#game .nqp.feed11{gap:12px}
+#game .nqp.feed11 .feed-fish-header{margin-right:64px!important}
+#game button.mnet[data-off11]{animation:pulse11 1.6s ease-in-out infinite}
+@keyframes pulse11{50%{box-shadow:0 0 0 4px #ffd76a88,0 0 18px #ffd76a}}
+/* 획득 팝업 */
+#game .gp11{position:absolute;inset:0;z-index:170;display:flex;align-items:center;justify-content:center;background:#000b;animation:gpf11 .2s ease-out}
+#game .gp11r{position:absolute;width:760px;height:760px;border-radius:50%;background:repeating-conic-gradient(#ffd76a33 0 10deg,transparent 10deg 20deg);animation:gprot11 9s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%)}
+#game .gp11b{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+#game .gp11b h2{margin:0;font-size:64px;font-weight:900;color:#ffe08a;-webkit-text-stroke:3px #5a2c00;paint-order:stroke fill;text-shadow:0 6px 0 #0008;animation:gph11 .45s cubic-bezier(.2,1.6,.4,1)}
+#game .gp11i{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:1000px}
+#game .gp11c{width:128px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px;background:linear-gradient(180deg,#24386a,#121d40);border:2px solid #ffd76a;box-shadow:0 0 18px #ffd76a55;opacity:0;animation:gpc11 .4s cubic-bezier(.2,1.6,.4,1) forwards}
+#game .gp11c b{font-size:16px;color:#fff;white-space:nowrap}#game .gp11c i{font-style:normal;font-size:22px;font-weight:900;color:#ffe066}
+#game .gp11b p{margin:0;font-size:20px;color:#cfe3ff}#game .gp11b small{font-size:16px;color:#9fb0d6}
+@keyframes gpf11{from{opacity:0}}
+@keyframes gprot11{to{transform:rotate(360deg)}}
+@keyframes gph11{from{transform:scale(.3);opacity:0}}
+@keyframes gpc11{from{transform:translateY(30px) scale(.6);opacity:0}to{opacity:1;transform:none}}
+#game .feed-focus .focus-amounts.am11{grid-template-columns:auto minmax(120px,1fr) auto auto!important;padding:12px 14px;border-radius:14px;background:#0b1830;border:1.5px solid #34506b}
+#game .feed-focus .am11 button.q11b{min-width:0!important;width:50px!important;height:50px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
+#game .feed-focus .am11 .q11c button{min-width:64px!important;min-height:0!important;height:46px!important;padding:0 10px!important;display:flex!important;align-items:center;justify-content:center}
+#game .feed-focus .am11 .q11go{display:grid!important}
+#game .feed-focus .focus-tools{justify-content:center!important;padding-right:0!important;min-height:56px}
+/* 전투 준비 */
+#game .pc2>.pgr{font-size:12px!important;gap:3px!important;padding:0 2px!important;color:#fff!important;font-weight:800}
+#game .pc2>.pgr .glt{--s:17px!important}
+#game .pc2 .pw11{position:absolute;left:10px;bottom:68px;z-index:5;padding:1px 7px;border-radius:8px;background:#000c;color:#ffd76a;font-size:14px;font-weight:900;white-space:nowrap}
+#game .pc2>.pnm{color:#fff!important;font-weight:900!important;-webkit-text-stroke:0!important;text-shadow:0 1px 0 #000,0 0 3px #000}
+#game .pc2>.pst .rarity-name{font-weight:900}
+#game .ghost11{position:absolute;z-index:200;pointer-events:none;opacity:.9;transform:scale(1.05) rotate(-3deg);box-shadow:0 10px 30px #000c}
+#game .pslot.drop{outline:4px solid #ffd76a!important;outline-offset:2px}
+#game .pop11.ld11{max-width:420px;white-space:normal;text-align:center}
+#game .pop11 .ldt11{font-size:17px;line-height:1.45;color:#fff;white-space:normal}
+#game .pop11 small{font-size:14px;color:#9fb0d6}
+#game .pop11::after{content:'';position:absolute;left:var(--ax,50%);bottom:-10px;transform:translateX(-50%);border:10px solid transparent;border-bottom:0;border-top-color:#ffd76a}
+#game .pop11.below::after{bottom:auto;top:-10px;border:10px solid transparent;border-top:0;border-bottom-color:#ffd76a}
+#game .pc2 .pw11{left:auto!important;right:10px;bottom:auto!important;top:34px}
+#game .pick.on .pw11{top:66px}
+#game .pslot.en{width:128px!important;height:196px!important;display:grid!important;grid-template-rows:24px minmax(0,1fr) 30px;row-gap:4px;padding:6px!important;box-sizing:border-box;position:relative}
+#game .pslot.en>.ens11{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#e9d9ff;white-space:nowrap}
+#game .pslot.en>.ens11 *{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#game .pslot.en>.pface{position:relative!important;inset:auto!important;width:100%;height:100%;border-radius:10px}
+#game .pslot.en>.pnm{position:static!important;font-size:17px!important;font-weight:900;color:#fff;text-align:center;white-space:nowrap;line-height:30px;background:none!important}
+/* 전투 내 차례 기다림 */
+#game .wait11{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:16px;background:#0b1430ee;border:2px solid #ffd76a;box-shadow:0 0 20px #ffd76a66;white-space:nowrap}
+#game .wait11 b{font-size:20px;color:#ffd76a}#game .wait11 span{font-size:16px;color:#dfe8ff}#game .wait11 .btn{height:44px;padding:0 16px;font-size:17px}
+#game .turn11 .body{filter:drop-shadow(0 0 10px #ffd76a) brightness(1.1)}
+/* 믹스 고르기 남은 횟수 칩 */
+#game .roster-card>.mix-charge.mc11{display:flex;align-items:baseline;gap:6px;background:#0008!important;border:0!important;box-shadow:none!important;border-radius:12px;padding:2px 14px!important;color:#7dffb0;font-weight:900}
+#game .mix-charge.mc11 small{font-size:13px;color:#cfd6ff;font-weight:700}
+#game .mix-charge.mc11 b{font-size:19px}#game .mix-charge.mc11 i{font-style:normal;font-size:14px;color:#cfd6ff}
+#game .mix-charge.mc11.zero{color:#ff6b6b}
+/* 믹스 주입: 마지막 칸 멈칫 · 공개 때 등급 '탕' */
+#game .gbox.stall11 .gegg{animation:stall11 .09s linear infinite}
+@keyframes stall11{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px) rotate(-2deg)}50%{transform:translate(2px,-1px)}75%{transform:translate(3px,1px) rotate(2deg)}}
+#game .gbox.stall11 .gg .gf{box-shadow:0 0 12px #fff}
+#game .gres .q11{font-size:22px;font-weight:900;color:#cfd6ff;letter-spacing:4px}
+#game .gbox.slam11 .mix-rank{display:inline-block;animation:slam11 .55s cubic-bezier(.2,1.8,.4,1)}
+#game .gbox.slam11{animation:shake11 .35s .12s linear}
+#game .gbox.slam11::after{content:'';position:absolute;inset:-10%;pointer-events:none;background:radial-gradient(circle,var(--c,#fff) 0%,transparent 60%);opacity:0;animation:flash11 .6s ease-out}
+@keyframes slam11{0%{transform:scale(3.2);opacity:0;filter:brightness(3)}60%{transform:scale(.9);opacity:1}100%{transform:scale(1);filter:none}}
+@keyframes shake11{25%{transform:translate(-5px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,2px)}}
+@keyframes flash11{20%{opacity:.75}100%{opacity:0}}
+/* 한 마리 부화 연출 */
+#game .hx11{position:absolute;inset:0;z-index:175;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 30%,#0b1020),#03050d 75%);overflow:hidden}
+#game .hx11.out{opacity:0;transition:opacity .2s}
+#game .hx-rays{position:absolute;width:1400px;height:1400px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 40%,transparent) 0 8deg,transparent 8deg 18deg);opacity:0;transition:opacity .4s;animation:gprot11 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 15%,transparent 65%);mask:radial-gradient(circle,#000 15%,transparent 65%)}
+#game .hx-egg{position:absolute;animation:hxshake .12s linear infinite;filter:drop-shadow(0 0 24px var(--c))}
+#game .hx11.crack .hx-egg{animation:none;transform:scale(1.25);opacity:0;transition:transform .25s,opacity .25s .1s}
+#game .hx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#game .hx11.crack .hx-flash{animation:hxflash .5s ease-out}
+#game .hx-dr{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.2);opacity:0;width:560px;height:440px;display:flex;align-items:center;justify-content:center}
+#game .hx-dr img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 30px #000a)}
+#game .hx-slash{position:absolute;left:-20%;top:46%;width:140%;height:18px;background:linear-gradient(90deg,transparent,#fff,transparent);transform:rotate(-14deg) scaleX(0);opacity:0}
+#game .hx-info{position:absolute;right:7%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0}
+#game .hx-name{display:flex;align-items:center;gap:10px}#game .hx-name b{font-size:44px;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+#game .hx-pers{position:relative;padding:10px 26px;isolation:isolate}
+#game .hx-pers::before{content:'';position:absolute;inset:-40% -30%;z-index:-1;border-radius:50%;background:var(--pa,none) center/cover,radial-gradient(circle,var(--pc) 0%,transparent 65%);opacity:0;transform:scale(.3)}
+#game .hx-grade{display:flex;align-items:center;gap:10px}#game .hx-grade small{font-size:24px;color:#dfe8ff;font-weight:900}
+#game .hx-tap{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:18px;color:#cfd6ff;opacity:.8}
+#game .hx11.show .hx-rays{opacity:1}
+#game .hx11.show .hx-dr{animation:hxdr .6s cubic-bezier(.2,1.5,.4,1) forwards}
+#game .hx11.show .hx-slash{animation:hxsl .45s .25s ease-out}
+#game .hx11.show .hx-info{animation:hxin .4s .45s ease-out forwards}
+#game .hx11.show .hx-stars{animation:slam11 .5s .55s both cubic-bezier(.2,1.8,.4,1)}
+#game .hx11.show .hx-grade{animation:slam11 .5s .9s both cubic-bezier(.2,1.8,.4,1)}
+#game .hx11.show .hx-pers::before{animation:hxaura .9s .75s ease-out forwards}
+#game .hx11.show .hx-dr{left:38%}
+#game .hx11.fast *{animation-duration:.01s!important;animation-delay:0s!important}
+@keyframes hxshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateX(-4px)}75%{transform:rotate(6deg) translateX(4px)}}
+@keyframes hxflash{0%{opacity:0}15%{opacity:.95}100%{opacity:0}}
+@keyframes hxdr{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes hxsl{0%{transform:rotate(-14deg) scaleX(0);opacity:1}100%{transform:rotate(-14deg) scaleX(1);opacity:0}}
+@keyframes hxin{from{opacity:0;transform:translate(40px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes hxaura{0%{opacity:0;transform:scale(.3)}40%{opacity:.95}100%{opacity:.6;transform:scale(1)}}
+/* 모래시계 창 */
+#game .hq11m{display:flex;align-items:center;justify-content:center}
+#game .hp11{position:relative;width:min(1000px,94%);max-height:680px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:20px 24px;border-radius:22px;background:linear-gradient(180deg,#17264a,#0e1733);border:2px solid #6d8fb8}
+#game .hp11>.x7{position:absolute;right:16px;top:16px}
+#game .hp11 header{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 64px}
+#game .hp11 header img{width:46px;height:46px}#game .hp11 h2{margin:0;font-size:30px;color:#ffe08a}#game .hp11 header span{font-size:17px;color:#cfd6ff;white-space:nowrap}
+#game .hl11{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto}
+#game .hr11{display:grid;grid-template-columns:62px 200px 1fr 84px;align-items:center;gap:14px;padding:6px 14px;border-radius:14px;background:#0c1532;border:2px solid color-mix(in srgb,var(--c) 60%,#0000)}
+#game .he11{display:flex;justify-content:center}
+#game .hn11{display:flex;flex-direction:column;gap:3px;min-width:0}#game .hn11 b{font-size:20px;color:#fff;white-space:nowrap}#game .hn11 span{display:flex;align-items:center;gap:6px}
+#game .ht11{display:flex;flex-direction:column;gap:5px}
+#game .tb11{display:flex;height:14px;border-radius:8px;background:#0008;overflow:hidden;border:1px solid #3c5a86}
+#game .tb11 .keep{background:linear-gradient(90deg,#4aa8ff,#6fd3ff)}#game .tb11 .cut{background:repeating-linear-gradient(45deg,#ffd76a,#ffd76a 6px,#f0a92a 6px,#f0a92a 12px);animation:cut11 .8s linear infinite}
+@keyframes cut11{to{background-position:24px 0}}
+#game .ht11 span{font-size:17px;color:#cfd6ff;white-space:nowrap}#game .ht11 b{color:#fff}#game .ht11 b.ok{color:#7dffb0}
+#game .hr11 em{font-style:normal;font-size:20px;font-weight:900;color:#ffd76a;text-align:right}
+#game .hq11{display:grid;grid-template-columns:50px 90px 50px 1fr auto auto auto;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#0b1830;border:1.5px solid #34506b}
+#game .hq11 button{height:48px;border-radius:12px;background:#22435a;border:2px solid #6fa3bd;color:#fff;font-size:18px;font-weight:900;padding:0 12px}
+#game .hq11 button[data-d]{width:50px;font-size:26px;padding:0}
+#game .hq11 .hqn{text-align:center;font-size:28px;color:#ffe08a}
+#game .hq11 input{width:100%;accent-color:#ffd76a}
+#game .hs11{text-align:center;font-size:17px;color:#cfd6ff}
+#game .hgo11{align-self:center;min-width:260px;height:60px;font-size:23px;border-radius:16px}
+
+#game .hl11.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:372px}
+#game .hl11.two .hr11{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 46px;gap:8px;padding:4px 10px;min-height:66px}
+#game .hl11.two .he11 img{max-height:54px!important}
+#game .hl11.two .hn11 b{font-size:17px}#game .hl11.two .hn11 span{font-size:13px;flex-wrap:nowrap}
+#game .hl11.two .ht11 span{font-size:14px}#game .hl11.two .hr11 em{font-size:18px}
+#game .hl11.two .hn11 span{font-size:12px;gap:4px;letter-spacing:-.5px}#game .hl11.two .hn11 span b,#game .hl11.two .hn11 .rarity-name{font-size:14px!important}#game .hl11.two .hn11 span img{width:15px;height:15px}
+#game .hl11.two .ht11 span{font-size:13px;letter-spacing:-.3px}
+#game .hl11.two .hr11{height:64px;min-height:0;padding:2px 10px}#game .hl11.two .he11 img{height:52px!important;width:auto!important;max-height:52px!important}#game .hl11.two{max-height:366px;gap:6px}
+#game .hp11:has(.hl11.two){gap:8px;padding-top:14px;padding-bottom:16px;max-height:700px}
+#game .hl11.two .he11>div{height:56px!important;align-items:center!important}#game .hl11.two .he11 img{height:50px!important;max-height:50px!important}
+#game .detail-stats-panel.has11 .sr4.t11{grid-template-rows:auto}
+#game .detail-stats-panel.has11 .sr4.t11>b{grid-column:1/3!important;grid-row:1}
+#game .detail-stats-panel.has11 .sr4.t11>.v{grid-column:3/5!important;grid-row:1;white-space:nowrap}
+#game .detail-stats-panel.has11 .sr4.t11>.sb4{display:none!important}
+#game .detail-stats-panel.has11 .sr4.t11>.p{grid-column:5/6!important;grid-row:1}
+#game .detail-stats-panel.has11 .sr4.t11>.pb{grid-column:6/7!important;grid-row:1;white-space:nowrap}
+#game .detail-stats-panel.has11 .sr4.t11>.g{grid-column:7/8!important;grid-row:1}

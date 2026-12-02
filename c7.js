@@ -17,7 +17,7 @@ function mixFloor7(A,B,reag){const avg=i=>Math.round((G.indexOf(statGrade(A.r[i]
  const e=_mk7.call(this,sid,{...opt,floor:null,cap:10});
  e.r=ST.map((_,i)=>rollStat(Math.min(floor?floor[i]:0,cap),cap,opt.center||1,w));e.comp=compGrade(sp,e.r);e.g=growthFrom(sp,e.r);clampGrow7(sp,e);return e}}
 
-// ---------- 2. 별 등급 확률 (첫 부모가 앞) ----------
+// ---------- 2. 별 등급 확률 (주부모가 앞) ----------
 function mixGradeKey(first,second){return labRank(first)+'x'+labRank(second)}
 function hasMixRecipe(first,second){
  const key=mixGradeKey(first,second);
@@ -125,15 +125,15 @@ window.probPop=function(tab,hl){if(tab)PTAB=tab;if(hl!==undefined)PHL=hl;closeMo
  if(PK7[PTAB]){
   const high=PTAB==='m56', cols=high?['4','4+','5','5+','6','6+','7']:['1','2','3','4','4+','5'];
   const keys=Object.keys(high?MIX56:MIX).filter(k=>PK7[PTAB].includes(k.split('x')[0]));
-  body=`<table class="pt7"><thead><tr><th>첫 부모 × 둘째 부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr></thead><tbody>${keys.map(k=>{
+  body=`<table class="pt7"><thead><tr><th>주부모 × 보조부모</th>${cols.map(c=>`<th>${sch7(c)}</th>`).join('')}</tr></thead><tbody>${keys.map(k=>{
    const [a,b]=k.split('x');
    return `<tr class="${k===PHL?'hl':''}"><td>${sch7(a)} × ${sch7(b)}</td>${mixGradeRow(k).map(p=>`<td>${pc7(p)}</td>`).join('')}</tr>`;
-  }).join('')}</tbody></table><div class="pn7">단위 % · 첫 부모 등급순</div>`;
+  }).join('')}</tbody></table><div class="pn7">단위 % · 주부모 등급순</div>`;
  }
  else if(PTAB==='trait')body=traitProbabilityTable();
  else if(PTAB==='attr'){
   const cases=[['불','물'],['불','불'],['불','빛'],['빛','불'],['빛','빛'],['빛','어둠']];
-  body=`<table class="pt7 sm"><thead><tr><th>첫 부모 × 둘째 부모</th>${ATTRS.map(a=>`<th>${ai(a,22)} ${a}</th>`).join('')}</tr></thead><tbody>${cases.map(([a,b])=>{
+  body=`<table class="pt7 sm"><thead><tr><th>주부모 × 보조부모</th>${ATTRS.map(a=>`<th>${ai(a,22)} ${a}</th>`).join('')}</tr></thead><tbody>${cases.map(([a,b])=>{
    const rates=mixBaseAttributes(a,b);
    return `<tr><td>${a} × ${b}</td>${ATTRS.map(x=>`<td>${pc7(rates[x])}</td>`).join('')}</tr>`;
   }).join('')}</tbody></table><div class="pn7">속성석 사용 전 확률 (%) · 다른 기본 속성이나 어둠을 골라도 부모 순서에 같은 비율이 적용돼요.</div>`;
@@ -323,14 +323,14 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
  const tabs=[...sc.querySelectorAll('.glass button.tab')];const row=tabs.length&&tabs[0].parentNode;if(row&&DTAB==='stat'&&!row.querySelector('.vsw7')){row.style.display='flex';row.style.alignItems='center';row.insertAdjacentHTML('beforeend',`<button class="vsw7" onclick="DVIEW7=DVIEW7==='pct'?'grow':'pct';go('detail','${uid}',true)">${DVIEW7==='pct'?'성장치로 보기 ⇄':'성장률로 보기 ⇄'}</button>`)}
  if(DTAB==='stat'&&DVIEW7==='grow'){const s=sc.querySelector('.glass .scroll');if(s)s.innerHTML=growTable7(d)}
  // 이야기 탭: 알 모습 + 알 설명 + 모티브 + 이야기
- if(DTAB==='story'){const s=sc.querySelector('.glass .scroll');if(s){const mo=(typeof MOTIF!=='undefined'&&MOTIF[sp.id])||'';s.innerHTML=`<div class="sty7"><div class="segg">${eggSvg(sp,'',1.1)}<span>${esc(sp.n)}의 알</span></div><div class="stx"><h4>알 설명</h4><p>${esc(sp.eg||'')}</p>${mo?`<h4>모티브</h4><p>${esc(mo)}</p>`:''}<h4>이야기</h4><p>${esc(sp.ds||'')}</p><small>${d.parents?`혈통 · 첫 부모 ${esc(d.parents[0])} · 두 번째 부모 ${esc(d.parents[1])}`:'혈통 · 야생 / 선물'}</small></div></div>`}}
+ if(DTAB==='story'){const s=sc.querySelector('.glass .scroll');if(s){const mo=(typeof MOTIF!=='undefined'&&MOTIF[sp.id])||'';s.innerHTML=`<div class="sty7"><div class="segg">${eggSvg(sp,'',1.1)}<span>${esc(sp.n)}의 알</span></div><div class="stx"><h4>알 설명</h4><p>${esc(sp.eg||'')}</p>${mo?`<h4>모티브</h4><p>${esc(mo)}</p>`:''}<h4>이야기</h4><p>${esc(sp.ds||'')}</p><small>${d.parents?`혈통 · 주부모 ${esc(d.parents[0])} · 보조부모 ${esc(d.parents[1])}`:'혈통 · 야생 / 선물'}</small></div></div>`}}
  // 스킬 탭: 리더 → 패시브 → 나머지
  if(DTAB==='skill'){const s=sc.querySelector('.glass .scroll');if(s){const box=[...s.children].length===1?s.firstElementChild:s;const items=[...box.children];const rank=e=>/파티장|리더/.test(e.textContent)?0:/패시브/.test(e.textContent)?1:2;items.sort((a,b)=>rank(a)-rank(b)).forEach(e=>box.appendChild(e))}}
  // 3성 → 계승 버튼 (더보기 옆)
  if(sp.t==='3성 희귀'){const bb=sc.querySelector('.bb4');if(bb&&!bb.querySelector('.ks7b'))bb.insertAdjacentHTML('beforeend',`<button class="btn ks7b ${d.p3?'gray':''}" onclick="ksOpen('${uid}')">${d.p3?'3성+ 완료':`계승 ${d.ks||0}/100`}</button>`)}
  if(d.p3){const nm=sc.querySelector('#dcardbig b.out');if(nm&&!sc.querySelector('.p3t'))nm.insertAdjacentHTML('afterend','<i class="p3 p3t">3성+</i>')}
 });
-// 더보기: 정사각 버튼 · 첫 부모/견학 없앰 · 대표 등록(도감과 같이 커짐) · 놓아주기
+// 더보기: 정사각 버튼 · 주부모/견학 없앰 · 대표 등록(도감과 같이 커짐) · 놓아주기
 window.moreMenu=function(uid){const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const reg=S.dex[d.sid]&&S.dex[d.sid].uid===uid;const m=document.createElement('div');m.className='modal';m.id='mm7';
  m.innerHTML=`<div class="glass pop mm7"><button class="x7" onclick="closeModal7('mm7')">✕</button><div class="t7">더보기</div><div class="mg7">
  <button onclick="closeModal7('mm7');registerDex('${uid}')"><img src="img/ui7/i_dface.webp"><b>${reg?'도감 대표 ✓':'도감 대표로'}</b><small>도감도 같이 커요</small></button>
@@ -570,7 +570,7 @@ post7('mix',()=>{const b=document.querySelector('#game .shg');if(b){b.removeAttr
 window.shellInfo7=function(){closeModal7('sh7');const ch=S.mixCh||0,sh=S.shell||0;const m=document.createElement('div');m.className='modal';m.id='sh7';
  m.innerHTML=`<div class="glass pop shw7"><button class="x7" onclick="closeModal7('sh7')">✕</button><div class="t7">알 껍질</div>
  <div class="shb7"><img src="img/ui6/shell.webp"><div><div class="shbar7"><i style="width:${Math.min(100,sh/SHELL_ONE*100)}%"></i><b>${sh} / ${SHELL_ONE}</b></div><div class="shch7">즉시 회복 ${ch} / ${SHELL_MAXCH}</div></div></div>
- <div class="shx7"><div><b>① 알을 팔면</b><span>부화소에서 알을 팔면 알마다 껍질이 쌓여요</span></div><div><b>② ${SHELL_ONE}개 모이면</b><span>즉시 회복 1번 · 최대 ${SHELL_MAXCH}번까지 모아 둬요</span></div><div><b>③ 즉시 회복을 쓰면</b><span>첫 부모 횟수가 기다림 없이 바로 다 차요</span></div></div>
+ <div class="shx7"><div><b>① 알을 팔면</b><span>부화소에서 알을 팔면 알마다 껍질이 쌓여요</span></div><div><b>② ${SHELL_ONE}개 모이면</b><span>즉시 회복 1번 · 최대 ${SHELL_MAXCH}번까지 모아 둬요</span></div><div><b>③ 즉시 회복을 쓰면</b><span>주부모 횟수가 기다림 없이 바로 다 차요</span></div></div>
  <div class="shbt7"><button class="btn gold" ${ch?'':'disabled'} onclick="closeModal7('sh7');shUse()">즉시 회복 쓰기</button><button class="btn" onclick="closeModal7('sh7');go('hatch')">알 팔러 가기</button></div></div>`;$('#game').appendChild(m)};
 (function(){const st=document.createElement('style');st.textContent=`
 .gzm .gztitle{margin-top:22px}

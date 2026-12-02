@@ -355,7 +355,7 @@ function mixResultFooter(eggs) {
   const available=mixBatchLimit(mixInfo()), repeat=Math.min(available,eggs.length);
   const single=eggs.length===1;
   const free=S.slots.filter(x=>!x).length;
-  const label=change?'첫 부모 바꾸기':repeat===0?'믹스 재료 부족':repeat<eggs.length?'남은 '+repeat+'회 믹스':'같은 부모로 '+repeat+'회 더';
+  const label=change?'주부모 바꾸기':repeat===0?'믹스 재료 부족':repeat<eggs.length?'남은 '+repeat+'회 믹스':'같은 부모로 '+repeat+'회 더';
   return `${single?'<small class="mix-time">부화 시간 '+tleft(eggs[0].dur*60000)+' · 빈 둥지 '+free+'칸</small>':''}
     <button class="btn gold" onclick="repeatResultMix(this,${repeat})" ${!repeat&&!change?'disabled':''}>${label}</button>
     ${single?'<button class="btn lab-incubate">'+(free?'부화 시작':'부화소 보기')+'</button>':''}

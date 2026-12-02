@@ -102,8 +102,8 @@ function traitProbabilityTable(){
  const names=tiers.map(tier=>PERS.filter(entry=>entry[1]===tier).map(([name,,weight])=>
   `<li>${pchip8(name,16)} <span>${pct(100*weight/total)}</span></li>`
  ).join('')).join('');
- return `<section class="trait-rates scroll"><h3>4성 이상 알의 성격</h3><table class="pt7"><thead><tr><th scope="col">성격 등급</th><th scope="col">기본 추첨</th><th scope="col">부모 성격이 같을 때</th><th scope="col">첫 부모 계승</th><th scope="col">둘째 부모 계승</th></tr></thead><tbody>${rows}</tbody></table>
- <p>두 부모의 성격이 같으면 한 번만 계승을 시도해요. 다르면 첫 부모부터 시도하고, 실패하면 둘째 부모의 성격으로 한 번 더 시도해요. 성격이 없는 부모는 건너뛰어요.</p>
+ return `<section class="trait-rates scroll"><h3>4성 이상 알의 성격</h3><table class="pt7"><thead><tr><th scope="col">성격 등급</th><th scope="col">기본 추첨</th><th scope="col">부모 성격이 같을 때</th><th scope="col">주부모 계승</th><th scope="col">보조부모 계승</th></tr></thead><tbody>${rows}</tbody></table>
+ <p>두 부모의 성격이 같으면 한 번만 계승을 시도해요. 다르면 주부모부터 시도하고, 실패하면 보조부모의 성격으로 한 번 더 시도해요. 성격이 없는 부모는 건너뛰어요.</p>
  <p>계승된 성격이 없으면 기본 확률로 추첨해요. 이때도 부모와 같은 성격이 나올 수 있어요. 3성+까지는 성격이 없어요.</p>
  <details><summary>성격별 기본 확률 (${PERS.length}종)</summary><ul>${names}</ul></details></section>`;
 }
@@ -185,7 +185,7 @@ const RLN8=d=>{const sp=byId[d.sid];return sp.role||''};
 function story8(d){const sp=byId[d.sid];const mo=MOTIF8[sp.id]||(typeof MOTIF!=='undefined'&&MOTIF[sp.id])||'';
  return `<div class="st8"><div class="st8e"><div class="st8eg">${eggSvg(sp,'',1.0)}</div><div class="st8et"><h4>${esc(sp.n)}의 알</h4><p>${esc(sp.eg||'')}</p></div></div>
  ${mo?`<div class="st8m"><span>모티브</span><b>${esc(mo)}</b></div>`:''}<div class="st8s"><h4>이야기</h4><p>${esc(sp.ds||'')}</p></div>
- <div class="st8f">${d.parents?`혈통 · 첫 부모 ${esc(d.parents[0])} · 두 번째 부모 ${esc(d.parents[1])}`:'혈통 · 야생 / 선물'}</div></div>`}
+ <div class="st8f">${d.parents?`혈통 · 주부모 ${esc(d.parents[0])} · 보조부모 ${esc(d.parents[1])}`:'혈통 · 야생 / 선물'}</div></div>`}
 window.story8=story8;
 css8(`.st8{display:flex;flex-direction:column;gap:10px;padding:4px 6px}.st8e{display:flex;align-items:center;gap:18px;padding:10px 16px;border-radius:16px;background:#0a1236cc}
 .st8eg{width:130px;height:130px;display:flex;align-items:center;justify-content:center;flex:none}.st8eg svg{max-width:130px;max-height:130px}
@@ -408,7 +408,7 @@ css8(`.set8g>.inst8[hidden],.set8g>.install-help:empty{display:none}.set8g>.inst
 .set8g{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.set8g>.btn{height:56px;font-size:18px;white-space:nowrap;margin:0 !important;width:100%}
 .set8g>div{grid-column:1/3;margin:0 !important}.set8g>div *{white-space:nowrap}.set8g>div .btn{height:48px}`);
 
-// ---------- 13. 믹스 고침: 첫 부모 별이 더 높을 때(예 4성×3성) 주입 게이지가 멈추던 문제 ----------
+// ---------- 13. 믹스 고침: 주부모 별이 더 높을 때(예 4성×3성) 주입 게이지가 멈추던 문제 ----------
 window.gzRoll=function(info){
  if(!info?.row?.some(p=>p>0))return null;
  const plan=mixGaugePlan(info),capacity=plan.length-1;
