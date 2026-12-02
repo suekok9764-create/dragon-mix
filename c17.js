@@ -107,8 +107,8 @@ const _dh=SCENES.dungeon.html;SCENES.dungeon.html=function(){const h=_dh.apply(t
  return h+`<button class="sbtn17 ${op?'':'lk'}" onclick="${op?"go('seori')":"lockMsg('알 서리는 연구소장 Lv.12에 열려요')"}"><img src="${repEgg(todayNest(),3)}" alt=""><b>알 서리</b><span>${op?`오늘 ${left()}/3${z.found?' · 발견 1':''}`:`${lockArt()} ${levelArt(12)}`}</span></button>`};
 
 // ---------- 메인 던전 승리 → 가끔 야생 둥지 발견 ----------
-const _eb=window.endBattle;window.endBattle=function(win){const main=B&&!B.def&&!B.over;const r=_eb.apply(this,arguments);
- try{if(main&&win){const z=SD();if(!z.found&&Math.random()<(B.k===10?.12:.04)){const a=CH[B.c-1].a[0];const d=B.c<=5?'쉬움':B.c<=10?'보통':'어려움';const mlv=Math.max(10,(typeof stageLv==='function'?stageLv(B.c,B.k,B.d):30)+3);
+const _eb=window.endBattle;window.endBattle=function(win){const main=B&&!B.def&&!B.over;const lured=typeof LURE!=='undefined'&&LURE>0;const r=_eb.apply(this,arguments);
+ try{if(main&&win){const z=SD();if(!z.found&&Math.random()<(B.k===10?.12:.04)*(lured?2:1)){const a=CH[B.c-1].a[0];const d=B.c<=5?'쉬움':B.c<=10?'보통':'어려움';const mlv=Math.max(10,(typeof stageLv==='function'?stageLv(B.c,B.k,B.d):30)+3);
    z.found={a,d,mlv,c:B.c,until:Date.now()+864e5};save(true);setTimeout(()=>foundPop(z.found),S.auto?0:900)}}}catch(e){console.warn(e)}
  return r};
 function foundPop(f){if(!f||SCENE!=='battle')return;const m=mother(f.a);document.querySelectorAll('.fd17m').forEach(x=>x.remove());
@@ -121,5 +121,9 @@ function foundPop(f){if(!f||SCENE!=='battle')return;const m=mother(f.a);document
  if(S.auto){toast(`야생 ${f.a} 둥지 발견! · 던전 입구 알 서리에서 24시간 안에`);return}
  document.getElementById('game').appendChild(md)}
 if(typeof DGN!=='undefined'&&DGN[0])DGN[0].d='1~15장 · 이지~헬 · 이기면 가끔 야생 둥지를 찾아요';
+// 포획이 없어졌으니 유인 향은 야생 둥지 발견 2배로
+window.useLure=useLure=function(){if(IT('유인 향')<1)return;itAdd('유인 향',-1);LURE+=10;save(true);toast('유인 향 사용! 다음 메인 승리 10번 동안 야생 둥지 발견 2배');go('bag',undefined,true)};
+const fixTxt=root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/포획/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/포획 기회 ?2배/g,'야생 둥지 발견 2배').replace(/포획 기회 [\d.]+%/g,'야생 둥지 발견 4%').replace(/드래곤을 포획해요/g,'야생 둥지를 찾아요')}};
+new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(x=>{if(x.nodeType===1&&/포획/.test(x.textContent))fixTxt(x)})}).observe(document.getElementById('game')||document.body,{childList:true,subtree:true});
 window.SEORI17={NEST,DIFF,oddsOf,todayNest};
 })();
