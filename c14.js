@@ -48,9 +48,7 @@ window.addEventListener('load',()=>setTimeout(()=>{const _o=window.openSettings;
 // 롤백 보상: 이름별로 한 번만 되돌려 주기 (id가 같으면 다시 안 줌)
 const RESTORE={};
 // 쩡런: 서버 저장이 1MB에 막혀 어제 저녁 이후 진행이 사라짐 → 12:35 사진 기준으로 태초 140마리 되돌려 주기
-const RESTORE_UID={'DCbBXhJiTgRutJjRgGjemoNRICU2':{id:'r1202',taecho:14,exact:[
- ['D300','집요한','S'],['D294','예리한','A'],['D301','의연한','A'],['D289','활발한','A'],['D301','우직한','A'],['D301','강인한','A'],
- ['D291','날렵한','B'],['D282','활발한','B'],['D302','굳건한','B'],['D281','호전적인','B'],['D285','영리한','C'],['D284','의연한','C'],['D302','소심한','C'],['D301','강인한','C']]}};
+const RESTORE_UID={};
 const uni=(sid,comp)=>{if(!window.zjOf11||!window.lvG11)return null;const sp=byId[sid];for(let z=0;z<=8;z++){const r=Array.from({length:6},()=>1+((1+(z-4)*.04+(Math.random()-.5)*.02)-1)*1.5);if(r.every(v=>lvG11(v)===z)&&zjOf11(sp,r)===comp)return r}return null};
 (function waitFix(){const ok=(()=>{try{return SYNCED&&S&&S.started}catch(e){return false}})();if(!ok){setTimeout(waitFix,1500);return}
  let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const r=RESTORE[nm]||(typeof MYID!=='undefined'&&RESTORE_UID[MYID]);if(!r)return;S.fixes=S.fixes||{};if(S.fixes[r.id]){if(r.taecho&&!S.fixes[r.id+'b']){const got=S.dragons.filter(d=>d.fix===r.id);if(got.length>r.taecho){const keep=new Set(got.slice(0,r.taecho).map(d=>d.uid));const drop=new Set(got.filter(d=>!keep.has(d.uid)).map(d=>d.uid));S.dragons=S.dragons.filter(d=>!drop.has(d.uid));S.party=(S.party||[]).filter(u=>!drop.has(u))}S.fixes[r.id+'b']=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}}
@@ -70,12 +68,14 @@ window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&
  const msg=()=>{try{toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
  ['hatchSlot','hatchAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(full()){msg();return}return f.apply(this,arguments)}});
 },0));
-// 쩡런 추가 복구: 6성 신화+ 빛·어둠 5마리 + 나머지 6속성 30마리 (능력치는 게임 기본 범위로 랜덤)
-(function waitFix2(){const ok=(()=>{try{return SYNCED&&S&&S.started&&typeof MYID!=='undefined'&&MYID}catch(e){return false}})();if(!ok){setTimeout(waitFix2,1700);return}
- if(MYID!=='DCbBXhJiTgRutJjRgGjemoNRICU2')return;S.fixes=S.fixes||{};if(S.fixes.r1202d)return;
- const P=DR.filter(d=>d.t==='6성 신화+');const LD=P.filter(d=>d.a==='빛'||d.a==='어둠').map(d=>d.id),EL=P.filter(d=>d.a!=='빛'&&d.a!=='어둠').map(d=>d.id);
+// 쩡런 최종 복구: 태초·신화+ 임시 지급분은 전부 빼고, 자질 S 6성 신화+ 4마리 + 5성 빛·어둠 1마리씩
+(function waitFix3(){const ok=(()=>{try{return SYNCED&&S&&S.started&&typeof MYID!=='undefined'&&MYID}catch(e){return false}})();if(!ok){setTimeout(waitFix3,1700);return}
+ if(MYID!=='DCbBXhJiTgRutJjRgGjemoNRICU2')return;S.fixes=S.fixes||{};if(S.fixes.r1202e)return;
+ const drop=new Set(S.dragons.filter(d=>d.fix==='r1202'||d.fix==='r1202d').map(d=>d.uid));
+ S.dragons=S.dragons.filter(d=>!drop.has(d.uid));S.party=(S.party||[]).filter(u=>!drop.has(u));
  const pick=a=>a[Math.floor(Math.random()*a.length)];
- const mk=sid=>{const e=makeEgg(sid);S.dragons.push({uid:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e7).toString(36),sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:null,born:Date.now(),fix:'r1202d'})};
- for(let i=0;i<5;i++)mk(pick(LD));for(let i=0;i<30;i++)mk(pick(EL));
- S.fixes.r1202d=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
- setTimeout(()=>{try{confirmBox('추가 복구했어요<br>6성 신화+ 빛·어둠 5마리 · 6성 신화+ 30마리<br>드래곤이 500마리를 넘었어요 · 믹스 재료로 정리해 주세요',()=>{})}catch(e){toast('6성 신화+ 35마리 복구')}},2500)})();
+ const mk=(sid,comp)=>{let e=makeEgg(sid);for(let k=0;comp&&e.comp!==comp&&k<5000;k++)e=makeEgg(sid);S.dragons.push({uid:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e7).toString(36),sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:null,born:Date.now(),fix:'r1202e'})};
+ const M=DR.filter(d=>d.t==='6성 신화+');const LDm=M.filter(d=>d.a==='빛'||d.a==='어둠').map(d=>d.id),ELm=M.filter(d=>d.a!=='빛'&&d.a!=='어둠').map(d=>d.id);mk(pick(LDm),'S');for(let i=0;i<3;i++)mk(pick(ELm),'S');
+ const L5=DR.filter(d=>d.t==='5성 전설');mk(pick(L5.filter(d=>d.a==='빛')).id);mk(pick(L5.filter(d=>d.a==='어둠')).id);
+ S.fixes.r1202=S.fixes.r1202||1;S.fixes.r1202b=S.fixes.r1202c=S.fixes.r1202d=S.fixes.r1202e=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
+ setTimeout(()=>{try{confirmBox('기록 복구<br>자질 S 6성 신화+ 4마리 · 5성 빛·어둠 1마리씩<br>드래곤이 500마리를 넘었어요 · 믹스 재료로 정리해 주세요',()=>{})}catch(e){toast('기록 복구: 6성 신화+ 4마리 · 5성 2마리')}},2500)})();
