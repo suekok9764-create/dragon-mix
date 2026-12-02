@@ -157,7 +157,12 @@ function fresh(){return {v:1,gv:2,gold:5000,coin:10,hour:10,nest:5,gnest:0,drago
 function save(now){dirty=true;S.last=Date.now();try{localStorage.setItem('dml2',JSON.stringify(S))}catch(e){}
  clearTimeout(saveTimer);saveTimer=setTimeout(pushSave,now?300:4000)}
 let SYNCED=false;
-async function pushSave(){if(!DB||!MYID||!dirty||!SYNCED)return;dirty=false;const t=Date.now();try{await DB.collection('data/users/'+MYID).doc('save').set({json:JSON.stringify(S),t});try{localStorage.setItem('dmSyncT',String(t))}catch(x){}await pushProfile()}catch(e){dirty=true;console.warn(e)}}
+// 저장 크기 줄이기: 1MB 넘으면 서버(파이어스토어)가 저장을 거부해서, 큰 기록은 압축해서 저장
+async function packSave(o){const raw=JSON.stringify(o);if(raw.length<700000||typeof CompressionStream==='undefined')return {json:raw};
+ const u=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return {z:btoa(b)}}
+async function unpackSave(d){if(!d)return null;if(d.z){const b=atob(d.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).text())}if(d.json)return JSON.parse(d.json);return null}
+let SAVEFAILT=0;
+async function pushSave(){if(!DB||!MYID||!dirty||!SYNCED)return;dirty=false;const t=Date.now();try{const pk=await packSave(S);if((pk.json||pk.z).length>1040000)throw new Error('too big');await DB.collection('data/users/'+MYID).doc('save').set({...pk,t});try{localStorage.setItem('dmSyncT',String(t))}catch(x){}await pushProfile()}catch(e){dirty=true;console.warn(e);if(Date.now()-SAVEFAILT>600000){SAVEFAILT=Date.now();try{toast('서버 저장이 안 됐어요 · 이 기기 기록은 남아 있어요')}catch(x){}}}}
 async function pushProfile(){if(!DB||!MYID)return;const {best,party,partner}=localProfile();
  try{await DB.doc('profiles/'+MYID).set({lab:S.lab.lv,best,party,partner,avatar:S.avatar||null,dex:S.dex,pw:best.reduce((a,b)=>a+b.pw,0),etw:S.etw?S.etw.wf:0,etwk:S.etw?S.etw.week:0,t:Date.now()})}catch(e){console.warn(e)}}
 function bestFour(){return [...S.dragons].sort((a,b)=>power(stats(b))-power(stats(a))).slice(0,4)}
@@ -1173,7 +1178,7 @@ function capFix(){if(S.gv===2)return;const f=o=>{const sp=byId[o.sid];if(sp&&o.r
 function offline(){capFix();if(S.started&&!S.tg1){S.tg1=1;S.hour+=100;S.nest+=50;save(true);setTimeout(()=>toast('테스트 선물: 모래시계 100 · 둥지 50'),1200)}const gap=Math.min(12*3600,(Date.now()-(S.last||Date.now()))/1000);if(S.started&&gap>300&&S.cur){const c=S.cur.match(/(\d+)장 (\d+)/);if(c){const g=Math.round(stageGold(+c[1],+c[2])*(gap/25)*.6);S.gold+=g;setTimeout(()=>toast(`자리 비운 사이 ${Math.round(gap/60)}분 · 골드 +${fmt(g)} (60%)`),800)}}}
 async function boot(){fit();(new Image()).src='img/mainbg.webp';(new Image()).src='img/worldmap.webp';try{S=JSON.parse(localStorage.getItem('dml2'))}catch(e){}if(!S)S=fresh();const LT=S.last||0;offline();go('main');
  try{DB=await claude.use('db');USER=await claude.use('user')}catch(e){DB=null}
- if(DB&&USER){try{MYID=await USER.id();const sv=await DB.collection('data/users/'+MYID).doc('save').get();const data=sv&&(sv.data?sv.data():sv);if(data&&data.json){const rem=JSON.parse(data.json);const pg=x=>((x.lab&&x.lab.lv)||0)*1000+((x.dragons&&x.dragons.length)||0)+((x.dex&&Object.keys(x.dex).length)||0);let pull=false;try{pull=!!localStorage.getItem('dmPull');localStorage.removeItem('dmPull')}catch(e){}
+ if(DB&&USER){try{MYID=await USER.id();const sv=await DB.collection('data/users/'+MYID).doc('save').get();const data=sv&&(sv.data?sv.data():sv);const rem0=await unpackSave(data);if(rem0){const rem=rem0;const pg=x=>((x.lab&&x.lab.lv)||0)*1000+((x.dragons&&x.dragons.length)||0)+((x.dex&&Object.keys(x.dex).length)||0);let pull=false;try{pull=!!localStorage.getItem('dmPull');localStorage.removeItem('dmPull')}catch(e){}
   const syncT=+(localStorage.getItem('dmSyncT')||0),rt=data.t||rem.last||0;
   // 다른 기기가 마지막으로 맞춘 뒤에 저장했으면 서버 기록이 최신 (예전엔 드래곤 수로 비교해서, 믹스로 드래곤이 줄면 옛 기록이 덮어쓰는 문제가 있었음)
   const remoteNewer=!S.started||pull||(syncT?rt>syncT+2000:(rem.last||0)>LT);

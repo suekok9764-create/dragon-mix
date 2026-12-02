@@ -19,7 +19,7 @@ async function openSync(conflict){
  $('#game').appendChild(m);m.querySelector('#syx').onclick=()=>m.remove();
  let rem=null,rt=0;
  if(window.SYNC_CONFLICT){rem=window.SYNC_CONFLICT.rem;rt=window.SYNC_CONFLICT.rt}
- else{try{const sv=await DB.collection('data/users/'+MYID).doc('save').get();const d=sv&&(sv.data?sv.data():sv);if(d&&d.json){rem=JSON.parse(d.json);rt=d.t||rem.last||0}}catch(e){console.warn(e)}}
+ else{try{const sv=await DB.collection('data/users/'+MYID).doc('save').get();const d=sv&&(sv.data?sv.data():sv);rem=await unpackSave(d);if(rem)rt=(d&&d.t)||rem.last||0}catch(e){console.warn(e)}}
  let bk=null;try{const j=localStorage.getItem('dml2_bak');if(j){bk=JSON.parse(j);if(JSON.stringify(sum(bk))===JSON.stringify(sum(S)))bk=null}}catch(e){}
  const b=m.querySelector('#sybody');
  if(!rem&&!bk){b.textContent='서버에 저장된 기록이 없어요.';return}
@@ -45,3 +45,17 @@ function addRow(){const g=document.querySelector('.modal:last-child .glass');if(
 <button class="btn" style="padding:10px 14px;font-size:15px;white-space:nowrap" onclick="this.closest('.modal').remove();openSync()">최신 기록 불러오기</button></div>`)}
 window.addEventListener('load',()=>setTimeout(()=>{const _o=window.openSettings;if(!_o)return;window.openSettings=function(){const r=_o.apply(this,arguments);try{addRow()}catch(e){}return r}},0));
 })();
+// 롤백 보상: 이름별로 한 번만 되돌려 주기 (id가 같으면 다시 안 줌)
+const RESTORE={};
+(function waitFix(){const ok=(()=>{try{return SYNCED&&S&&S.started}catch(e){return false}})();if(!ok){setTimeout(waitFix,1500);return}
+ let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const r=RESTORE[nm];if(!r)return;S.fixes=S.fixes||{};if(S.fixes[r.id])return;
+ const msg=[];if(r.lab&&S.lab.lv<r.lab){S.lab.lv=r.lab;S.lab.exp=0;msg.push('연구소장 Lv.'+r.lab)}
+ ['gold','hour','nest','coin'].forEach(k=>{if(r[k]){S[k]=(S[k]||0)+r[k];msg.push(k+' +'+r[k])}});
+ S.fixes[r.id]=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
+ if(msg.length)setTimeout(()=>{try{confirmBox('기록이 되돌아간 만큼 복구했어요<br>'+msg.join(' · '),()=>{})}catch(e){toast('기록 복구: '+msg.join(' · '))}},800)})();
+// 드래곤 최대 500마리 (기록이 너무 커지면 서버 저장이 막혀서)
+const DRAGON_CAP=500;
+window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&&S.dragons&&S.dragons.length>=DRAGON_CAP}catch(e){return false}};
+ const msg=()=>{try{toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
+ ['hatchSlot','hatchAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(full()){msg();return}return f.apply(this,arguments)}});
+},0));
