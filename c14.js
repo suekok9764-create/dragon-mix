@@ -47,9 +47,15 @@ window.addEventListener('load',()=>setTimeout(()=>{const _o=window.openSettings;
 })();
 // 롤백 보상: 이름별로 한 번만 되돌려 주기 (id가 같으면 다시 안 줌)
 const RESTORE={};
+// 쩡런: 서버 저장이 1MB에 막혀 어제 저녁 이후 진행이 사라짐 → 12:35 사진 기준으로 태초 140마리 되돌려 주기
+const RESTORE_UID={'DCbBXhJiTgRutJjRgGjemoNRICU2':{id:'r1202',taecho:140,exact:[
+ ['D300','집요한','S'],['D294','예리한','A'],['D301','의연한','A'],['D289','활발한','A'],['D301','우직한','A'],['D301','강인한','A'],
+ ['D291','날렵한','B'],['D282','활발한','B'],['D302','굳건한','B'],['D281','호전적인','B'],['D285','영리한','C'],['D284','의연한','C'],['D302','소심한','C'],['D301','강인한','C']]}};
 (function waitFix(){const ok=(()=>{try{return SYNCED&&S&&S.started}catch(e){return false}})();if(!ok){setTimeout(waitFix,1500);return}
- let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const r=RESTORE[nm];if(!r)return;S.fixes=S.fixes||{};if(S.fixes[r.id])return;
+ let nm='';try{nm=localStorage.getItem('dmname')||''}catch(e){}const r=RESTORE[nm]||(typeof MYID!=='undefined'&&RESTORE_UID[MYID]);if(!r)return;S.fixes=S.fixes||{};if(S.fixes[r.id])return;
  const msg=[];if(r.lab&&S.lab.lv<r.lab){S.lab.lv=r.lab;S.lab.exp=0;msg.push('연구소장 Lv.'+r.lab)}
+ if(r.taecho){const TC=DR.filter(d=>d.t==='7성 태초').map(d=>d.id);const mk=(sid,pers,comp)=>{let e=makeEgg(sid);for(let k=0;comp&&e.comp!==comp&&k<4000;k++)e=makeEgg(sid);const d={uid:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e7).toString(36),sid,r:e.r,comp:e.comp,g:e.g,pers:pers||e.pers,lv:1,exp:0,parents:null,born:Date.now(),fix:r.id};S.dragons.push(d)};
+  (r.exact||[]).forEach(([sid,p,c])=>mk(sid,p,c));for(let k=(r.exact||[]).length;k<r.taecho;k++)mk(TC[Math.floor(Math.random()*TC.length)]);msg.push('태초 '+r.taecho+'마리')}
  ['gold','hour','nest','coin'].forEach(k=>{if(r[k]){S[k]=(S[k]||0)+r[k];msg.push(k+' +'+r[k])}});
  S.fixes[r.id]=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
  if(msg.length)setTimeout(()=>{try{confirmBox('기록이 되돌아간 만큼 복구했어요<br>'+msg.join(' · '),()=>{})}catch(e){toast('기록 복구: '+msg.join(' · '))}},800)})();
