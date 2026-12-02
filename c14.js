@@ -70,3 +70,12 @@ window.addEventListener('load',()=>setTimeout(()=>{const full=()=>{try{return S&
  const msg=()=>{try{toast(`드래곤이 ${DRAGON_CAP}마리로 가득 찼어요 · 믹스 재료로 쓰거나 정리한 뒤 부화해요`)}catch(e){}};
  ['hatchSlot','hatchAll'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){if(full()){msg();return}return f.apply(this,arguments)}});
 },0));
+// 쩡런 추가 복구: 6성 신화+ 빛·어둠 5마리 + 나머지 6속성 30마리 (능력치는 게임 기본 범위로 랜덤)
+(function waitFix2(){const ok=(()=>{try{return SYNCED&&S&&S.started&&typeof MYID!=='undefined'&&MYID}catch(e){return false}})();if(!ok){setTimeout(waitFix2,1700);return}
+ if(MYID!=='DCbBXhJiTgRutJjRgGjemoNRICU2')return;S.fixes=S.fixes||{};if(S.fixes.r1202d)return;
+ const P=DR.filter(d=>d.t==='6성 신화+');const LD=P.filter(d=>d.a==='빛'||d.a==='어둠').map(d=>d.id),EL=P.filter(d=>d.a!=='빛'&&d.a!=='어둠').map(d=>d.id);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const mk=sid=>{const e=makeEgg(sid);S.dragons.push({uid:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e7).toString(36),sid,r:e.r,comp:e.comp,g:e.g,pers:e.pers,lv:1,exp:0,parents:null,born:Date.now(),fix:'r1202d'})};
+ for(let i=0;i<5;i++)mk(pick(LD));for(let i=0;i<30;i++)mk(pick(EL));
+ S.fixes.r1202d=Date.now();save(true);try{go(SCENE,undefined,true)}catch(e){}
+ setTimeout(()=>{try{confirmBox('추가 복구했어요<br>6성 신화+ 빛·어둠 5마리 · 6성 신화+ 30마리<br>드래곤이 500마리를 넘었어요 · 믹스 재료로 정리해 주세요',()=>{})}catch(e){toast('6성 신화+ 35마리 복구')}},2500)})();
