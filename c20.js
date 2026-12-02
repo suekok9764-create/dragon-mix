@@ -27,6 +27,7 @@ function openSet(){if(!B||B.def)return;const ch=CH[B.c-1];OPT=OPT||Object.assign
  draw();document.getElementById('game').appendChild(m)}
 
 function stop(msg){S.auto=false;const r=R();S.rep20=null;save();panel();if(msg)toast(msg);const b=repBtn();if(b){b.className='btn gray';b.textContent='반복 OFF'}}
+window.autoSet20=()=>openSet();
 window.autoStop20=()=>{const r=R();stop(r?`반복 멈춤 · ${r.w}승 ${r.l}패 · 골드 +${fmt(Math.max(0,S.gold-r.g0))}`:'')};
 function panel(){document.querySelectorAll('.ap20').forEach(x=>x.remove());const r=R();if(!r||!S.auto||!B||B.def||SCENE!=='battle')return;const f=document.querySelector('#game .scene');if(!f)return;
  const cur=Math.min(r.done+1,r.n||r.done+1);const p=r.n?Math.min(100,r.done/r.n*100):100;
