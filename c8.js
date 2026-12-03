@@ -263,7 +263,7 @@ function dpDraw8(){const m=document.getElementById('dp8');if(!m)return;const d=b
  const pb=persBonus(d.pers);
  const bar=(p,c)=>{const w=Math.max(4,Math.min(100,(p-60)/(130-60)*100));const mk=(100-60)/(130-60)*100;return `<span class="db8"><i style="width:${w}%;background:${c}"></i><em style="left:${mk}%"></em></span>`};
  let body='';
- if(DP8.tab==='stat'){body=`<div class="dps8"><div class="dph8"><span>능력치</span><span>S급과 차이</span><span>성장률 <small>B급 = 100%</small></span><span>성격</span><span>자질 → 지금</span></div>${ST.map((s,i)=>{const up=GI8(I.now[i])>GI8(I.born[i]),dn=GI8(I.now[i])<GI8(I.born[i]);const df=Math.round(I.base[i]-I.sval[i]);
+ if(DP8.tab==='stat'){body=`<div class="dps8"><div class="dph8"><span>능력치</span><span>S급과 차이</span><span>성장률 <small>B급 = 100%</small></span><span>성격</span><span>처음 → 지금</span></div>${ST.map((s,i)=>{const up=GI8(I.now[i])>GI8(I.born[i]),dn=GI8(I.now[i])<GI8(I.born[i]);const df=Math.round(I.base[i]-I.sval[i]);
    return `<div class="dpr8"><b style="color:${STC[s]}">${s}</b><span class="v">${Math.round(I.base[i])}</span><span class="${df>=0?'up':'dn'}">${df>=0?'+':''}${df}</span>${bar(I.pct[i],STC[s])}<span class="pc ${I.pct[i]>=100?'hi':''}">${Math.round(I.pct[i])}%</span><span class="pb">${pb[s]?`+${pb[s]}%`:''}</span><span class="gg8">${gLetter(I.born[i],28)}<i>→</i>${gLetter(I.now[i],30)}${up?'<i class="u">▲</i>':dn?'<i class="d">▼</i>':'<i></i>'}</span></div>`}).join('')}</div>`}
  else if(DP8.tab==='skill')body=`<div class="dpk8">${skills8(d)}</div>`;
  else body=story8(d);
