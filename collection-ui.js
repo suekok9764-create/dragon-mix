@@ -340,7 +340,7 @@ document.getElementById('game').addEventListener('click',e=>{
 function mixBatchLimit(info) {
   const parent=byUid(MIXP.a);
   if(!parent || !info || info.err)return 0;
-  const batchCap=6;
+  const batchCap=SNUM(byId[parent.sid].t)>=6?10:6; // 12-04: 6성 이상은 한 번에 10회까지
   const limits=[batchCap,mixLeft(parent),Math.floor(S.nest/info.nest)];
   if(info.reagCost)limits.push(Math.floor(IT('안정 시약')/info.reagCost));
   if(info.sn)limits.push(Math.floor(IT('속성석:'+MIXOPT.stone)/info.sn));
