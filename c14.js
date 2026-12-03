@@ -151,11 +151,11 @@ function placeAtt14(){try{if(SCENE!=='main'||!window.box10)return;const sc=docum
  att.style.setProperty('display','none','important');let p=sc.querySelector('.att14');if(!p){p=document.createElement('button');p.className='mmail att14';p.onclick=()=>{try{attOpen()}catch(e){att.click()}};sc.appendChild(p)}
  const dot=att.querySelector('i');const on=dot&&getComputedStyle(dot).display!=='none'&&(getComputedStyle(dot).backgroundColor!=='rgba(0, 0, 0, 0)'||dot.textContent.trim());
  p.innerHTML='<img class="aico" src="img/ui4/i_gift.webp" style="width:34px;height:34px">출석'+(on?'<i style="font-size:15px">!</i>':'');p.style.fontSize=mail.style.fontSize||'';
- const M=box10(mail);p.style.setProperty('position','absolute','important');p.style.setProperty('right','auto','important');p.style.setProperty('bottom','auto','important');p.style.setProperty('top',Math.round(M.t)+'px','important');p.style.setProperty('left','0px','important');
- const Pw=box10(p).w;p.style.setProperty('left',Math.round(M.l-Pw-12)+'px','important');
+ const M=box10(mail);p.style.setProperty('position','absolute','important');p.style.setProperty('right','auto','important');p.style.setProperty('bottom','auto','important');p.style.setProperty('top',Math.round(M.t)+'px','important');p.style.setProperty('left','auto','important');
+ const GW=sc.offsetWidth||1280;p.style.setProperty('right',Math.round(GW-M.l+12)+'px','important');
  const prof=sc.querySelector('.mprof'),pc=sc.querySelector('.home-party-control'),chat=sc.querySelector('.mchat');if(prof&&chat){const P=box10(prof),C=pc&&box10(pc);const y=Math.max(P.b,C&&C.l<300?C.b:0)+14;chat.style.setProperty('top',Math.round(y)+'px','important');chat.style.setProperty('bottom','auto','important')}
  sc.querySelectorAll('.mguide div').forEach(d=>{d.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(d).fontSize);while(d.scrollWidth>d.clientWidth+1&&f>11){f-=1;d.style.fontSize=f+'px'}})}catch(e){}}
-try{post7('main',()=>{setTimeout(placeAtt14,120);setTimeout(placeAtt14,500)})}catch(e){}
+try{post7('main',()=>{[120,500,1200,2500].forEach(t=>setTimeout(placeAtt14,t))});addEventListener('resize',()=>setTimeout(placeAtt14,400))}catch(e){}
 addEventListener('resize',()=>setTimeout(placeAtt14,700));
 
 // ===== 알 보관함 가득 → 바로 팔기 창 =====
