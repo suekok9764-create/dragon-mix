@@ -16,3 +16,15 @@ window.eggSell=eggSell=function(L){if(!L||!L.length)return;const sr=e=>STARS.ind
  S.gold+=gd;S.eggs=S.eggs.filter(e=>!ids.has(e.eid));save(true);closeModal();
  toast(`알 ${fmt(ids.size)}개를 팔았어요${sh?` · 껍질 +${fmt(sh)}`:''}${gd?` · 껍질이 가득 차서 골드 +${fmt(gd)}`:''}`);go('hatch',null,true)};
 })();
+
+// ======================= 둥지 6칸 (부화 6마리씩 · 일괄 연출과 맞춤) =======================
+(function(){
+const NEST=6;
+const trim=()=>{if(!S||!S.slots)return;while(S.slots.length<NEST)S.slots.push(null);
+ if(S.slots.length>NEST){const extra=S.slots.slice(NEST);S.slots.length=NEST;
+  // 넘친 칸의 알은 보관함으로 (빈 칸이 있으면 앞으로 옮김)
+  extra.forEach(s=>{if(!s)return;const k=S.slots.findIndex(x=>!x);if(k>=0){S.slots[k]=s;return}if(s.egg&&!S.eggs.some(e=>e.eid===s.eid))S.eggs.push(s.egg)});save(true)}};
+window.ensureHatchSlots=ensureHatchSlots=function(){trim()};
+const _hh=SCENES.hatch.html;SCENES.hatch.html=function(){trim();const h=_hh.apply(this,arguments);trim();return h};
+setTimeout(()=>{try{trim()}catch(e){}},1500);
+})();

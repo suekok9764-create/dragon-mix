@@ -162,3 +162,5 @@
 .pg16 i{display:block;height:100%;background:linear-gradient(90deg,#4aa8ff,#7dd3ff);border-radius:4px}
 #game .incubator-cell.ripe .pg16 i{background:#5BE36B}
 #game .incubator-cell.ripe .podtime{color:#7dffb0!important}
+/* 둥지 6칸: 3칸 × 2줄 */
+#game .scene .hatch-layout .incubator-grid,#game .scene .incubator-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
