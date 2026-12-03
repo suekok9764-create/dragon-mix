@@ -216,8 +216,8 @@ post7('detail',uid=>{const d=byUid(uid);if(!d)return;const sp=byId[d.sid];const 
    panel.classList.add('detail-stats-panel');
    const header=panel.querySelector('.hd4');
    const info=gInfo(d);
-   header.innerHTML=`<span><small>체력 성장</small>${gLetter(info.hpNow,36)}</span>
-     <span><small>종합 성장 · 나머지 5종</small>${gLetter(info.fiveNow,36)}</span>
+   header.innerHTML=`<span><small>자질</small>${gLetter(d.comp||d.g,36)}</span>
+     <span><small style="white-space:nowrap">성장 · 체력 / 종합</small>${gLetter(info.hpNow,36)}<i style="font-style:normal;margin:0 4px;opacity:.7">/</i>${gLetter(info.fiveNow,36)}</span>
      <span><small>전투력</small><b class="pw">${fmt(power(stats(d)))}</b></span>`;
    const tabs=panel.querySelector('.tab')?.parentElement;
    if(tabs)tabs.classList.add('detail-tabs');
