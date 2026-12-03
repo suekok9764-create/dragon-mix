@@ -54,7 +54,7 @@ const fix=()=>{if(typeof S==='undefined'||!S||!S.dragons)return setTimeout(fix,4
 // ---------- 드래곤 상세 능력치 표: "1레벨" 칸 (처음 등급 · 값 · 누르면 등급 범위) ----------
 const LGN=['F','E','D','C','B','A','S','S+','SS'];
 window.lv1Info11=(d,i)=>{const sp=byId[d.sid];const g=lvG11(d.r[i]);const s=1+((d.r[i]||1)-1)*2/3;const L=sp.l[i];const b=lvBand11(g);
- const R=x=>L<80?Math.round(x*10)/10:Math.round(x);return {g:LGN[g],v:R(L*s),lo:R(L*b[0]/100),hi:R(L*b[1]/100),mid:R(L*(1+(g-4)*.04))}};
+ const R=x=>Math.round(x);return {g:LGN[g],v:R(L*s),lo:R(L*b[0]/100),hi:R(L*b[1]/100),mid:R(L*(1+(g-4)*.04))}};
 window.lv1Pop11=(el,uid,i)=>{const d=byUid(uid);if(!d)return;const I=lv1Info11(d,i);document.querySelectorAll('.pop11').forEach(x=>x.remove());
  const g=document.getElementById('game'),r=box10(el);const p=document.createElement('div');p.className='pop11';
  p.innerHTML=`<b>${ST[i]} 1레벨 ${I.g}급</b><span>이 개체 <em>${I.v}</em></span><span>${I.g}급 범위 ${I.lo}~${I.hi} · 대표 ${I.mid}</span>`;

@@ -41,7 +41,7 @@ const pct=a=>{const x=Math.round(a-100);return x>0?'+'+x+'%':x<0?x+'%':'±0%'};
 const tierOf=p=>p?persTier(p):'';
 
 // ---------- 드래곤 정보 ----------
-function info(d){const sp=byId[d.sid];const st=FN.map((n,i)=>{let I={g:'C',v:0,mid:0};try{I=lv1Info11(d,i)}catch(e){}const df=Math.round((I.v-I.mid)*10)/10;return {n,c:STC[i],g:I.g,v:I.v,df}});
+function info(d){const sp=byId[d.sid];const st=FN.map((n,i)=>{let I={g:'C',v:0,mid:0};try{I=lv1Info11(d,i)}catch(e){}const df=Math.round(I.v-I.mid);return {n,c:STC[i],g:I.g,v:I.v,df}});
  let avg=100;try{avg=avgPct11(d.r)}catch(e){}
  const comp=d.comp||d.g||'C';return {sp,st,avg,comp,name:d.nick||sp.n,col:rarityColor(sp.t,d.p3),pers:d.pers,tier:tierOf(d.pers)}}
 const dfTxt=x=>x>0?'+'+x:x<0?String(x):'±0';const dfCol=x=>x>0?'#7dffb0':x<0?'#ff8a8a':'#cfd6ff';
